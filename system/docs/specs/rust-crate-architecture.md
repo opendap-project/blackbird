@@ -42,6 +42,7 @@ Shared conventions of one interface kind (for example the CLI's output modes and
 
 - Edition 2024; one Cargo workspace per repository; shared `[workspace.package]` metadata.
 - Naming: `<root>-<path joined by ->` ([RFC 0017](https://github.com/opendap-project/rfcs/blob/main/text/0017-naming-and-topology.md) §3), applied to each root at its cut: the host crates are `opendap-host-*` (`opendap-host-model`, `opendap-host-core`, `opendap-host-transports-ssh`); crates of roots not yet cut keep `opendap-<area>[-<part>]`.
+- Folders: a crate's folder is its name ([RFC 0022](https://github.com/opendap-project/rfcs/blob/main/text/0022-crate-folders-are-crate-names.md)). Each Cargo workspace declares `[workspace.metadata.opendap] crate-prefix`, and a member at `<path>` below it is named `<crate-prefix>-<path>` with each `/` written `-`; no `crates/` level between a context and its crates. `odw crates check` and the shared `crate-folders` hook check it.
 - Errors: `thiserror` in libraries, `anyhow` only in binaries.
 - Features: minimal defaults; optional adapters behind features.
 - No `unsafe` without a comment that justifies it and a test that exercises it.
@@ -52,6 +53,6 @@ Shared conventions of one interface kind (for example the CLI's output modes and
 
 ## 6. Reuse across repositories
 
-- Host-side crates (`opendap-host-model`, `opendap-host-core`, the adapters) live in the [`host`](https://github.com/opendap-project/host) root, in `crates/` (`crates/model`, `crates/core`, `crates/platform`, `crates/transports/*`, `crates/command`), with the `opendap` binary in `cli/`; OpenDAP Desktop and the emulator's viewer consume them by version (the viewer by git revision).
+- Host-side crates (`opendap-host-model`, `opendap-host-core`, the adapters) live at the root of [`host`](https://github.com/opendap-project/host) (`model/`, `core/`, `platform/`, `transports/*`, `command/`), beside the `opendap` binary in `cli/`; OpenDAP Desktop and the emulator's viewer consume them by version (the viewer by git revision).
 - Device-side crates live in system and are the SDK.
 - A crate needed on both sides moves to the side that owns its domain and is consumed by version from the other.
