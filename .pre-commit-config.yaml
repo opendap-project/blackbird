@@ -19,9 +19,11 @@ repos:
     hooks:
       - id: markdownlint-cli2
   - repo: https://github.com/opendap-project/tools
-    rev: v0.3.0
+    rev: v0.4.0
     hooks:
       - id: no-stray-files
+      - id: docs-check
+      - id: requirement-ids
       - id: crate-folders
   # Shell scripts (found by their shebang): shellcheck, pinned through shellcheck-py.
   - repo: https://github.com/shellcheck-py/shellcheck-py
