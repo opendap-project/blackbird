@@ -60,7 +60,7 @@ d_mm = 0.8
 color = "#050505"
 
 # The status LED and the ambient light sensor, as Linux exposes them in the guest: the virtual
-# board makes them as HID devices (board/crates/odap-vdev-hw) that hid-led and hid-sensor-als
+# board makes them as HID devices (emulator/bsp/hw) that hid-led and hid-sensor-als
 # drive. The microphone's privacy light is hardware-tied and never described (BRD-027).
 [[indicators]]
 role = "status"

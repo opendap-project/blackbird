@@ -226,7 +226,7 @@ def run(args):
         # The board's adapter arrives as a development extension, as the system's programs do
         # until packages carry them: say what is missing and how to put it there.
         raise ValueError("the virtual board's adapter (blackbird-emulator-bsp-hw: status LED, light sensor, "
-                         "microphone light) is not on the device: run `odapkit deploy` in virtual-devices/board")
+                         "microphone light) is not on the device: run `odw deploy --extension board` from the blackbird root")
     elif c == "light":
         # The faceplate's sensor (blackbird-emulator-bsp-hw): the guest's driver reads it as an IIO device.
         if args.lux is not None:

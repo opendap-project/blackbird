@@ -1,0 +1,8 @@
+[package]
+name = "blackbird-ui-build"
+version = "0.0.1"
+description = "Build support for the crates that draw with Blackbird UI: its published outputs in this checkout, and its CSS tokens as Rust constants"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false

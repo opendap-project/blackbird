@@ -47,3 +47,16 @@ path = "icons/vendor/tabler-icons/**"
 precedence = "override"
 SPDX-FileCopyrightText = "2020-2026 Paweł Kuna"
 SPDX-License-Identifier = "MIT"
+
+# The crates that are programs or build support, not SDK libraries (RFC 0022 moved them here).
+[[annotations]]
+path = ["build/**", "splash/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 The OpenDAP Project"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = ["build/**/*.md", "splash/**/*.md"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 The OpenDAP Project"
+SPDX-License-Identifier = "CC-BY-SA-4.0"

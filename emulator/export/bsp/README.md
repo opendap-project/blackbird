@@ -25,4 +25,4 @@ What a Blackbird OS image adds and trims to run on the virtual board (system har
 
 The image carries no model: the running model's description comes from the virtual board, so one image runs every virtual model.
 
-The board's own program, `blackbird-emulator-bsp-hw` (the faceplate's status LED, light sensor and microphone light), is not in the image: like the system's programs, it arrives as a development extension until packages carry them (`odapkit deploy` in `board/`). `odap-vdev led` and `odap-vdev light` say so when it is missing.
+The board's own program, `blackbird-emulator-bsp-hw` (the faceplate's status LED, light sensor and microphone light), is not in the image: like the system's programs, it arrives as a development extension until packages carry them (`odw deploy --extension board` from the repository root). `odap-vdev led` and `odap-vdev light` say so when it is missing.

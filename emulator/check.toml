@@ -1,44 +1,8 @@
-# The lifecycle checks of this repository (schema opendap.check/v1, toolkit-host docs/specs/workspace-schemas.md).
-# Two Rust workspaces: viewer (runs on the host) and board (runs in the guest).
+# The lifecycle checks of the emulator's Python (schema opendap.check/v1, tools workspace/docs/specs/workspace-schemas.md).
+# Its crates (emulator/viewer, audio, qemu/display, bsp/hw) build in the root's Cargo workspace: ../check.toml.
 schema = "opendap.check/v1"
-
-[[stage.fast]]
-name = "rustfmt-viewer"
-run = ["cargo", "fmt", "--manifest-path", "viewer/Cargo.toml", "--all", "--check"]
-paths = ["**/*.rs"]
-
-[[stage.fast]]
-name = "rustfmt-board"
-run = ["cargo", "fmt", "--manifest-path", "board/Cargo.toml", "--all", "--check"]
-paths = ["**/*.rs"]
 
 [[stage.fast]]
 name = "python-tests"
 run = ["python3", "-m", "unittest", "discover", "-s", "tests", "-q"]
 paths = ["tests/**", "**/*.py"]
-
-[[stage.full]]
-name = "clippy-viewer"
-run = ["cargo", "clippy", "--manifest-path", "viewer/Cargo.toml", "--workspace", "--all-targets", "--", "-D", "warnings"]
-paths = ["**/*.rs", "**/Cargo.toml", "**/Cargo.lock", "rust-toolchain.toml"]
-
-[[stage.full]]
-name = "clippy-board"
-run = ["cargo", "clippy", "--manifest-path", "board/Cargo.toml", "--workspace", "--all-targets", "--", "-D", "warnings"]
-paths = ["**/*.rs", "**/Cargo.toml", "**/Cargo.lock", "rust-toolchain.toml"]
-
-[[stage.full]]
-name = "test-viewer"
-run = ["cargo", "test", "--manifest-path", "viewer/Cargo.toml", "--workspace"]
-paths = ["**/*.rs", "**/Cargo.toml", "**/Cargo.lock", "rust-toolchain.toml"]
-
-[[stage.full]]
-name = "test-board"
-run = ["cargo", "test", "--manifest-path", "board/Cargo.toml", "--workspace"]
-paths = ["**/*.rs", "**/Cargo.toml", "**/Cargo.lock", "rust-toolchain.toml"]
-
-# Last: keep the build outputs out of the Spotlight index (skips while any build runs).
-[[stage.full]]
-name = "noindex"
-run = ["odapkit", "noindex", "--apply"]
-paths = ["**/*.rs", "**/Cargo.toml", "**/Cargo.lock", "rust-toolchain.toml"]

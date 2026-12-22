@@ -1,32 +1,30 @@
-# The simulator window of virtual devices (rfcs 0007; virtual-devices ADR 0001): a host app that
-# shows the device's display, framed by the device itself, with a sidebar of hardware actions.
-[workspace]
-resolver = "3"
-members = ["crates/opendap-qemu-display", "crates/odap-vdev-view", "crates/odap-vdev-audio"]
+[package]
+name = "blackbird-emulator-viewer"
+version = "0.1.0"
+description = "The simulator window of virtual devices: the display, framed by the device, and a sidebar of hardware actions"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
 
-[workspace.package]
-edition = "2024"
-rust-version = "1.89"
-license = "GPL-3.0-or-later"
+[dependencies]
+blackbird-emulator-qemu-display.workspace = true
+blackbird-services-audio-analysis.workspace = true
+cpal.workspace = true
+opendap-host-model.workspace = true
+opendap-host-core.workspace = true
+opendap-host-transports-ssh.workspace = true
+opendap-host-transports-emulator.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# ODAP_VIEW_SNAPSHOT: the window saved as PNG.
+png = "0.18"
+# The window: winit for the window level (kept on top), FemtoVG to draw.
+slint = { workspace = true, features = ["std", "compat-1-2", "backend-winit", "renderer-femtovg", "accessibility", "unstable-winit-030"] }
 
-[workspace.dependencies]
-blackbird-emulator-qemu-display = { path = "crates/opendap-qemu-display" }
-# The host root's crates (RFC 0017 §3, opendap-host-*): the use cases and adapters `opendap` and OpenDAP Desktop
-# run, consumed as published, never from a checkout's sources.
-opendap-host-model = { git = "https://github.com/opendap-project/host", rev = "9d9d519" }
-opendap-host-core = { git = "https://github.com/opendap-project/host", rev = "9d9d519" }
-opendap-host-transports-ssh = { git = "https://github.com/opendap-project/host", rev = "9d9d519" }
-opendap-host-transports-emulator = { git = "https://github.com/opendap-project/host", rev = "9d9d519" }
-# OpenDAP's audio measurements (system/ in this repository): the instruments' meters and spectra.
-blackbird-services-audio-analysis = { path = "../../system/crates/opendap-audio-analysis" }
-# The host's audio, to play the device's output and record its input (CoreAudio, ALSA, PulseAudio).
-cpal = "0.18.2"
-slint = { version = "1.18.1", default-features = false }
-slint-build = "1.18.1"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-# QEMU's D-Bus display, peer to peer (no bus daemon).
-zbus = { version = "5.19", default-features = false, features = ["blocking-api", "async-io", "p2p"] }
+# macOS: the threads that answer QEMU's sound at the highest QoS (sound.rs, urgent_thread).
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
 
-[profile.release]
-strip = true
+[build-dependencies]
+slint-build.workspace = true

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Names, in the primitives matrix, the checks that prove each case again (opendap.verification/v1
 `checks`), from the suites themselves: an end-to-end scenario (tests/e2e/scenarios.py) lists the
-cases it covers, and an interface check (crates/odap-testbed/tests/interface.rs and its modules in
+cases it covers, and an interface check (apps/testbed/tests/interface.rs and its modules in
 interface/) whose name begins with a case's id and a colon covers that case. `odapkit verify
 collect` then joins their results.
 
@@ -20,9 +20,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MATRIX = ROOT / "docs/verification/primitives-matrix.toml"
-INTERFACE = ROOT / "crates/odap-testbed/tests/interface.rs"
+INTERFACE = ROOT.parent / "apps/testbed/tests/interface.rs"
 # The interface test's modules, one a screen or area.
-INTERFACE_MODULES = ROOT / "crates/odap-testbed/tests/interface"
+INTERFACE_MODULES = ROOT.parent / "apps/testbed/tests/interface"
 
 
 def e2e_checks():

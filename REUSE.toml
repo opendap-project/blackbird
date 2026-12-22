@@ -9,3 +9,23 @@ SPDX-License-Identifier = "CC-BY-SA-4.0"
 path = [".pre-commit-config.yaml", ".gitignore", ".gitattributes", ".markdownlint-cli2.jsonc", "REUSE.toml"]
 SPDX-FileCopyrightText = "2026 The OpenDAP Project"
 SPDX-License-Identifier = "MIT"
+
+# The root's Cargo workspace and the crates at the root (RFC 0022): programs under GPL-3.0-or-later,
+# the SDK crates others build on under MPL-2.0. ui/ and emulator/ license their crates in their own REUSE.toml.
+[[annotations]]
+path = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "check.toml", "apps/**", "composer/**", "testing/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The OpenDAP Project"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = ["device/**", "platform/**", "bus/**", "services/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The OpenDAP Project"
+SPDX-License-Identifier = "MPL-2.0"
+
+[[annotations]]
+path = ["apps/**/*.md", "composer/**/*.md", "testing/**/*.md", "device/**/*.md", "platform/**/*.md", "bus/**/*.md", "services/**/*.md"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 The OpenDAP Project"
+SPDX-License-Identifier = "CC-BY-SA-4.0"

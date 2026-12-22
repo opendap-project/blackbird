@@ -1,0 +1,21 @@
+[package]
+name = "blackbird-testing-inject"
+version = "0.0.1"
+description = "Development tool: inject touch contacts into a running Blackbird OS instance through uinput"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+# Blackbird OS's internal programs carry no prefix (RFC 0017 §3): /usr/lib/blackbird/inject.
+[[bin]]
+name = "inject"
+path = "src/main.rs"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2.191"
+
+# What odw deploy puts on a device (development extension odap-dev-testing) and the units it restarts.
+[package.metadata.opendap.deploy]
+extension = "testing"
+restart = []

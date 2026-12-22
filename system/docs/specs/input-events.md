@@ -421,7 +421,7 @@ Every primitive, directive and modifier the composer's domain needs, layer by la
 
 Defaults, in design pixels (px, as the design system writes them) and milliseconds; all adjustable (SYS-066), and lengthened, never shortened, by accessibility settings:
 
-<!-- >>> thresholds.py: generated from crates/opendap-input/thresholds.toml; edit it, not this table -->
+<!-- >>> thresholds.py: generated from ui/input/thresholds.toml; edit it, not this table -->
 | Threshold | Default | From |
 |---|---|---|
 | Touch slop | 10 px | Android's 8 dp, at the T1's reading distance |

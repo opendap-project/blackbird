@@ -1,0 +1,30 @@
+# The lifecycle checks of the root's Cargo workspace (schema opendap.check/v1, tools workspace/docs/specs/workspace-schemas.md).
+# One workspace for every crate (RFC 0022): the OS's programs and libraries, the emulator's and the test instrumentation.
+schema = "opendap.check/v1"
+
+[[stage.fast]]
+name = "rustfmt"
+run = ["cargo", "fmt", "--all", "--check"]
+paths = ["**/*.rs"]
+
+[[stage.full]]
+name = "clippy"
+run = ["cargo", "clippy", "--workspace", "--all-targets", "--", "-D", "warnings"]
+paths = ["**/*.rs", "**/Cargo.toml", "Cargo.lock", "rust-toolchain.toml"]
+
+[[stage.full]]
+name = "test"
+run = ["cargo", "test", "--workspace"]
+paths = ["**/*.rs", "**/Cargo.toml", "Cargo.lock", "rust-toolchain.toml"]
+
+# The device programs, cross-built for the guest (the composer's Linux backend only builds there).
+[[stage.full]]
+name = "clippy-device"
+run = ["odw", "cross", "clippy", "-p", "blackbird-composer", "-p", "blackbird-emulator-bsp-hw", "-p", "blackbird-testing-inject", "--", "-D", "warnings"]
+paths = ["**/*.rs", "**/Cargo.toml", "Cargo.lock", "rust-toolchain.toml"]
+
+# Last: keep the build outputs out of the Spotlight index (skips while any build runs).
+[[stage.full]]
+name = "noindex"
+run = ["odw", "noindex", "--apply"]
+paths = ["**/*.rs", "**/Cargo.toml", "Cargo.lock", "rust-toolchain.toml"]

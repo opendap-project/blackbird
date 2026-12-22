@@ -1,0 +1,87 @@
+[workspace]
+resolver = "3"
+members = [
+    # The OS's programs and libraries (a crate's folder is its name below the crate prefix, RFC 0022).
+    "apps/boot",
+    "apps/player",
+    "apps/statusled",
+    "apps/testbed",
+    "bus/model",
+    "composer",
+    "device",
+    "platform",
+    "services/audio/analysis",
+    "ui/build",
+    "ui/forms",
+    "ui/input",
+    "ui/layout",
+    "ui/media",
+    "ui/motion",
+    "ui/splash",
+    # The emulator: the simulator window and its audio on the host, the board's program in the guest.
+    "emulator/audio",
+    "emulator/bsp/hw",
+    "emulator/qemu/display",
+    "emulator/viewer",
+    # Test instrumentation, deployed in the development extension only.
+    "testing/inject",
+]
+
+# A crate's folder is its name below this prefix (RFC 0022; odw crates check). What odw deploy puts on a
+# device is declared by each deployable crate ([package.metadata.opendap.deploy]).
+[workspace.metadata.opendap]
+crate-prefix = "blackbird"
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.99"
+license = "GPL-3.0-or-later"
+
+[workspace.dependencies]
+blackbird-ui-build = { path = "ui/build" }
+blackbird-device = { path = "device" }
+blackbird-platform = { path = "platform" }
+blackbird-ui-input = { path = "ui/input" }
+blackbird-ui-layout = { path = "ui/layout" }
+blackbird-ui-media = { path = "ui/media" }
+blackbird-services-audio-analysis = { path = "services/audio/analysis" }
+blackbird-ui-motion = { path = "ui/motion" }
+blackbird-bus-model = { path = "bus/model" }
+blackbird-ui-forms = { path = "ui/forms" }
+blackbird-ui-splash = { path = "ui/splash" }
+blackbird-emulator-qemu-display = { path = "emulator/qemu/display" }
+# The host root's crates (RFC 0017 §3, opendap-host-*): the use cases and adapters `opendap` and OpenDAP Desktop
+# run, consumed as published, never from a checkout's sources.
+opendap-host-model = { git = "https://github.com/opendap-project/host", rev = "9d9d519" }
+opendap-host-core = { git = "https://github.com/opendap-project/host", rev = "9d9d519" }
+opendap-host-transports-ssh = { git = "https://github.com/opendap-project/host", rev = "9d9d519" }
+opendap-host-transports-emulator = { git = "https://github.com/opendap-project/host", rev = "9d9d519" }
+# The host's audio, to play the device's output and record its input (CoreAudio, ALSA, PulseAudio).
+cpal = "0.18.2"
+# QEMU's D-Bus display, peer to peer (no bus daemon).
+zbus = { version = "5.19", default-features = false, features = ["blocking-api", "async-io", "p2p"] }
+serde = { version = "1.0.229", features = ["derive"] }
+thiserror = "2.0.21"
+# JSON (dev): the input model's wire format checked as JSON (blackbird-bus-model).
+serde_json = "1"
+toml = "1.1.8"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+tracing-journald = "0.3.2"
+# Real-input FFT for the audio measurements (blackbird-services-audio-analysis), on rustfft.
+realfft = "3.5.0"
+slint = { version = "1.18.1", default-features = false }
+slint-build = "1.18.1"
+# Property tests (dev): invariants over generated combinations (ADR 0014, L1).
+proptest = "1.12.0"
+# Benchmarks only (dev): the baselines the optimisations are measured against (ADR 0008
+# dependency set: criterion), without its parallel runner and plots.
+criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support"] }
+# A pinned revision of master until a release carries the input-method and presentation protocols
+# (ADR 0008 O2, composer and UI runtime spec §2). Upgraded deliberately.
+smithay = { git = "https://github.com/Smithay/smithay.git", rev = "24647fc8d00131eb7f388efed26e35ea316b0018", default-features = false }
+
+# The simulator window ships stripped (it was its own workspace's release profile); the device's programs
+# keep their symbols for the development extension.
+[profile.release.package.blackbird-emulator-viewer]
+strip = true

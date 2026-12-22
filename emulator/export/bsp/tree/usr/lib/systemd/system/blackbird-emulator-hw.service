@@ -1,5 +1,5 @@
 # The virtual board's faceplate hardware that QEMU does not emulate: the status LED and the
-# ambient light sensor, as HID devices through uhid (board/crates/odap-vdev-hw), so the guest's
+# ambient light sensor, as HID devices through uhid (emulator/bsp/hw), so the guest's
 # drivers expose them as LED class devices and an IIO sensor, as on real hardware.
 [Unit]
 Description=Virtual board faceplate hardware (status LED, ambient light sensor)

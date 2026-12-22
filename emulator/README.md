@@ -22,6 +22,7 @@ It needs a Blackbird OS `qemu` image (toolkit-image `odapkit image build qemu`) 
 - `models/` — device models
 - `bin/odap-vdev`, `lib/odap_vdev/` — the tool and its modules
 - `export/bsp/` — the virtual board's support package, installed into Blackbird OS `qemu` images
+- `viewer/`, `audio/`, `qemu/display/` — the simulator window, its audio and QEMU's D-Bus display client (host crates); `bsp/hw/` — the board's own program in the guest. They build in the root's Cargo workspace (`blackbird-emulator-*`, RFC 0022)
 - `docs/` — requirements and specification
 
 ## License

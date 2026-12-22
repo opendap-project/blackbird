@@ -357,18 +357,18 @@ TOOL = ROOT / "bin/odap-vdev"
 
 
 def build_viewer():
-    """The simulator window (viewer/), built with cargo when its sources changed (cargo decides);
+    """The simulator window (emulator/viewer, blackbird-emulator-viewer), built with cargo when its sources changed (cargo decides);
     None, with a note, if it cannot be built."""
-    manifest = ROOT / "viewer/Cargo.toml"
+    manifest = ROOT.parent / "Cargo.toml"
     if not shutil.which("cargo"):
         print("odap-vdev: no cargo: using QEMU's own window (install Rust for the simulator window)", file=sys.stderr)
         return None
-    r = subprocess.run(["cargo", "build", "--release", "-q", "--manifest-path", str(manifest)],
+    r = subprocess.run(["cargo", "build", "--release", "-q", "-p", "blackbird-emulator-viewer", "--manifest-path", str(manifest)],
                        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
     if r.returncode != 0:
         print(f"odap-vdev: the simulator window did not build; using QEMU's own window:\n{r.stderr.strip()[-800:]}", file=sys.stderr)
         return None
-    return str(ROOT / "viewer/target/release/blackbird-emulator-viewer")
+    return str(ROOT.parent / "target/release/blackbird-emulator-viewer")
 
 
 def window_on_top_library():

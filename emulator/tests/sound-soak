@@ -39,7 +39,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 VDEV = ROOT / "bin/odap-vdev"
-AUDIO = ROOT / "viewer/target/release/blackbird-emulator-audio"
+AUDIO = ROOT.parent / "target/release/blackbird-emulator-audio"
 STATE = Path.home() / ".local/state/opendap/vdev/virtual-t1"
 
 
@@ -79,7 +79,7 @@ def main():
     if prefs.get("out_play") is not False:
         sys.exit("sound-soak: turn \"Play on this computer\" off first: the reference is full-scale noise")
     if not AUDIO.exists():
-        subprocess.run(["cargo", "build", "--release", "-q", "-p", "blackbird-emulator-audio", "--manifest-path", str(ROOT / "viewer/Cargo.toml")], check=True)
+        subprocess.run(["cargo", "build", "--release", "-q", "-p", "blackbird-emulator-audio", "--manifest-path", str(ROOT.parent / "Cargo.toml")], check=True)
 
     # The reference: random full-range samples (urandom), M minutes of 48 kHz 16-bit stereo.
     ref = a.out / "reference.wav"
