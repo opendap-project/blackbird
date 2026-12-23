@@ -148,7 +148,7 @@ impl Run {
         }
     }
 
-    /// The results as an `opendap.check-result/v1` document (toolkit-host's workspace schemas),
+    /// The results as an `opendap.check-result/v1` document (the tools repository's schemas),
     /// for the verification matrix to collect: one result per check, its id `interface/<name>`,
     /// level V2 (ADR 0014's L2). Written to `ODAP_CHECK_RESULTS` (a folder) or the workspace's
     /// `target/check-results`.

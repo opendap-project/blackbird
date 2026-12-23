@@ -30,9 +30,9 @@
 
 - A layer never names a model.
 - A model names layers by id, never QEMU devices.
-- Run-time values come from the tool: `run.disk`, `run.ssh_port`, `host.audio`, `run.sound` (the sound card's backend: QEMU's D-Bus audio with the simulator window, ADR 0003; the host's audio otherwise). With the QEMU that toolkit-host builds (`odapkit qemu install`, OpenDAP's audio patches; its version line names the patch set) both directions skip QEMU's mixing engine; the state's `sound-input` file records which, and the window is told with `--input-direct`.
+- Run-time values come from the tool: `run.disk`, `run.ssh_port`, `host.audio`, `run.sound` (the sound card's backend: QEMU's D-Bus audio with the simulator window, ADR 0003; the host's audio otherwise). With the QEMU that `odw qemu install` builds ( OpenDAP's audio patches; its version line names the patch set) both directions skip QEMU's mixing engine; the state's `sound-input` file records which, and the window is told with `--input-direct`.
 - Controls are pressed by role; a control's QEMU key (`qcode`) is a runner-only field the description leaves out.
-- Run state lives in `~/.local/state/opendap/vdev/<model>/`, never in a repository. The image is blackbird-os's `image/mkosi.output/`, found through `repos.tsv` (or `ODAP_IMAGE`); the development key is toolkit-image's (`~/.local/share/opendap/dev-ssh`).
+- Run state lives in `~/.local/state/opendap/vdev/<model>/`, never in a repository. The image is blackbird-os's `image/mkosi.output/`, found through `repos.tsv` (or `ODAP_IMAGE`); the development key is `odw image`'s (`~/.local/share/opendap/dev-ssh`).
 - A new model is a new file in `models/`, or new layers combined differently, such as the no-display and round-display fixtures of the hardware support spec §8.
 
 ## 3. Boot
@@ -54,7 +54,7 @@
 
 On macOS the window belongs to an app bundle named after the model ("Virtual T1"), with the OpenDAP app icon, which gives it a name in the Dock and lets automation address it.
 
-The window is the simulator window ([ADR 0001](../adr/0001-simulator-window.md)): the display, framed by the front of the device, and a sidebar that folds away. The display reaches it from QEMU's D-Bus display ([ADR 0002](../adr/0002-display-over-dbus.md)), each change as the guest draws it, and the pointer goes back the same way. The window shows motion, but it is not where motion is judged: QEMU and the host's compositor each add their own timing; `odapkit motion --qmp` (toolkit-verify) measures the device's display, and `ODAP_VIEW_FRAMES_LOG=FILE` logs what the window receives.
+The window is the simulator window ([ADR 0001](../adr/0001-simulator-window.md)): the display, framed by the front of the device, and a sidebar that folds away. The display reaches it from QEMU's D-Bus display ([ADR 0002](../adr/0002-display-over-dbus.md)), each change as the guest draws it, and the pointer goes back the same way. The window shows motion, but it is not where motion is judged: QEMU and the host's compositor each add their own timing; `odw motion --qmp` measures the device's display, and `ODAP_VIEW_FRAMES_LOG=FILE` logs what the window receives.
 
 The front is composed from two layers, as the device is.
 
@@ -132,7 +132,7 @@ Each part of the T1 reference board (board BOM v1.7) and what the `virtual-t1` m
   - On the bridged socket (`/var/run/socket_vmnet.bridged.en0`), the instance takes an address from the LAN's DHCP, like a T1 on Wi-Fi, so other devices see it.
   - On a shared socket (`/var/run/socket_vmnet`, socket_vmnet in its shared mode, if one runs), the instance is behind vmnet's NAT, and only the host sees it.
   - Either way it has the internet and mDNS, so the host's CLI and Desktop can reach it by name. DNS-SD of the OpenDAP Protocol (`_odap._tcp`) comes with the protocol services.
-  - Setup is toolkit-host `odapkit vmnet install` (one-time; run as yourself, it asks for administrator rights only for the daemon). `ODAP_NET=user` turns the LAN off.
+  - Setup is `odw vmnet install` (one-time; run as yourself, it asks for administrator rights only for the daemon). `ODAP_NET=user` turns the LAN off.
 
 ## 7. What the toolkit shows
 

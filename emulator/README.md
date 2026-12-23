@@ -14,7 +14,7 @@ bin/odap-vdev status --json            # state and endpoints, for other tools
 bin/odap-vdev stop
 ```
 
-It needs a Blackbird OS `qemu` image (toolkit-image `odapkit image build qemu`) and the host tools of toolkit-host. For a LAN address, install socket_vmnet once with toolkit-host's `odapkit vmnet install`.
+It needs a Blackbird OS `qemu` image (`odw image build qemu`) and the maintainer host tools (`public/tools/env/setup.sh`). For a LAN address, install socket_vmnet once with `odw vmnet install`.
 
 ## Layout
 

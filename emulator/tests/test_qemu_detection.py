@@ -1,4 +1,4 @@
-"""instance: the runner tells toolkit-host's patched QEMU (odapkit qemu) from a stock one by its version line."""
+"""instance: the runner tells odw qemu's patched QEMU from a stock one by its version line."""
 import os
 import pathlib
 import stat

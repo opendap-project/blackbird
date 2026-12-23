@@ -136,7 +136,7 @@ class Instance:
             raise InstanceError(f"{self.name} is already running (pid {self.pid()})")
         image = self.image()
         if not image.is_file():
-            raise InstanceError(f"no image at {image}: build it with toolkit-image odapkit-image build qemu")
+            raise InstanceError(f"no image at {image}: build it with odw image build qemu")
         self.state.mkdir(parents=True, exist_ok=True)
         # The disk is an overlay of one image: recreated when the image is another one. Its identity
         # is the image's path, size and modification time when the overlay was made; the overlay's
@@ -186,7 +186,7 @@ class Instance:
         # QEMU's audio timer pulls the input one block a tick; at its default 10 ms a loaded host
         # stretches the ticks and the input falls behind real time (measured: 73 % of it, the
         # guest's capture then fails), so it ticks every 5 ms: room to keep up (ADR 0003).
-        # With the QEMU toolkit-host builds (odapkit qemu, its sound patches) both directions skip
+        # With the QEMU odw qemu builds (its sound patches) both directions skip
         # the mixing engine and carry every format bit for bit; a stock QEMU 11.1 needs the engine
         # for the input, which paces it and doubles a mono capture (the window halves it).
         direct = carries_sound_patches(qemu)
@@ -333,7 +333,7 @@ class Instance:
         return str(link)
 
     def _lan_prefix(self, qemu):
-        """The LAN NIC through socket_vmnet when it runs (toolkit-host odapkit-vmnet): QEMU is
+        """The LAN NIC through socket_vmnet when it runs (odw vmnet): QEMU is
         started by socket_vmnet_client, which passes the connection as fd 3. `qemu` is the command
         that runs QEMU (its launcher words, then the program)."""
         if os.environ.get("ODAP_NET") == "user":
@@ -390,7 +390,7 @@ def window_on_top_library():
 
 
 def carries_sound_patches(qemu):
-    """Whether this QEMU is toolkit-host's build with OpenDAP's sound patches (odapkit qemu): its
+    """Whether this QEMU is odw qemu's build with OpenDAP's sound patches: its
     version line names the patch set, `QEMU emulator version 11.1.2 (opendap1)`."""
     try:
         r = subprocess.run([qemu, "--version"], capture_output=True, text=True, timeout=10)

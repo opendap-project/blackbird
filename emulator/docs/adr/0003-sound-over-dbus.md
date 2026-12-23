@@ -40,7 +40,7 @@ QEMU's D-Bus display serves one client peer to peer: a second `add_client` displ
 6. **The window is the device's only D-Bus client.** It plays the output on the host (the guest's own rate and channels when the host takes them; otherwise resampled, for listening only, and it says so), supplies the input (any of the host's inputs, a 997 Hz test tone at -6 dBFS, or silence) and measures both (`opendap-audio-analysis` from system: meters, spectrum, THD, THD+N, SNR) on the exact streams. Other tools ask it over its control socket (`view.sock`, beside the device's state) instead of attaching to QEMU: `odap-vdev-audio record` records either direction's exact bytes through it, and attaches to QEMU itself only when no window runs.
 7. **`odap-vdev-audio`** records, analyses (per channel, a sine's analysis, block by block for continuity), compares bit for bit and draws spectra; `tests/sound-soak` plays and records for minutes and checks continuity, exactness and memory.
 
-8. **OpenDAP carries three patches to QEMU's audio and builds QEMU with them** (amended 2026-10-27). They are kept in toolkit-host (`qemu/patches/`), and `odapkit qemu install` builds QEMU 11.1.2's pinned source release with them. With that build:
+8. **OpenDAP carries three patches to QEMU's audio and builds QEMU with them** (amended 2026-10-27). They are kept in the tools repository (`env/qemu/patches/`), and `odw qemu install` builds QEMU 11.1.2's pinned source release with them. With that build:
    - a mono round trip through the mixing engine is no longer doubled (`clip_*_from_mono` averages the channels);
    - the input without the mixing engine is paced by the rate control, in whole blocks;
    - a stream's last partial block is sent when the stream stops.

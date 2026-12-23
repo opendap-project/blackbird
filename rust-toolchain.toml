@@ -1,4 +1,4 @@
-# One pinned toolchain for every developer host (toolkit-host development workflow).
+# One pinned toolchain for every developer host (the tools repository's development workflow, env/docs/guides/maintainers).
 [toolchain]
 channel = "1.99.1"
 components = ["rustfmt", "clippy"]

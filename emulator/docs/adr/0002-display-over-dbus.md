@@ -7,7 +7,7 @@
 
 ## Context
 
-The simulator window drew the display from QEMU's VNC server. Motion measured on the virtual T1 on 2026-10-25 (toolkit-verify `odapkit motion`):
+The simulator window drew the display from QEMU's VNC server. Motion measured on the virtual T1 on 2026-10-25 (`odw motion`):
 
 | Path | A 200 ms transition after an idle moment | Sustained motion |
 |---|---|---|
@@ -29,5 +29,5 @@ QEMU's D-Bus display pushes each change to a registered listener as the guest dr
 ## Consequences
 
 - Transitions show in the window as they run: measured, a 200 ms pager turn reaches the window as about 16 changes, where VNC gave one.
-- The window is still not the reference for motion: QEMU composes its display on its own refresh, and the host's compositor adds its own. Motion is judged on the device's display with `odapkit motion --qmp` (toolkit-verify), and on a T1 when there is one.
+- The window is still not the reference for motion: QEMU composes its display on its own refresh, and the host's compositor adds its own. Motion is judged on the device's display with `odw motion --qmp`, and on a T1 when there is one.
 - A QEMU built without the D-Bus display cannot open the window; `ODAP_WINDOW=qemu` (QEMU's own window) remains the fallback.
