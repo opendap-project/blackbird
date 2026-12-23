@@ -9,6 +9,7 @@
 //!
 //! Started by `odap-vdev start --window`; it ends when the device stops.
 
+use blackbird_platform::cli::{Error, Spec};
 use std::{
     path::PathBuf,
     rc::Rc,
@@ -198,6 +199,24 @@ fn source_key(s: &sound::InSource) -> String {
     }
 }
 
+/// The command line (command standard §5).
+const CLI: Spec = Spec {
+    name: "blackbird-emulator-viewer",
+    summary: "the virtual device's window: its display, faceplate and controls, from QEMU",
+    usage: "usage: blackbird-emulator-viewer --frame FRAME.json --qmp SOCKET --checkout VIRTUAL_DEVICES_DIR [--name NAME] [--no-frame] [--no-on-top] [--input-direct]\n\nodap-vdev start opens it; run it by hand only to debug the window.",
+    dry_run: true,
+    json: false,
+    flags: &[
+        ("--frame", 1),
+        ("--qmp", 1),
+        ("--checkout", 1),
+        ("--name", 1),
+        ("--no-frame", 0),
+        ("--no-on-top", 0),
+        ("--input-direct", 0),
+    ],
+};
+
 fn args() -> Args {
     let mut a = Args {
         frame: PathBuf::new(),
@@ -208,12 +227,11 @@ fn args() -> Args {
         on_top: true,
         input_direct: false,
     };
-    let mut it = std::env::args().skip(1);
+    let parsed = CLI.args();
+    // The parser has checked every flag and its value.
+    let mut it = parsed.rest.into_iter();
     while let Some(arg) = it.next() {
-        let mut value = || {
-            it.next()
-                .unwrap_or_else(|| usage(&format!("{arg} needs a value")))
-        };
+        let mut value = || it.next().unwrap_or_default();
         match arg.as_str() {
             "--frame" => a.frame = value().into(),
             "--qmp" => a.qmp = value().into(),
@@ -222,21 +240,30 @@ fn args() -> Args {
             "--no-frame" => a.framed = false,
             "--no-on-top" => a.on_top = false,
             "--input-direct" => a.input_direct = true,
-            "-h" | "--help" => usage(""),
-            other => usage(&format!("unknown argument {other}")),
+            other => usage(&format!("unexpected argument {other}")),
         }
+    }
+    if a.frame.as_os_str().is_empty() || a.qmp.as_os_str().is_empty() {
+        usage("--frame and --qmp are needed");
+    }
+    if parsed.dry_run {
+        CLI.dry_run(&[
+            format!(
+                "open a window on {} and connect to QEMU at {}",
+                a.frame.display(),
+                a.qmp.display()
+            ),
+            format!(
+                "keep the window's preferences and control socket next to {}",
+                a.frame.display()
+            ),
+        ]);
     }
     a
 }
 
 fn usage(msg: &str) -> ! {
-    if !msg.is_empty() {
-        eprintln!("blackbird-emulator-viewer: {msg}");
-    }
-    eprintln!(
-        "usage: blackbird-emulator-viewer --frame FRAME.json --qmp SOCKET --checkout VIRTUAL_DEVICES_DIR [--name NAME] [--no-frame] [--no-on-top] [--input-direct]"
-    );
-    std::process::exit(if msg.is_empty() { 0 } else { 2 });
+    CLI.exit(&Error::usage(CLI.name, msg), false)
 }
 
 fn main() -> Result<(), slint::PlatformError> {

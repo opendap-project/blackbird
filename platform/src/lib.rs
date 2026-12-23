@@ -1,6 +1,7 @@
 //! The platform contract shared by Blackbird OS programs: the paths through which they hand state to each other.
 //! Each path is named once here, with who writes it and who reads it; programs never spell a path of their own.
 
+pub mod cli;
 #[cfg(target_os = "linux")]
 pub mod kernel;
 pub mod power_supply;

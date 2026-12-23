@@ -8,6 +8,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
+blackbird-platform.workspace = true
 blackbird-emulator-qemu-display.workspace = true
 blackbird-services-audio-analysis.workspace = true
 serde_json.workspace = true

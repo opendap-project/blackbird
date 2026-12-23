@@ -4,6 +4,7 @@
 #[cfg(target_os = "linux")]
 use blackbird_apps_testbed::watch_debug;
 use blackbird_apps_testbed::{Blueprint, SCREENS, Testbed, debug_ui, description, wire};
+use blackbird_platform::cli::{Error, Spec, Stop};
 use slint::ComponentHandle;
 
 /// The usage, with every screen the list has (screens.tsv), wrapped under the argument.
@@ -29,14 +30,62 @@ fn usage() -> String {
     out
 }
 
-fn main() -> Result<(), slint::PlatformError> {
-    let ui = Testbed::new()?;
-    if let Some(arg) = std::env::args().nth(1) {
-        if arg == "-h" || arg == "--help" {
-            println!("{}", usage());
-            return Ok(());
+/// The command line (command standard §5, device binaries).
+const CLI: Spec = Spec {
+    name: "testbed",
+    summary: "the UI primitives activity: one screen per primitive, for testing them on the device",
+    usage: "",
+    dry_run: true,
+    json: false,
+    flags: &[],
+};
+
+fn main() {
+    let args = match CLI.parse(std::env::args().skip(1)) {
+        Ok(a) => a,
+        Err(Stop::Help(_)) => {
+            print!("{}: {}\n\n{}\n", CLI.name, CLI.summary, usage());
+            println!(
+                "\nOptions:\n  -h, --help   show this help and exit\n  --dry-run    say what would change, change nothing"
+            );
+            return;
         }
-        ui.set_screen(arg.into());
+        Err(Stop::Error(e)) => CLI.exit(&e, false),
+    };
+    let screen = match args.rest.as_slice() {
+        [] => None,
+        [s] if SCREENS.contains(&s.as_str()) => Some(s.clone()),
+        [s, ..] => CLI.exit(
+            &Error::usage(CLI.name, format!("no screen named {s}")),
+            false,
+        ),
+    };
+    if args.dry_run {
+        CLI.dry_run(&[
+            format!(
+                "open the testbed window on {}",
+                screen.as_deref().unwrap_or("its list of screens")
+            ),
+            "consume the debug jump requests written to /run/blackbird/testbed/debug-jump".into(),
+        ]);
+    }
+    if let Err(e) = run(screen) {
+        CLI.exit(
+            &Error::new(
+                "display.unavailable",
+                e.to_string(),
+                "it needs a display: the composer on the device, or a desktop session on a host",
+                "testbed",
+            ),
+            false,
+        );
+    }
+}
+
+fn run(screen: Option<String>) -> Result<(), slint::PlatformError> {
+    let ui = Testbed::new()?;
+    if let Some(screen) = screen {
+        ui.set_screen(screen.into());
     }
     ui.global::<Blueprint>().set_on(debug_ui());
     // The flag is watched (inotify, no polling): the blueprint switches in place, over whatever

@@ -13,6 +13,7 @@ name = "player"
 path = "src/main.rs"
 
 [dependencies]
+blackbird-platform.workspace = true
 # FemtoVG on a GPU, the software renderer where there is none (selected at run time).
 slint = { workspace = true, features = ["std", "compat-1-2", "backend-winit", "renderer-femtovg", "renderer-software", "accessibility"] }
 # Not used directly: holds the thread pool behind zbus (Slint's accessibility) below 1.7.0, whose

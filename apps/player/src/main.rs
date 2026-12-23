@@ -24,7 +24,41 @@ fn fixture_track() -> TrackView {
     }
 }
 
-fn main() -> Result<(), slint::PlatformError> {
+/// The command line (command standard §5, device binaries).
+const CLI: blackbird_platform::cli::Spec = blackbird_platform::cli::Spec {
+    name: "player",
+    summary: "the product host: the Now Playing place",
+    usage: "usage: player\n\nOpens the product's window; on the device the composer starts it.",
+    dry_run: false,
+    json: false,
+    flags: &[],
+};
+
+fn main() {
+    let args = CLI.args();
+    if let Some(extra) = args.rest.first() {
+        CLI.exit(
+            &blackbird_platform::cli::Error::usage(
+                CLI.name,
+                format!("unexpected argument {extra}"),
+            ),
+            false,
+        );
+    }
+    if let Err(e) = run() {
+        CLI.exit(
+            &blackbird_platform::cli::Error::new(
+                "display.unavailable",
+                e.to_string(),
+                "it needs a display: the composer on the device, or a desktop session on a host",
+                "player",
+            ),
+            false,
+        );
+    }
+}
+
+fn run() -> Result<(), slint::PlatformError> {
     let product = Product::new()?;
     product.set_track(fixture_track());
 

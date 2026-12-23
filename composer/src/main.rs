@@ -39,14 +39,32 @@ mod tokens;
 #[cfg(any(target_os = "linux", test))]
 mod touch_marks;
 
+use blackbird_platform::cli::Spec;
+
+/// The command line (command standard §5, device binaries).
+pub(crate) const CLI: Spec = Spec {
+    name: "composer",
+    summary: "the Blackbird OS composer: display, input and the interface primitives' runtime",
+    usage: "usage: composer [--dry-run] [--description FILE] [-- COMMAND...]\n\n  --description FILE   the device description (default: the one the hardware hands over at boot)\n  -- COMMAND...        the product host to start once the display is up",
+    dry_run: true,
+    json: false,
+    flags: &[("--description", 1)],
+};
+
 fn main() {
     #[cfg(target_os = "linux")]
     linux::main();
     #[cfg(not(target_os = "linux"))]
     {
-        eprintln!(
-            "blackbird-composer drives DRM/KMS and runs on Linux only; run blackbird-apps-player directly on this host."
+        CLI.args();
+        CLI.exit(
+            &blackbird_platform::cli::Error::new(
+                "platform.unsupported",
+                "the composer drives DRM/KMS and runs on Linux only",
+                "run blackbird-apps-player directly on this host, or the composer on the virtual T1",
+                "cargo run -p blackbird-apps-player",
+            ),
+            false,
         );
-        std::process::exit(2);
     }
 }

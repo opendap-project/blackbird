@@ -12,6 +12,7 @@ name = "emulator-hw"
 path = "src/main.rs"
 
 [dependencies]
+blackbird-platform.workspace = true
 libc = "0.2"
 
 # What odw deploy puts on a device (development extension odap-dev-board) and the units it restarts.

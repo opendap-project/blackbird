@@ -30,18 +30,37 @@ use picture::*;
 use record::*;
 
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let parsed = CLI.args();
+    let mut args = parsed.rest;
+    // The subcommands read --json themselves.
+    if parsed.json {
+        args.push("--json".into());
+    }
     let rest = args.get(1..).unwrap_or_default();
+    if parsed.dry_run {
+        let out = opt(rest, "--out");
+        CLI.dry_run(&[match (args.first().map(String::as_str), out) {
+            (Some("record" | "spectrum" | "spectrogram"), Some(out)) => format!("write {out}"),
+            _ => "write nothing (this command only reads)".into(),
+        }]);
+    }
     let r = match args.first().map(String::as_str) {
         Some("record") => record(rest),
         Some("analyze") => analyze(rest),
         Some("compare") => compare_files(rest),
         Some("spectrum") => spectrum_png(rest),
         Some("spectrogram") => spectrogram_png(rest),
-        _ => Err(USAGE.to_string()),
+        Some(other) => {
+            let e = Error::usage(CLI.name, format!("unknown command {other}"));
+            CLI.exit(&e, parsed.json)
+        }
+        None => {
+            let e = Error::usage(CLI.name, "a command is needed");
+            CLI.exit(&e, parsed.json)
+        }
     };
     match r {
         Ok(()) => ExitCode::SUCCESS,
-        Err(e) => fail(e),
+        Err(e) => fail(e, parsed.json),
     }
 }

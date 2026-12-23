@@ -1,6 +1,7 @@
 //! The command line: usage, options and positionals, and how a failure is reported.
 
 use super::*;
+pub(crate) use blackbird_platform::cli::{Error, Spec};
 
 pub(crate) const USAGE: &str = "usage:
   blackbird-emulator-audio record --qmp SOCKET [--direction out|in] [--seconds S] [--wait S] [--run CMD] --out FILE.wav
@@ -37,9 +38,42 @@ pub(crate) const USAGE: &str = "usage:
             dropout or a click is a vertical line, a spur a horizontal one. Mono mix, or
             --channel N (from 1).";
 
-pub(crate) fn fail(msg: impl std::fmt::Display) -> ExitCode {
-    eprintln!("blackbird-emulator-audio: {msg}");
-    ExitCode::FAILURE
+/// The command line (command standard §5): the standard flags, and every option the subcommands take.
+pub(crate) const CLI: Spec = Spec {
+    name: "blackbird-emulator-audio",
+    summary: "a virtual device's sound, recorded as the guest plays it, and measured",
+    usage: USAGE,
+    dry_run: true,
+    json: true,
+    flags: &[
+        ("--qmp", 1),
+        ("--direction", 1),
+        ("--seconds", 1),
+        ("--wait", 1),
+        ("--run", 1),
+        ("--out", 1),
+        ("--from", 1),
+        ("--to", 1),
+        ("--bands", 1),
+        ("--blocks", 1),
+        ("--channel", 1),
+    ],
+};
+
+/// A failure of a subcommand: a usage message is `input.invalid` (exit 2), anything else `audio.failed`.
+pub(crate) fn fail(msg: impl std::fmt::Display, json: bool) -> ExitCode {
+    let msg = msg.to_string();
+    let e = if msg == USAGE {
+        Error::usage(CLI.name, "missing or invalid arguments")
+    } else {
+        Error::new(
+            "audio.failed",
+            msg,
+            "the message names what failed; the usage is in blackbird-emulator-audio --help",
+            "blackbird-emulator-audio --help",
+        )
+    };
+    CLI.exit(&e, json)
 }
 
 /// `--name value` from the arguments.

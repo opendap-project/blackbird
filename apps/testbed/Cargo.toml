@@ -13,6 +13,7 @@ name = "testbed"
 path = "src/main.rs"
 
 [dependencies]
+blackbird-platform.workspace = true
 blackbird-device.workspace = true
 blackbird-ui-input.workspace = true
 blackbird-ui-layout.workspace = true

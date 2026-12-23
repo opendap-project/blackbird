@@ -49,21 +49,38 @@ fn args() -> Args {
     let mut description = blackbird_device::locate::find()
         .unwrap_or_else(|| PathBuf::from(blackbird_device::locate::SEARCH_PATHS[0]));
     let mut client = Vec::new();
-    let mut it = std::env::args().skip(1);
+    let parsed = crate::CLI.args();
+    let mut it = parsed.rest.into_iter();
     while let Some(arg) = it.next() {
         match arg.as_str() {
+            // The parser guarantees the value.
             "--description" => description = it.next().map(PathBuf::from).unwrap_or(description),
             "--" => {
                 client = it.collect();
                 break;
             }
-            other => {
-                eprintln!(
-                    "composer: unknown argument {other}\nusage: composer [--description FILE] [-- COMMAND...]"
-                );
-                std::process::exit(2);
-            }
+            other => crate::CLI.exit(
+                &blackbird_platform::cli::Error::usage(
+                    crate::CLI.name,
+                    format!("unexpected argument {other}"),
+                ),
+                false,
+            ),
         }
+    }
+    if parsed.dry_run {
+        crate::CLI.dry_run(&[
+            format!(
+                "take the display and input devices, with {} as the device description",
+                description.display()
+            ),
+            format!("write its run state under {}", blackbird_platform::run::DIR),
+            if client.is_empty() {
+                "start the product host".into()
+            } else {
+                format!("start {}", client.join(" "))
+            },
+        ]);
     }
     Args {
         description,
