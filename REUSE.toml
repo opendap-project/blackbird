@@ -29,3 +29,16 @@ path = ["apps/**/*.md", "composer/**/*.md", "testing/**/*.md", "device/**/*.md",
 precedence = "override"
 SPDX-FileCopyrightText = "2026 The OpenDAP Project"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# The system's documents and schemas (from the former system repository).
+[[annotations]]
+path = ["docs/**", "shell/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The OpenDAP Project"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = ["schemas/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The OpenDAP Project"
+SPDX-License-Identifier = "MPL-2.0"

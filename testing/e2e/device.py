@@ -21,7 +21,7 @@ from odap_vdev.qmp import Qmp  # noqa: E402
 # The focus ring's colour (design system: the focus token), as the display shows it.
 RING = tokens.colour("focus")
 # The screens of the UI primitives activity, in its list's order: the testbed's own table.
-SCREENS_TSV = Path(__file__).resolve().parents[3] / "apps/testbed/screens.tsv"
+SCREENS_TSV = Path(__file__).resolve().parents[2] / "apps/testbed/screens.tsv"
 SCREENS = [
     line.split("\t", 1)[0]
     for line in SCREENS_TSV.read_text().splitlines()

@@ -1,15 +1,15 @@
 # Composer and UI runtime
 
-> The composer is Blackbird OS's compositor, input pipeline and interface runtime (`blackbird-composer`); the OS Shell is the system's own interface on top of it, not designed yet ([RFC 0012](https://github.com/opendap-project/rfcs/blob/main/text/0012-composer-and-os-shell.md)). Where this spec describes the OS Shell's parts (places, the status bar and panel, the volume and power views, consent, toasts, the display's rules), they are drafts hosted in the composer's process; the drafts it draws today are specified in [OS Shell drafts](os-shell-drafts.md).
+> The composer is Blackbird OS's compositor, input pipeline and interface runtime (`blackbird-composer`); the OS Shell is the system's own interface on top of it, not designed yet ([RFC 0012](https://github.com/opendap-project/rfcs/blob/main/text/0012-composer-and-os-shell.md)). Where this spec describes the OS Shell's parts (places, the status bar and panel, the volume and power views, consent, toasts, the display's rules), they are drafts hosted in the composer's process; the drafts it draws today are specified in [OS Shell drafts](../../../shell/docs/specs/drafts.md).
 
-- **Status:** Draft, 2026-10-23. The decisions that refine ADR 0002 are in [ADR 0012](../adr/0012-shell-process-model-and-system-layers.md). Values are gates to measure on the T1.
+- **Status:** Draft, 2026-10-23. The decisions that refine ADR 0002 are in [ADR 0012](../../../docs/adr/0012-shell-process-model-and-system-layers.md). Values are gates to measure on the T1.
 - **Builds on:**
-  - [ADR 0002](../adr/0002-system-architecture.md): `blackbird-composer` on Smithay, activities, the freezer;
-  - [ADR 0005](../adr/0005-sdk-defined-services-components-and-schemas.md) and [ADR 0006](../adr/0006-slint-as-host-renderer.md): Slint behind a renderer interface;
-  - [ADR 0010](../adr/0010-data-before-ui.md): data before UI;
-  - the [system architecture spec](os-architecture.md);
+  - [ADR 0002](../../../docs/adr/0002-system-architecture.md): `blackbird-composer` on Smithay, activities, the freezer;
+  - [ADR 0005](../../../docs/adr/0005-sdk-defined-services-components-and-schemas.md) and [ADR 0006](../../../docs/adr/0006-slint-as-host-renderer.md): Slint behind a renderer interface;
+  - [ADR 0010](../../../docs/adr/0010-data-before-ui.md): data before UI;
+  - the [system architecture spec](../../../docs/specs/os-architecture.md);
   - the [design system](../../../ui/docs/specs/design-system.md) and the [interface mockups](../../../ui/renders/web/ui-mockups.html).
-- **Hardware:** nothing here assumes one board (SYS-067, SYS-068). Display controllers, planes, panels and controls come from the merged hardware record ([hardware support spec](hardware-support.md)). The T1 reference board's values appear only as examples.
+- **Hardware:** nothing here assumes one board (SYS-067, SYS-068). Display controllers, planes, panels and controls come from the merged hardware record ([hardware support spec](../../../device/docs/specs/hardware-support.md)). The T1 reference board's values appear only as examples.
 - **Facts it relies on**, for the T1 reference board:
   - Smithay 0.7.0, with master carrying the presentation, fifo and input-method protocols;
   - only three usable VOP2 windows on the RK3566 in mainline (Smart0, Esmart0, Cluster0);
@@ -58,7 +58,7 @@
   - `keyboard.rs`: keys and an attached keyboard's repeat;
   - `debug.rs`: the debug UI mode and the touch indicator.
 - `linux/controls.rs`, `linux/layers.rs`, `linux/status.rs`, `linux/splash.rs`, `linux/touches.rs`: the adapters that read the platform, arm the timers and draw what those decide;
-- `ui/`: the system layers in Slint. `layers.slint` composes them; `debug-ui.slint` is the debug UI mode; `shell/` holds the OS Shell drafts ([OS Shell drafts](os-shell-drafts.md)).
+- `ui/`: the system layers in Slint. `layers.slint` composes them; `debug-ui.slint` is the debug UI mode; `shell/` holds the OS Shell drafts ([OS Shell drafts](../../../shell/docs/specs/drafts.md)).
 - `linux/backend/`: the display. `init.rs` brings it up in steps (the GPU and its renderer, the output and its mode, the DRM compositor, the event sources, the system layers); `render.rs` draws a frame in steps (the clients, the layers above them, a screenshot, the wakes, the frame queued).
 
 **Protocols.** The core, plus:
@@ -77,11 +77,11 @@ Not offered: fractional scale, decorations, foreign-toplevel management, idle in
 
 - **Short press:** the display off (DPMS off, no planes, no frame callbacks, so clients stop drawing) or on again with a full frame. With the display off the screen takes no touch, except a double tap, which turns it on (T1 controls spec §1.3, T1-087; blackbird-ui-input's `DoubleTap`, one finger, the pointer's button counted as one); nothing of it reaches a client. The buttons still act. The keyboard leaves the activity while the display is off (`wl_keyboard.leave`) and comes back when it is on (or the power menu opens): the activity's engaged levels release (input events §3.7) and its focus is where it was.
 - **Long press (500 ms):** the power menu.
-- **The status bar** (SYS-038): the composer's system layer, its one owner, drawn above the top 28 px of every activity and under system views; an OS Shell draft ([OS Shell drafts](os-shell-drafts.md) §1).
+- **The status bar** (SYS-038): the composer's system layer, its one owner, drawn above the top 28 px of every activity and under system views; an OS Shell draft ([OS Shell drafts](../../../shell/docs/specs/drafts.md) §1).
 - **Volume while it is the volume** (sound playing, the activity asking, the display off): a step as the button goes down, repeated while it is held (the focus repeat's timing); a second press within the double-press time (300 ms after a short first press) takes the first step back and sends the track (Volume + next, Volume − previous: T1-062, T1-063), to the activity as `KEY_NEXTSONG`/`KEY_PREVIOUSSONG` until the audio engine takes it (blackbird-ui-input's `DoublePress`). The system taking over ends a double press in progress.
 - **The system takes over** when a system view opens, a system combination starts or the display goes off: the keys the activity holds are released, their repeats stop, and its touches get `wl_touch.cancel` (input events §5.1).
 - **Main + Volume −:** short, a screenshot; held 2 s, the power menu, also with the display off.
-- **The power menu**, beside `main`, is the first system layer and a system view (SYS-069); it works by touch and by the buttons alone (SYS-039), and `main` confirms power-off. An OS Shell draft ([OS Shell drafts](os-shell-drafts.md) §2).
+- **The power menu**, beside `main`, is the first system layer and a system view (SYS-069); it works by touch and by the buttons alone (SYS-039), and `main` confirms power-off. An OS Shell draft ([OS Shell drafts](../../../shell/docs/specs/drafts.md) §2).
 - **Screenshot** (Main + Volume −, short). The composer draws what the display shows into an offscreen buffer, without the touch indicator, and saves it as `~/Pictures/Screenshots/Screenshot_YYYYMMDD-HHMMSS.png`, Android's path and name (UTC).
   - A toast says "Screenshot saved": a short bar that leaves by itself after 2 s (user-facing conventions: Material's snackbar). The design system forbids a full-screen flash (§11).
   - With the display off, it is taken when the display is next on.

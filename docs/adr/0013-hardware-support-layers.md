@@ -27,7 +27,7 @@ Blackbird OS must support any combination of SoC, board, components, faceplates,
 - **Compatibility** checked on update and on attach, in the manner of VINTF; interfaces only grow.
 - **Nothing hardware-specific is hard-coded** outside the board sources and the component services (spec §9).
 
-Details: [hardware support spec](../specs/hardware-support.md).
+Details: [hardware support spec](../../device/docs/specs/hardware-support.md).
 
 ## Consequences
 

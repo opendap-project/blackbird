@@ -14,3 +14,6 @@ __pycache__/
 .ruff_cache
 .mypy_cache
 # <<< odapkit sync
+
+# Run evidence: odw verify collect writes it locally from check results; never committed.
+*.collected.json

@@ -21,7 +21,7 @@ ADR 0002 runs one host process per activity, with a shared first-party host as a
    - U-Boot's logo where its DSI support allows.
    - The kernel keeps the framebuffer until the composer's first frame, which matches it and fades to Now Playing.
 
-Details: [composer and UI runtime spec](../specs/composer-and-ui-runtime.md).
+Details: [composer and UI runtime spec](../../composer/docs/specs/composer-and-ui-runtime.md).
 
 ## Consequences
 

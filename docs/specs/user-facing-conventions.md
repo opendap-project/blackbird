@@ -1,6 +1,6 @@
 # User-facing conventions
 
-- **Status:** Draft, 2026-10-23. Built on formats users already know. Items marked **UNVERIFIED** need a source before they become final. The T1-side screens are in the [devices and sync UI spec](devices-and-sync-ui.md).
+- **Status:** Draft, 2026-10-23. Built on formats users already know. Items marked **UNVERIFIED** need a source before they become final. The T1-side screens are in the [devices and sync UI spec](../../shell/docs/specs/devices-and-sync.md).
 - **Requirements:**
   - SYS-048: conventions people already know;
   - T1-065: USB storage by default;

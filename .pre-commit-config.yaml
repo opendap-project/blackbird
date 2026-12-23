@@ -59,27 +59,27 @@ repos:
         language: system
         pass_filenames: false
         files: ^os/(image/mkosi\.extra/usr/bin|image/mkosi\.profiles/[^/]+/scripts|tests)/
-  # system/
+  # docs/, testing/: Blackbird's system specifications, requirements and end-to-end tests
   - repo: local
     hooks:
       - id: primitives-matrix
-        name: system primitives matrix rendered from its data
-        entry: sh -c 'cd system && odapkit verify render docs/verification/primitives-matrix.toml --check'
+        name: primitives matrix rendered from its data
+        entry: sh -c 'odw verify render docs/verification/primitives-matrix.toml --check'
         language: system
-        files: ^system/docs/verification/
+        files: ^docs/verification/
         pass_filenames: false
       - id: primitives-matrix-checks
-        name: system primitives matrix names the checks that prove its cases (tests/matrix_checks.py --check)
-        entry: sh -c 'cd system && tests/matrix_checks.py --check'
+        name: primitives matrix names the checks that prove its cases (testing/matrix_checks.py --check)
+        entry: sh -c 'testing/matrix_checks.py --check'
         language: system
-        files: ^(system/(docs/verification/|tests/e2e/scenarios\.py)|apps/testbed/tests/interface(\.rs|/))
+        files: ^(docs/verification/|testing/e2e/scenarios\.py|apps/testbed/tests/interface(\.rs|/))
         pass_filenames: false
       - id: requirements-rendered
-        name: system requirements README rendered (odapkit req render --check)
-        entry: sh -c 'cd system && odapkit req render docs/requirements/requirements.toml --check'
+        name: system requirements README rendered (odw req render --check)
+        entry: sh -c 'odw req render docs/requirements/requirements.toml --check'
         language: system
         pass_filenames: false
-        files: ^system/docs/requirements/
+        files: ^docs/requirements/
       - id: key-names-generated
         name: composer key_names.rs generated from the kernel header (key_names.py --check)
         entry: sh -c 'python3 composer/tools/test_key_names.py -q && python3 composer/tools/key_names.py --check'
@@ -91,13 +91,13 @@ repos:
         entry: sh -c 'python3 ui/input/tools/test_thresholds.py -q && python3 ui/input/tools/thresholds.py --check'
         language: system
         pass_filenames: false
-        files: ^(ui/input/(thresholds\.toml|tools/|src/thresholds\.rs)|system/docs/specs/input-events\.md)$
+        files: ^(ui/input/(thresholds\.toml|tools/|src/thresholds\.rs)|ui/docs/specs/input-events\.md)$
       - id: e2e-tokens
-        name: system the e2e scenarios' design tokens read from Blackbird UI (test_tokens.py)
-        entry: sh -c 'cd system && python3 tests/e2e/test_tokens.py -q'
+        name: the e2e scenarios' design tokens read from Blackbird UI (test_tokens.py)
+        entry: sh -c 'python3 testing/e2e/test_tokens.py -q'
         language: system
         pass_filenames: false
-        files: ^system/tests/e2e/(tokens|test_tokens|device)\.py$
+        files: ^testing/e2e/(tokens|test_tokens|device)\.py$
       - id: device-fixture-generated
         name: device virtual T1 description fixture matches virtual-devices (generate.py --check)
         entry: sh -c 'python3 device/fixtures/generate.py --check'

@@ -15,7 +15,7 @@ import tomllib
 CRATE = pathlib.Path(__file__).resolve().parent.parent
 DATA = CRATE / "thresholds.toml"
 RUST = CRATE / "src" / "thresholds.rs"
-SPEC = CRATE.parent.parent / "system" / "docs" / "specs" / "input-events.md"
+SPEC = CRATE.parent / "docs" / "specs" / "input-events.md"
 BEGIN = "<!-- >>> thresholds.py: generated from ui/input/thresholds.toml; edit it, not this table -->"
 END = "<!-- <<< thresholds.py -->"
 HEADER = """\

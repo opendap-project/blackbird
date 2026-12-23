@@ -30,9 +30,9 @@ class Tokens(unittest.TestCase):
     def test_finds_a_merged_repository_in_the_same_checkout(self):
         with tempfile.TemporaryDirectory() as d:
             top = pathlib.Path(d) / "blackbird"
-            for sub in (".git", "ui", "system/tests/e2e"):
+            for sub in (".git", "ui", "testing/e2e"):
                 (top / sub).mkdir(parents=True)
-            self.assertEqual(tokens.repo("blackbird-ui", top / "system/tests/e2e"), top / "ui")
+            self.assertEqual(tokens.repo("blackbird-ui", top / "testing/e2e"), top / "ui")
 
     def test_finds_a_merged_repository_through_its_root_row(self):
         with tempfile.TemporaryDirectory() as d:

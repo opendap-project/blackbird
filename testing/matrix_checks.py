@@ -18,15 +18,15 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent  # the repository root
 MATRIX = ROOT / "docs/verification/primitives-matrix.toml"
-INTERFACE = ROOT.parent / "apps/testbed/tests/interface.rs"
+INTERFACE = ROOT / "apps/testbed/tests/interface.rs"
 # The interface test's modules, one a screen or area.
-INTERFACE_MODULES = ROOT.parent / "apps/testbed/tests/interface"
+INTERFACE_MODULES = ROOT / "apps/testbed/tests/interface"
 
 
 def e2e_checks():
-    sys.path.insert(0, str(ROOT / "tests/e2e"))
+    sys.path.insert(0, str(ROOT / "testing/e2e"))
     from scenarios import ALL  # noqa: E402
 
     out = {}

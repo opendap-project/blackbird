@@ -4,11 +4,11 @@
   - the T1 is the reference hardware, but Blackbird OS is not limited to it;
   - everything hardware-specific is subordinate to the OS and never hard-coded (SYS-040, SYS-067, SYS-068).
 
-  Recorded in [ADR 0013](../adr/0013-hardware-support-layers.md).
+  Recorded in [ADR 0013](../../../docs/adr/0013-hardware-support-layers.md).
 - **Builds on:**
-  - the [system architecture spec](os-architecture.md): §3 package layers, §4.3 services, §4.4 device capabilities;
+  - the [system architecture spec](../../../docs/specs/os-architecture.md): §3 package layers, §4.3 services, §4.4 device capabilities;
   - ADR 0009 to ADR 0011;
-  - the [composer and UI runtime spec](composer-and-ui-runtime.md);
+  - the [composer and UI runtime spec](../../../composer/docs/specs/composer-and-ui-runtime.md);
   - the [faceplate interface](https://github.com/opendap-project/t1/blob/main/product/docs/specs/faceplate-interface.md) (HID identification, T1-020);
   - the HAT standard (HCS-017).
 
