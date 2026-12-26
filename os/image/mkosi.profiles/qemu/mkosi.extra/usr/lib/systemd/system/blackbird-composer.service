@@ -29,7 +29,7 @@ UtmpIdentifier=tty1
 UtmpMode=user
 Environment=XDG_SESSION_TYPE=wayland XDG_SESSION_CLASS=user
 # The script companions of the design system's type (IBM Plex Sans SC, Arabic, Devanagari), which
-# the image installs from Blackbird UI (odapkit image): Slint falls back to fonts loaded from here
+# the image installs from Blackbird UI (odw image): Slint falls back to fonts loaded from here
 # for any glyph Plex Sans lacks, and the activities and the product inherit it.
 Environment=SLINT_FONT_PATH=/usr/share/fonts/blackbird
 # The composer runs the product host. The activity flag starts a developer activity in its place

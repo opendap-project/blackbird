@@ -11,7 +11,7 @@ pub(crate) fn display(
 ) -> Arc<blackbird_emulator_qemu_display::Display> {
     let weak = ui.as_weak();
     // ODAP_VIEW_FRAMES_LOG=FILE: one line per change the window receives (seconds since it opened,
-    // and the rectangle), to measure the window's own frame rate (odapkit motion measures the
+    // and the rectangle), to measure the window's own frame rate (odw motion measures the
     // device's). Off unless asked for.
     let frames_log = std::env::var_os("ODAP_VIEW_FRAMES_LOG")
         .and_then(|p| std::fs::File::create(p).ok())

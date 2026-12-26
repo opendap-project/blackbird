@@ -4,7 +4,7 @@
 """Names, in the primitives matrix, the checks that prove each case again (opendap.verification/v1
 `checks`), from the suites themselves: an end-to-end scenario (tests/e2e/scenarios.py) lists the
 cases it covers, and an interface check (apps/testbed/tests/interface.rs and its modules in
-interface/) whose name begins with a case's id and a colon covers that case. `odapkit verify
+interface/) whose name begins with a case's id and a colon covers that case. `odw verify
 collect` then joins their results.
 
   tests/matrix_checks.py [--check]

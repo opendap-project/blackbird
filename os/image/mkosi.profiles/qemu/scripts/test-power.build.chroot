@@ -7,7 +7,7 @@ set -eu
 step=start
 on_exit() {
   rc=$?
-  [ "$rc" = 0 ] || echo "test-power.build.chroot: $step failed (exit $rc); rebuild: odapkit image build qemu (a download that keeps failing: check ${url:-the pinned URL})" >&2
+  [ "$rc" = 0 ] || echo "test-power.build.chroot: $step failed (exit $rc); rebuild: odw image build qemu (a download that keeps failing: check ${url:-the pinned URL})" >&2
 }
 trap on_exit EXIT
 url="https://raw.githubusercontent.com/torvalds/linux/v7.2/drivers/power/supply/test_power.c"

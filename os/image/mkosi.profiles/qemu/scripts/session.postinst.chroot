@@ -5,7 +5,7 @@ set -eu
 step=start
 on_exit() {
   rc=$?
-  [ "$rc" = 0 ] || echo "session.postinst.chroot: $step failed (exit $rc); check that the image installs every unit named here, then rebuild: odapkit image build qemu" >&2
+  [ "$rc" = 0 ] || echo "session.postinst.chroot: $step failed (exit $rc); check that the image installs every unit named here, then rebuild: odw image build qemu" >&2
 }
 trap on_exit EXIT
 step="enabling the session's units"

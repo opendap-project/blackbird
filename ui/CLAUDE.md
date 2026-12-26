@@ -4,4 +4,4 @@ Blackbird UI, the user interface of Blackbird OS: the Engineered Matter design s
 
 ## Working here
 
-- Requirements are edited in `docs/requirements/requirements.toml`; `docs/requirements/README.md` is rendered from it with `odapkit req render` and never edited by hand.
+- Requirements are edited in `docs/requirements/requirements.toml`; `docs/requirements/README.md` is rendered from it with `odw req render` and never edited by hand.

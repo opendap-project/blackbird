@@ -37,8 +37,8 @@ repos:
     hooks:
       # The requirements README is rendered from requirements.toml and checked.
       - id: requirements-current-emulator
-        name: emulator requirements README rendered (odapkit req render --check)
-        entry: sh -c 'cd emulator && odapkit req render docs/requirements/requirements.toml --check'
+        name: emulator requirements README rendered (odw req render --check)
+        entry: sh -c 'cd emulator && odw req render docs/requirements/requirements.toml --check'
         language: system
         pass_filenames: false
         files: ^emulator/docs/requirements/
@@ -47,8 +47,8 @@ repos:
     hooks:
       # The requirements README is rendered from requirements.toml and checked.
       - id: requirements-current-os
-        name: os requirements README rendered (odapkit req render --check)
-        entry: sh -c 'cd os && odapkit req render docs/requirements/requirements.toml --check'
+        name: os requirements README rendered (odw req render --check)
+        entry: sh -c 'cd os && odw req render docs/requirements/requirements.toml --check'
         language: system
         pass_filenames: false
         files: ^os/docs/requirements/
@@ -140,8 +140,8 @@ repos:
         files: ^ui/(icons/|export/icons/16/)
       # The requirements README is rendered from requirements.toml and checked.
       - id: requirements-current-ui
-        name: ui requirements README rendered (odapkit req render --check)
-        entry: sh -c 'cd ui && odapkit req render docs/requirements/requirements.toml --check'
+        name: ui requirements README rendered (odw req render --check)
+        entry: sh -c 'cd ui && odw req render docs/requirements/requirements.toml --check'
         language: system
         pass_filenames: false
         files: ^ui/docs/requirements/

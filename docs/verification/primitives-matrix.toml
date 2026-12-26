@@ -1,5 +1,5 @@
 # The combinatorial matrix of the composer's primitives: one case per row, kept up to date as
-# cases are tried. Rendered by odapkit verify into primitives-matrix.md. Status: verified (in the
+# cases are tried. Rendered by odw verify into primitives-matrix.md. Status: verified (in the
 # running product, on the virtual T1), unit (tests only, with the reason), gap (found, open),
 # open (not tried yet), blocked (cannot be produced here, with the reason), na.
 # Levels (ADR 0014): where the case runs again on demand. L0 unit, L1 property, L2 headless

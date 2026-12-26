@@ -2,7 +2,7 @@
 """Generate src/linux/key_names.rs from the kernel's uapi header linux/input-event-codes.h.
 
 Usage: key_names.py [--header PATH] [--check]
-The header comes from the Blackbird OS sysroot (`odapkit sysroot path`), or --header. Every `#define KEY_<NAME>
+The header comes from the Blackbird OS sysroot (`odw sysroot path`), or --header. Every `#define KEY_<NAME>
 <code>` gives a name; where the header gives a code several names, the first one is used; KEY_MAX, KEY_CNT and
 KEY_MIN_INTERESTING are limits, not keys. --check exits 1 when the committed file differs, and 0 with a notice
 when no header is available (no sysroot on this host).
@@ -42,7 +42,7 @@ def render(pairs):
 
 def sysroot_header():
     try:
-        root = subprocess.run(["odapkit", "sysroot", "path"], capture_output=True, text=True, check=True).stdout.strip()
+        root = subprocess.run(["odw", "sysroot", "path"], capture_output=True, text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return None
     p = pathlib.Path(root) / "usr/include/linux/input-event-codes.h"

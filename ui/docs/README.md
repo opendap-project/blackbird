@@ -2,7 +2,7 @@
 
 | Folder | Contents |
 |---|---|
-| [`requirements/`](requirements/) | What this project must achieve. Each requirement has an ID, a priority (**must** / **should**) and a status. Their source is [`requirements.toml`](requirements/requirements.toml); the README is rendered from it with `odapkit req render`. |
+| [`requirements/`](requirements/) | What this project must achieve. Each requirement has an ID, a priority (**must** / **should**) and a status. Their source is [`requirements.toml`](requirements/requirements.toml); the README is rendered from it with `odw req render`. |
 | [`specs/`](specs/) | Specifications: the [design system](specs/design-system.md), an index of its topic specs in [`specs/design-system/`](specs/design-system/), and the [UI model](specs/ui-model.md). |
 | [`reference/`](reference/) | Generated, never edited by hand: the [token reference](reference/tokens.md), written by `tokens/generate.py`. |
 | [`guides/`](guides/) | How-to by audience: for developers, the [design review checklist](guides/developers/review-checklist.md). |

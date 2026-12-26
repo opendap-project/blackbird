@@ -53,12 +53,12 @@ Checked on 2026-10-23 on macOS (Apple silicon) with Lima 2.2.1, mkosi 25.3 in th
    limactl stop blackbird-os-build && limactl edit blackbird-os-build --mount "$PWD:w" --tty=false && limactl start blackbird-os-build
    ```
 
-6. **Build.** The container profile needs nothing else. The qemu profile, for virtual devices, takes two inputs that the build passes in, never your definition: the development key tree (`odapkit dev-key tree`) and the virtual board's support package (blackbird's `emulator/export/bsp`, a mkosi config directory):
+6. **Build.** The container profile needs nothing else. The qemu profile, for virtual devices, takes two inputs that the build passes in, never your definition: the development key tree (`odw dev-key tree`) and the virtual board's support package (blackbird's `emulator/export/bsp`, a mkosi config directory):
 
    ```sh
    limactl shell blackbird-os-build -- sudo mkosi -C "$PWD" --profile=oci -f build
    limactl shell blackbird-os-build -- sudo mkosi -C "$PWD" --profile=qemu \
-     --extra-tree="$(odapkit dev-key tree)" --include="blackbird/emulator/export/bsp" -f build
+     --extra-tree="$(odw dev-key tree)" --include="blackbird/emulator/export/bsp" -f build
    ```
 
 7. **Run it on a virtual device.** Point the emulator (`odap-vdev`) at your image:
