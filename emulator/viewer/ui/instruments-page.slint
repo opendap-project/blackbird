@@ -66,7 +66,7 @@ export component InstrumentsPage inherits Flickable {
         Section {
             title: "OUTPUT · HEADPHONES";
             Toggle {
-                icon: @image-url("icons/waveform.svg");
+                icon: @image-url("../../../ui/export/icons/24/waveform.svg");
                 label: "Measure";
                 state: root.out-analyze ? 2 : 0;
                 toggled(on) => { root.out-analyze = on; root.sound-measure-wish("out", on); root.refocus(); }

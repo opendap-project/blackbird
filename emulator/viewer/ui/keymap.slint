@@ -27,7 +27,7 @@ export component KeymapDialog inherits Rectangle {
             spacing: 12px;
             HorizontalLayout {
                 Text { text: "Keyboard"; color: Palette.text; font-size: 14px; font-weight: 600; vertical-alignment: center; horizontal-stretch: 1; }
-                HeaderButton { icon: @image-url("icons/x.svg"); label: "Close"; clicked => { root.close(); } }
+                HeaderButton { icon: @image-url("../../../ui/export/icons/24/close.svg"); label: "Close"; clicked => { root.close(); } }
             }
             // The two groups share the width (alignment: start gave each its preferred width,
             // which a Section does not have: the dialog showed empty).

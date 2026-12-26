@@ -47,10 +47,10 @@ export component ControlsPage inherits Flickable {
                 spacing: 6px;
                 // Restarts and power-off take a ready device, once: the one in flight
                 // shows it, the others wait for it.
-                Tool { icon: @image-url("icons/screenshot.svg"); label: "Save PNG"; busy: root.saving; busy-label: "Saving…"; width: (parent.width - 18px) / 4; clicked => { root.action("screenshot"); } }
-                Tool { icon: @image-url("icons/restart.svg"); label: "Reboot"; enabled: root.phase == 2; busy: root.phase == 3 && !root.debug-reboot; busy-label: "Restarting…"; spin: true; width: (parent.width - 18px) / 4; clicked => { root.action("reboot"); } }
-                Tool { icon: @image-url("icons/developer.svg"); label: "Debug"; enabled: root.phase == 2; busy: root.phase == 3 && root.debug-reboot; busy-label: "Restarting…"; width: (parent.width - 18px) / 4; clicked => { root.action("reboot-debug"); } }
-                Tool { icon: @image-url("icons/power.svg"); label: "Power off"; enabled: root.phase == 2; busy: root.phase == 4; busy-label: "Powering off…"; width: (parent.width - 18px) / 4; danger: true; clicked => { root.action("poweroff"); } }
+                Tool { icon: @image-url("../../../ui/export/icons/24/screenshot.svg"); label: "Save PNG"; busy: root.saving; busy-label: "Saving…"; width: (parent.width - 18px) / 4; clicked => { root.action("screenshot"); } }
+                Tool { icon: @image-url("../../../ui/export/icons/24/restart.svg"); label: "Reboot"; enabled: root.phase == 2; busy: root.phase == 3 && !root.debug-reboot; busy-label: "Restarting…"; spin: true; width: (parent.width - 18px) / 4; clicked => { root.action("reboot"); } }
+                Tool { icon: @image-url("../../../ui/export/icons/24/developer.svg"); label: "Debug"; enabled: root.phase == 2; busy: root.phase == 3 && root.debug-reboot; busy-label: "Restarting…"; width: (parent.width - 18px) / 4; clicked => { root.action("reboot-debug"); } }
+                Tool { icon: @image-url("../../../ui/export/icons/24/power.svg"); label: "Power off"; enabled: root.phase == 2; busy: root.phase == 4; busy-label: "Powering off…"; width: (parent.width - 18px) / 4; danger: true; clicked => { root.action("poweroff"); } }
             }
         }
 
@@ -61,14 +61,14 @@ export component ControlsPage inherits Flickable {
                 width: parent.width;
                 Row {
                     Pill { glyph: "●"; nudge: 2px; label: "Action"; accent: true; active: root.action-down; down => { root.key("action", true); } up => { root.key("action", false); } }
-                    Pill { icon: @image-url("icons/power.svg"); nudge: 2px; label: "Main"; active: root.main-down; down => { root.key("main", true); } up => { root.key("main", false); } }
+                    Pill { icon: @image-url("../../../ui/export/icons/24/power.svg"); nudge: 2px; label: "Main"; active: root.main-down; down => { root.key("main", true); } up => { root.key("main", false); } }
                 }
                 Row {
                     Pill { glyph: "+"; label: "Volume"; active: root.volume-up-down; down => { root.key("volume-up", true); } up => { root.key("volume-up", false); } }
                     Pill { glyph: "−"; label: "Volume"; active: root.volume-down-down; down => { root.key("volume-down", true); } up => { root.key("volume-down", false); } }
                 }
                 Row {
-                    Pill { colspan: 2; icon: @image-url("icons/screenshot.svg"); label: "Screenshot"; active: root.main-down && root.volume-down-down; detail: "Main + Vol − · hold: power menu"; down => { root.combo(true); } up => { root.combo(false); } }
+                    Pill { colspan: 2; icon: @image-url("../../../ui/export/icons/24/screenshot.svg"); label: "Screenshot"; active: root.main-down && root.volume-down-down; detail: "Main + Vol − · hold: power menu"; down => { root.combo(true); } up => { root.combo(false); } }
                 }
             }
         }
@@ -77,7 +77,7 @@ export component ControlsPage inherits Flickable {
             title: "POWER";
             HorizontalLayout {
                 spacing: 8px;
-                Image { source: @image-url("icons/battery.svg"); colorize: Palette.text; width: 16px; height: 16px; y: (parent.height - self.height) / 2; }
+                Image { source: @image-url("../../../ui/export/icons/24/battery.svg"); colorize: Palette.text; width: 16px; height: 16px; y: (parent.height - self.height) / 2; }
                 Text { text: root.battery-known ? round(root.battery) + " %" : "– %"; color: Palette.text; font-size: 12px; vertical-alignment: center; min-width: 34px; }
                 Slider {
                     minimum: 0;
@@ -93,7 +93,7 @@ export component ControlsPage inherits Flickable {
             // The battery and charger are the board's battery model, on the device: they
             // take changes once it runs.
             Toggle {
-                icon: @image-url("icons/battery-charging.svg");
+                icon: @image-url("../../../ui/export/icons/24/battery-charging.svg");
                 label: "Charger on USB-C";
                 state: root.charger;
                 enabled: root.battery-known;
@@ -110,7 +110,7 @@ export component ControlsPage inherits Flickable {
             // IIO illuminance (blackbird-emulator-bsp-hw); fire and forget, as the battery.
             HorizontalLayout {
                 spacing: 8px;
-                Image { source: @image-url("icons/light.svg"); colorize: Palette.text; width: 16px; height: 16px; y: (parent.height - self.height) / 2; }
+                Image { source: @image-url("../../../ui/export/icons/24/brightness.svg"); colorize: Palette.text; width: 16px; height: 16px; y: (parent.height - self.height) / 2; }
                 Text {
                     text: !root.light-known ? "– lx" : (root.light >= 4 ? round((pow(10, root.light) - 1) / 1000) + " klx" : round(pow(10, root.light) - 1) + " lx");
                     color: Palette.text; font-size: 12px; vertical-alignment: center; min-width: 52px;
@@ -150,16 +150,16 @@ export component ControlsPage inherits Flickable {
         Section {
             title: "STORAGE";
             // The hardware takes these at any time, booting or not, as a real socket does.
-            Toggle { icon: @image-url("icons/microsd.svg"); label: "microSD card"; state: root.sd; attaching: "Inserting…"; detaching: "Ejecting…"; toggled(on) => { root.attach("microsd", on); } }
-            Toggle { icon: @image-url("icons/usb.svg"); label: "USB disk"; state: root.usb-disk; attaching: "Plugging in…"; detaching: "Unplugging…"; toggled(on) => { root.attach("usb-storage", on); } }
-            Toggle { icon: @image-url("icons/dac.svg"); label: "USB DAC"; state: root.usb-dac; attaching: "Plugging in…"; detaching: "Unplugging…"; toggled(on) => { root.attach("usb-audio", on); } }
+            Toggle { icon: @image-url("../../../ui/export/icons/24/microsd.svg"); label: "microSD card"; state: root.sd; attaching: "Inserting…"; detaching: "Ejecting…"; toggled(on) => { root.attach("microsd", on); } }
+            Toggle { icon: @image-url("../../../ui/export/icons/24/usb.svg"); label: "USB disk"; state: root.usb-disk; attaching: "Plugging in…"; detaching: "Unplugging…"; toggled(on) => { root.attach("usb-storage", on); } }
+            Toggle { icon: @image-url("../../../ui/export/icons/24/dac.svg"); label: "USB DAC"; state: root.usb-dac; attaching: "Plugging in…"; detaching: "Unplugging…"; toggled(on) => { root.attach("usb-audio", on); } }
         }
 
         // Development options of the device's interface.
         Section {
             title: "DEBUG";
             Toggle {
-                icon: @image-url("icons/developer.svg");
+                icon: @image-url("../../../ui/export/icons/24/developer.svg");
                 label: "Blueprint mode";
                 state: root.debug-ui;
                 enabled: root.phase == 2;

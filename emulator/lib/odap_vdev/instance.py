@@ -308,9 +308,13 @@ class Instance:
             old.unlink()
         link = app / "Contents/MacOS" / exe
         link.symlink_to(program)
-        # The OpenDAP app icon (Blackbird UI's brand export, copied in assets/), not QEMU's generic one.
-        icon = pathlib.Path(__file__).resolve().parents[2] / "assets/opendap-app.icns"
-        if icon.is_file():
+        # The OpenDAP app icon from Blackbird UI's brand export, not QEMU's generic one; without the
+        # export (no checkout, no ODAP_BLACKBIRD_DIR) the window keeps QEMU's.
+        try:
+            icon = workspace.blackbird_dir("ui") / "export/brand/opendap-app.icns"
+        except workspace.NotFound:
+            icon = None
+        if icon and icon.is_file():
             (app / "Contents/Resources").mkdir(parents=True, exist_ok=True)
             shutil.copyfile(icon, app / "Contents/Resources/AppIcon.icns")
         # No App Nap: the window answers QEMU's sound synchronously (ADR 0003), and a napping
