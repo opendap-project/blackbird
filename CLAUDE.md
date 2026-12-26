@@ -2,11 +2,11 @@
 
 `emulator/`, `os/` and `ui/` (former repositories), the system's `docs/`, `schemas/` and `testing/`, and one Cargo workspace at the root whose crates sit at their names' folders (`composer/`, `apps/<app>`, `ui/<module>`, `emulator/…`, `testing/inject`).
 
-<!-- >>> odapkit sync: managed block from the workspace templates; edit them, not this block -->
+<!-- >>> odw sync: managed block from the workspace templates; edit them, not this block -->
 Part of [OpenDAP](https://github.com/opendap-project). This repository is Open Source.
 
 Contributor rules (English, confirmed information only, REUSE licensing, the `docs/` layout and its skills): the [contributor guide](https://github.com/opendap-project/.github/blob/main/CONTRIBUTING.md).
-<!-- <<< odapkit sync -->
+<!-- <<< odw sync -->
 
 ## Working here
 
