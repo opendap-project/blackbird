@@ -19,7 +19,7 @@ repos:
     hooks:
       - id: markdownlint-cli2
   - repo: https://github.com/opendap-project/tools
-    rev: v0.5.7
+    rev: v0.5.8
     hooks:
       - id: no-stray-files
       - id: docs-check
