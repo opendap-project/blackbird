@@ -23,7 +23,7 @@
 | `layers/hats/` | H4: none yet |
 | `models/` | `virtual-t1`: its identity, and one layer per kind |
 | `bin/odap-vdev` | The tool, one domain per subcommand: `models`, `describe`, `start [--window] [--no-frame] [--no-on-top] [--wait]`, `window`, `frame`, `stop`, `reboot [--mode MODE] [--list]`, `status [--json]`, `ssh`, `console`, `screen capture`, `input press ROLE [ROLE…] / key ROLE down / key ROLE up / tap / swipe`, `usb list / plug / unplug`, `sd insert / eject`, `power battery / charger`, `hw [--json]` (the hardware's state: card, USB, charger, battery, `blackbird.emulator-hardware/v1`) |
-| `lib/odap_vdev/` | Its modules: `compose` (model and layers to description and QEMU arguments), `instance` (one running device), `qmp`, `workspace` (other repositories through `repos.tsv`), `cli` |
+| `lib/odap_vdev/` | Its modules: `compose` (model and layers to description and QEMU arguments), `instance` (one running device), `qmp`, `workspace` (blackbird's own folders: this checkout, else `ODAP_BLACKBIRD_DIR`; the state and key folders), `cli` |
 | `export/bsp/` | The virtual board's support package for Blackbird OS images (a mkosi config directory): the description from fw_cfg, the network links, the USB device port, the initrd's drivers |
 
 **Rules:**
@@ -32,7 +32,7 @@
 - A model names layers by id, never QEMU devices.
 - Run-time values come from the tool: `run.disk`, `run.ssh_port`, `host.audio`, `run.sound` (the sound card's backend: QEMU's D-Bus audio with the simulator window, ADR 0003; the host's audio otherwise). With the QEMU that `odw qemu install` builds ( OpenDAP's audio patches; its version line names the patch set) both directions skip QEMU's mixing engine; the state's `sound-input` file records which, and the window is told with `--input-direct`.
 - Controls are pressed by role; a control's QEMU key (`qcode`) is a runner-only field the description leaves out.
-- Run state lives in `~/.local/state/opendap/vdev/<model>/`, never in a repository. The image is blackbird-os's `image/mkosi.output/`, found through `repos.tsv` (or `ODAP_IMAGE`); the development key is `odw image`'s (`~/.local/share/opendap/dev-ssh`).
+- Run state lives in `~/.local/state/opendap/vdev/<model>/`, never in a repository. The image is `ODAP_IMAGE`, else the build output in blackbird's `os/image/mkosi.output/` (this checkout, else `ODAP_BLACKBIRD_DIR`), else the user's released images; the development key is `odw image`'s (`~/.local/share/opendap/dev-ssh`).
 - A new model is a new file in `models/`, or new layers combined differently, such as the no-display and round-display fixtures of the hardware support spec §8.
 
 ## 3. Boot

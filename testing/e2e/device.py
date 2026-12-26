@@ -3,7 +3,7 @@
 """The virtual T1 as an end-to-end scenario sees it (ADR 0014, level L3): its controls and touch in,
 its display and journal out, through virtual-devices' own library over one QMP connection and one
 SSH master (no process per key, no polling). Found in the emulator/ folder of blackbird: this checkout,
-ODAP_BLACKBIRD_DIR or the workspace's repos.tsv (tokens.py)."""
+else ODAP_BLACKBIRD_DIR (tokens.folder)."""
 
 import sys
 import time
@@ -13,7 +13,7 @@ import png
 import tokens
 
 
-sys.path.insert(0, str(tokens.repo("virtual-devices") / "lib"))
+sys.path.insert(0, str(tokens.folder("emulator") / "lib"))
 from odap_vdev import compose  # noqa: E402
 from odap_vdev.instance import Instance  # noqa: E402
 from odap_vdev.qmp import Qmp  # noqa: E402

@@ -24,41 +24,34 @@ class Tokens(unittest.TestCase):
             with self.assertRaises(KeyError):
                 tokens.colour("nope", pathlib.Path(f.name))
 
-    def test_finds_repositories_through_the_workspace(self):
-        self.assertTrue((tokens.repo("virtual-devices") / "lib").is_dir())
+    def test_finds_its_folders_in_this_checkout(self):
+        self.assertTrue((tokens.folder("emulator") / "lib").is_dir())
 
-    def test_finds_a_merged_repository_in_the_same_checkout(self):
+    def test_a_folder_in_the_same_checkout(self):
         with tempfile.TemporaryDirectory() as d:
             top = pathlib.Path(d) / "blackbird"
             for sub in (".git", "ui", "testing/e2e"):
                 (top / sub).mkdir(parents=True)
-            self.assertEqual(tokens.repo("blackbird-ui", top / "testing/e2e"), top / "ui")
+            self.assertEqual(tokens.folder("ui", top / "testing/e2e"), top / "ui")
 
-    def test_finds_a_merged_repository_through_its_root_row(self):
+    def test_a_folder_under_the_variable_and_never_from_a_workspace_list(self):
         with tempfile.TemporaryDirectory() as d:
             ws = pathlib.Path(d)
             (ws / "public/blackbird/emulator").mkdir(parents=True)
+            (ws / "bb/emulator").mkdir(parents=True)
             (ws / "public/other").mkdir()
             (ws / "repos.tsv").write_text("path\trepository\npublic/blackbird\topendap-project/blackbird\n")
-            self.assertEqual(tokens.repo("virtual-devices", ws / "public/other"), ws / "public/blackbird/emulator")
-
-
-    def test_a_merged_repository_ignores_its_old_variable_and_row(self):
-        with tempfile.TemporaryDirectory() as d:
-            ws = pathlib.Path(d)
-            (ws / "public/virtual-devices").mkdir(parents=True)
-            (ws / "public/other").mkdir()
-            (ws / "repos.tsv").write_text("path\trepository\npublic/virtual-devices\topendap-project/virtual-devices\n")
-            old = os.environ.pop("ODAP_VIRTUAL_DEVICES_DIR", None), os.environ.pop("ODAP_BLACKBIRD_DIR", None)
-            os.environ["ODAP_VIRTUAL_DEVICES_DIR"] = str(ws / "public/virtual-devices")
+            old = os.environ.pop("ODAP_BLACKBIRD_DIR", None)
             try:
                 with self.assertRaises(SystemExit):
-                    tokens.repo("virtual-devices", ws / "public/other")
+                    tokens.folder("emulator", ws / "public/other")
+                os.environ["ODAP_BLACKBIRD_DIR"] = str(ws / "bb")
+                self.assertEqual(tokens.folder("emulator", ws / "public/other"), ws / "bb/emulator")
             finally:
-                os.environ.pop("ODAP_VIRTUAL_DEVICES_DIR")
-                for k, v in zip(("ODAP_VIRTUAL_DEVICES_DIR", "ODAP_BLACKBIRD_DIR"), old):
-                    if v is not None:
-                        os.environ[k] = v
+                os.environ.pop("ODAP_BLACKBIRD_DIR", None)
+                if old is not None:
+                    os.environ["ODAP_BLACKBIRD_DIR"] = old
+
 
 if __name__ == "__main__":
     unittest.main()

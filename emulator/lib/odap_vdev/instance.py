@@ -61,13 +61,13 @@ class Instance:
     def disk(self): return self.state / "disk.qcow2"
 
     def image(self):
-        """The Blackbird OS qemu image (rfcs 0009): ODAP_IMAGE; else a blackbird-os checkout's build
-        output, when there is one (a maintainer's latest build); else the user's images, where
+        """The Blackbird OS qemu image (rfcs 0009): ODAP_IMAGE; else the build output of a blackbird
+        checkout's os/ (workspace.blackbird_dir), when there is one (a maintainer's latest build); else the user's images, where
         released images go. Users need no toolkit and no checkout."""
         if os.environ.get("ODAP_IMAGE"):
             return pathlib.Path(os.environ["ODAP_IMAGE"]).expanduser()
         try:
-            built = workspace.repo_dir("blackbird-os") / "image/mkosi.output/blackbird-os-qemu.raw"
+            built = workspace.blackbird_dir("os") / "image/mkosi.output/blackbird-os-qemu.raw"
             if built.is_file() or built.with_name(built.name + ".building").exists():
                 return built
         except workspace.NotFound:

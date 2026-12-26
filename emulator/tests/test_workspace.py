@@ -1,4 +1,4 @@
-"""workspace: another repository's checkout; one merged into the blackbird root is its folder there (RFC 0017)."""
+"""workspace: blackbird's own folders, from the checkout that holds the emulator or ODAP_BLACKBIRD_DIR (BP-22)."""
 import os
 import pathlib
 import sys
@@ -12,7 +12,7 @@ from odap_vdev import workspace  # noqa: E402
 CLEAN = {k: v for k, v in os.environ.items() if not (k.startswith("ODAP_") and k.endswith("_DIR"))}
 
 
-class RepoDir(unittest.TestCase):
+class BlackbirdDir(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -26,41 +26,27 @@ class RepoDir(unittest.TestCase):
         p.start()
         self.addCleanup(p.stop)
 
-    def test_a_repository_listed_in_repos_tsv(self):
-        (self.ws / "public/hats").mkdir(parents=True)
-        (self.ws / "public/other").mkdir(parents=True)
-        (self.ws / "repos.tsv").write_text("path\trepository\npublic/hats\topendap-project/hats\n")
-        self.at("public/other")
-        self.assertEqual(workspace.repo_dir("hats"), self.ws / "public/hats")
-
-    def test_a_merged_repository_ignores_its_old_variable_and_row(self):
-        (self.ws / "public/blackbird-os").mkdir(parents=True)
-        (self.ws / "elsewhere").mkdir()
-        (self.ws / "repos.tsv").write_text("path\trepository\npublic/blackbird-os\topendap-project/blackbird-os\n")
-        os.environ["ODAP_BLACKBIRD_OS_DIR"] = str(self.ws / "public/blackbird-os")
-        self.at("elsewhere")
-        with self.assertRaises(workspace.NotFound) as e:
-            workspace.repo_dir("blackbird-os")
-        self.assertIn("ODAP_BLACKBIRD_DIR", str(e.exception))
-
-    def test_a_merged_repository_in_the_same_checkout(self):
+    def test_a_folder_in_the_same_checkout(self):
         for sub in (".git", "os", "emulator"):
             (self.ws / "blackbird" / sub).mkdir(parents=True)
         self.at("blackbird/emulator")
-        self.assertEqual(workspace.repo_dir("blackbird-os"), self.ws / "blackbird/os")
+        self.assertEqual(workspace.blackbird_dir("os"), self.ws / "blackbird/os")
 
-    def test_a_merged_repository_through_its_root_row(self):
+    def test_a_folder_under_the_variable(self):
+        (self.ws / "bb/os").mkdir(parents=True)
+        (self.ws / "installed").mkdir()
+        os.environ["ODAP_BLACKBIRD_DIR"] = str(self.ws / "bb")
+        self.at("installed")
+        self.assertEqual(workspace.blackbird_dir("os"), self.ws / "bb/os")
+
+    def test_no_workspace_list_is_read(self):
         (self.ws / "public/blackbird/os").mkdir(parents=True)
         (self.ws / "elsewhere").mkdir()
         (self.ws / "repos.tsv").write_text("path\trepository\npublic/blackbird\topendap-project/blackbird\n")
         self.at("elsewhere")
-        self.assertEqual(workspace.repo_dir("blackbird-os"), self.ws / "public/blackbird/os")
-
-    def test_an_unknown_repository_is_not_guessed(self):
-        (self.ws / "repos.tsv").write_text("path\trepository\n")
-        self.at("elsewhere")
-        with self.assertRaises(workspace.NotFound):
-            workspace.repo_dir("nothing")
+        with self.assertRaises(workspace.NotFound) as e:
+            workspace.blackbird_dir("os")
+        self.assertIn("ODAP_BLACKBIRD_DIR", str(e.exception))
 
 
 if __name__ == "__main__":
