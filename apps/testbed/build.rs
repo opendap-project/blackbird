@@ -6,7 +6,7 @@ fn main() {
     let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
     let ui = blackbird_ui_build::published(
         &["export/slint", "export/fonts", "export/icons"],
-        "run blackbird-ui's generators (tokens/generate.py, icons/icons.py)",
+        "run the generators in ui/ (tokens/generate.py, icons/icons.py)",
     )
     .unwrap_or_else(|e| panic!("{e}"));
     let export = ui.join("export");

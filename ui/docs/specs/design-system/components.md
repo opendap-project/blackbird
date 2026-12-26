@@ -54,7 +54,7 @@ Each job has its control (DS-018); they are not interchangeable:
 
 ### 15.4 Splash screen
 
-What the screen shows while the OS loads (blackbird-os OS-035): the OpenDAP vertical lockup (`brand/svg/opendap-vertical-light.svg`, mark above "OpenDAP"), light, centred on `semantic.bg`, at 40 % of the display's short side. Nothing else: no text, no progress bar, no console.
+What the screen shows while the OS loads (OS-035): the OpenDAP vertical lockup (`brand/svg/opendap-vertical-light.svg`, mark above "OpenDAP"), light, centred on `semantic.bg`, at 40 % of the display's short side. Nothing else: no text, no progress bar, no console.
 
 - **Minimum time:** 5 s on screen, so it is seen as an intended moment while the system loads, not as a flash (maintainers, 2026-10-23). If the interface is ready sooner it waits; if not, the splash screen stays until it is.
 - **To the interface:** a fade of `motion.duration.slow` (320 ms). With reduced motion, no fade.

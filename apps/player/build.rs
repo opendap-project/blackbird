@@ -4,7 +4,7 @@
 fn main() {
     let ui = blackbird_ui_build::published(
         &["export/slint", "export/fonts", "export/icons"],
-        "run blackbird-ui's generators (tokens/generate.py, icons/icons.py)",
+        "run the generators in ui/ (tokens/generate.py, icons/icons.py)",
     )
     .unwrap_or_else(|e| panic!("{e}"));
     let config = slint_build::CompilerConfiguration::new()

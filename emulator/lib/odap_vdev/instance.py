@@ -352,7 +352,7 @@ class Instance:
         return list(qemu), None
 
 
-# Where a user's images are, without a toolkit or a blackbird-os checkout.
+# Where a user's images are, without a toolkit or a blackbird checkout.
 USER_IMAGES = pathlib.Path(os.environ.get("XDG_DATA_HOME", pathlib.Path.home() / ".local/share")) / "opendap/images"
 
 

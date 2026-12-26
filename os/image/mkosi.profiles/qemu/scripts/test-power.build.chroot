@@ -1,7 +1,7 @@
 #!/bin/sh
 # Virtual T1 only: emulate the battery with the kernel's test_power module, so Blackbird OS sees a
 # real power_supply device in /sys/class/power_supply (OS-018). Debian does not build this module,
-# so it is built here against the image's own kernel headers (blackbird-os ADR 0007).
+# so it is built here against the image's own kernel headers (os ADR 0007).
 set -eu
 # On failure, one line on stderr: the step that failed and what to run (command standard §5, hooks).
 step=start

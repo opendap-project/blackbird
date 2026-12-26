@@ -35,14 +35,14 @@ Checked on 2026-10-23 on macOS (Apple silicon) with Lima 2.2.1, mkosi 25.3 in th
 
    ```sh
    mkdir my-rom && cd my-rom && git init
-   git submodule add https://github.com/opendap-project/blackbird.git blackbird-os
+   git submodule add https://github.com/opendap-project/blackbird.git blackbird
    ```
 
 3. **Start from the example.** Copy it and point `Include=` at the submodule:
 
    ```sh
-   cp -R blackbird-os/examples/derivative/. .
-   sed -i '' 's|Include=../../image|Include=blackbird-os/image|' mkosi.conf   # GNU sed: sed -i
+   cp -R blackbird/os/examples/derivative/. .
+   sed -i '' 's|Include=../../image|Include=blackbird/os/image|' mkosi.conf   # GNU sed: sed -i
    ```
 
    Then set your identity in `identity.env` (`OS_NAME`, `OS_PRETTY_NAME`, `OS_ID`, …), your `ImageId` and `Hostname` in `mkosi.conf`, and your output names in `mkosi.profiles/<profile>/mkosi.conf`.
@@ -53,15 +53,15 @@ Checked on 2026-10-23 on macOS (Apple silicon) with Lima 2.2.1, mkosi 25.3 in th
    limactl stop blackbird-os-build && limactl edit blackbird-os-build --mount "$PWD:w" --tty=false && limactl start blackbird-os-build
    ```
 
-6. **Build.** The container profile needs nothing else. The qemu profile, for virtual devices, takes two inputs that the build passes in, never your definition: the development key tree (`odapkit dev-key tree`) and the virtual board's support package (virtual-devices `export/bsp`, a mkosi config directory):
+6. **Build.** The container profile needs nothing else. The qemu profile, for virtual devices, takes two inputs that the build passes in, never your definition: the development key tree (`odapkit dev-key tree`) and the virtual board's support package (blackbird's `emulator/export/bsp`, a mkosi config directory):
 
    ```sh
    limactl shell blackbird-os-build -- sudo mkosi -C "$PWD" --profile=oci -f build
    limactl shell blackbird-os-build -- sudo mkosi -C "$PWD" --profile=qemu \
-     --extra-tree="$(odapkit dev-key tree)" --include="<virtual-devices>/export/bsp" -f build
+     --extra-tree="$(odapkit dev-key tree)" --include="blackbird/emulator/export/bsp" -f build
    ```
 
-7. **Run it on a virtual device.** Point virtual-devices at your image:
+7. **Run it on a virtual device.** Point the emulator (`odap-vdev`) at your image:
 
    ```sh
    ODAP_IMAGE="$PWD/mkosi.output/<your-image>-qemu.raw" odap-vdev start --wait

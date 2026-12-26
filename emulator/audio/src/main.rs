@@ -1,6 +1,6 @@
 //! blackbird-emulator-audio: a virtual device's sound, recorded as the guest plays it and measured.
 //!
-//! The recording comes from QEMU's D-Bus audio (virtual-devices ADR 0003), the PCM the guest sent
+//! The recording comes from QEMU's D-Bus audio (emulator ADR 0003), the PCM the guest sent
 //! its sound card, in the guest's own format, with nothing of the host in between: what it
 //! measures is the device's software, not the host's audio.
 

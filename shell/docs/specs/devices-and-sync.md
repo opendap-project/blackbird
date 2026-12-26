@@ -70,7 +70,7 @@ The **devices** button in Now Playing opens one list, in the Spotify Connect pat
 
 ## 5. Connected to a computer
 
-When a computer without an OpenDAP client takes the music volume (blackbird-os ADR 0013):
+When a computer without an OpenDAP client takes the music volume (os ADR 0013):
 
 - A full screen: "Connected to a computer". Below it: "Your music card is in use by the computer. Eject it there, or here, before unplugging." **Eject** is the primary action, also on Action.
 - Playback continues from what the T1 holds in its cache; tracks that are not cached show as unavailable until release, with the reason.

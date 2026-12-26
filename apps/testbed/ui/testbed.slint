@@ -168,7 +168,7 @@ export component Testbed inherits Window {
     title: "UI primitives";
     background: Blueprint.on ? Blueprint.paper : Tokens.bg;
 
-    // Past an end of the screen's focus chain (blackbird-ui Screen): the logic sends the opposite
+    // Past an end of the screen's focus chain (ui's Screen): the logic sends the opposite
     // key, so the focus stays on the element at that end.
     callback screen-edge(bool);
     // Frosts what is on screen for the next dialog's backdrop (the logic: blackbird-ui-media's blur).

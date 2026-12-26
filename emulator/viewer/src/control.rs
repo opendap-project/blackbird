@@ -1,7 +1,7 @@
 //! The window's control socket (`view.sock`, beside the device's frame): what other tools ask of
 //! the window while it runs. QEMU's D-Bus display serves one client peer to peer, and a second
 //! one displaces the first (the window would close), so the window is that client and tools ask
-//! it instead of attaching themselves (virtual-devices ADR 0003).
+//! it instead of attaching themselves (emulator ADR 0003).
 //!
 //! One JSON request a line, answered with JSON lines:
 //!

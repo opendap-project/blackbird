@@ -1,5 +1,5 @@
 #!/bin/sh
-# The virtual T1's USB-C port in device mode, for development: the composite gadget of blackbird-os
+# The virtual T1's USB-C port in device mode, for development: the composite gadget of os
 # ADR 0013 (one configuration: NCM, ACM, mass storage; UAC2 too where the controller allows) on
 # dummy_hcd, whose host side is this same instance, so it enumerates the gadget as a computer would.
 # dummy_hcd has no isochronous transfers, so UAC2 cannot bind here: it is left out of the virtual

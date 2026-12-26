@@ -56,7 +56,7 @@ Decided in ADR 0011. "Verified" means covered by a signature the device checks b
 | Layer | What | Format | Source | Updated by | Rollback |
 |---|---|---|---|---|---|
 | **L0 Boot and firmware** | The bootloader, signed boot images, coprocessor firmware (the RP2350 on the T1 reference board), HAT MCU firmware | FIT; UF2/binaries flashed by `/usr/lib/blackbird/hat-chips` (OS-008) | OpenDAP releases; HAT publishers for their firmware | RAUC slot for boot; `/usr/lib/blackbird/hat-chips` for chips | A/B boot; chip firmware kept in its bundle's previous version |
-| **L1 Base image** | Debian (pinned snapshot), OpenDAP's own packages, the product services and the composer | erofs root, dm-verity, A/B (blackbird-os ADR 0004) | The image definition (mkosi), reproducible | RAUC bundle, deferrable (OS-030) | Automatic on failed boot (OS-017); "Return to previous version" while kept |
+| **L1 Base image** | Debian (pinned snapshot), OpenDAP's own packages, the product services and the composer | erofs root, dm-verity, A/B (os ADR 0004) | The image definition (mkosi), reproducible | RAUC bundle, deferrable (OS-030) | Automatic on failed boot (OS-017); "Return to previous version" while kept |
 | **L2 OpenDAP packages** | OpenDAP services and libraries, optimised rebuilds of Debian packages (OS-023), patched drivers via DKMS | `.deb` in the OpenDAP APT repository (aptly snapshots) | `cargo-deb` and OpenDAP's package builds | Only through a new L1 image on the device; directly on development hosts and derivatives | With L1 |
 | **L3 System extensions** | Optional system-level software outside the audiophile core: special HAT software, development tools (OS-015, OS-024) | systemd system extension images (`sysext`), signed, verity-protected, merged into `/usr` at runtime | The separate OpenDAP repository; derivatives' own | Downloaded through the package endpoint, enabled per extension; versioned against L1 | Disable or downgrade the extension; L1 untouched |
 | **L4 Capabilities** | Everything that extends the product: services, providers, slot contributions, handlers | Signed bundle: `capability.toml` + signature + `payload.erofs` + verity | Any publisher with a reverse domain (SYS-010); OpenDAP's first-party ones | Through the package endpoint; the orchestrator installs, upgrades, recalls | The previous version is kept until the new one is healthy |
@@ -124,7 +124,7 @@ The system services of ADR 0002, with the ones decided since (new ones in bold):
 | **`/usr/lib/blackbird/providers`** | The provider broker: which providers are enabled, for what, in which order (SYS-045) | `cc.opendap.Blackbird.Providers.Registry` |
 | **`/usr/lib/blackbird/voice`** | Voice guidance: speaks the focused element, changes and now playing, from the AT-SPI tree and the bus (SYS-062) | `cc.opendap.Blackbird.A11y.Voice` |
 | **`/usr/lib/blackbird/notify`** | Notifications by kind, rate-limited, routed to the status panel and to peers that asked for them | `cc.opendap.Blackbird.Notify.Notifications` |
-| **`/usr/lib/blackbird/usb`** | The USB gadget composite and the music volume handover (blackbird-os ADR 0013) | `cc.opendap.Blackbird.Usb.Gadget` |
+| **`/usr/lib/blackbird/usb`** | The USB gadget composite and the music volume handover (os ADR 0013) | `cc.opendap.Blackbird.Usb.Gadget` |
 | `/usr/lib/blackbird/agent` | The device side of the CLI and MCP (developer mode) | Introspection, input injection, screenshots |
 
 ### 4.4 Device capabilities

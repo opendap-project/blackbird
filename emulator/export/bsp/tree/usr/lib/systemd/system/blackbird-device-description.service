@@ -1,6 +1,6 @@
 # The virtual board's device description (system hardware support spec §3): QEMU passes the
 # composed description of the running model as fw_cfg entry opt/cc.opendap/device-description
-# (virtual-devices odap-vdev), as a real board is identified by its hardware. It is copied
+# (the emulator's odap-vdev), as a real board is identified by its hardware. It is copied
 # to /run/blackbird/device/description.toml, where the composer and services read it.
 [Unit]
 Description=Device description of the virtual board

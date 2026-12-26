@@ -1,4 +1,4 @@
-//! A frosted backdrop (blackbird-ui ui-model §9, design system §12.3): what is under a dialog,
+//! A frosted backdrop (ui-model §9, design system §12.3): what is under a dialog,
 //! made small and blurred, so the layer above reads as frosted glass rather than a darkened sheet.
 //!
 //! One blur when the layer opens, never per frame (design system §17: no stacked blur filters, no

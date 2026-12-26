@@ -1,5 +1,5 @@
 //! The device's display: QEMU's D-Bus display pushes each change as the guest draws it
-//! (virtual-devices ADR 0002); the frame is drawn on the event loop.
+//! (emulator ADR 0002); the frame is drawn on the event loop.
 
 use super::super::*;
 

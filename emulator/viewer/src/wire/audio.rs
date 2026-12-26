@@ -1,4 +1,4 @@
-//! The device's sound in the window (virtual-devices ADR 0003): played on this computer and
+//! The device's sound in the window (emulator ADR 0003): played on this computer and
 //! measured on the Instruments page; the window's choices kept in view.json.
 
 use super::super::*;

@@ -1,1 +1,1 @@
-"""odap-vdev: run and drive virtual OpenDAP devices (virtual-devices repository)."""
+"""odap-vdev: run and drive virtual OpenDAP devices (blackbird's emulator/)."""

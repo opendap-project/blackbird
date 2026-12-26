@@ -1,7 +1,7 @@
 //! The system combinations on `main`, carried out: crate::combinations decides (its table is T1
 //! controls and status LED spec §1.3); this side lights the debug marks, arms the hold timers and
 //! runs the result. The composer owns `main`, and logind handles none of its presses
-//! (blackbird-os's logind drop-in). Forced power-off is the PMIC's, in hardware, whatever the OS
+//! (the image's logind drop-in). Forced power-off is the PMIC's, in hardware, whatever the OS
 //! does.
 
 use std::time::Instant;

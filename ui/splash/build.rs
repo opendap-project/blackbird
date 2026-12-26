@@ -13,7 +13,7 @@ const DURATIONS: &[&str] = &["motion-duration-slow"];
 fn main() {
     let ui = blackbird_ui_build::published(
         &[LOCKUP, TOKENS],
-        "run blackbird-ui's generators (tokens/generate.py)",
+        "run the generators in ui/ (tokens/generate.py)",
     )
     .unwrap_or_else(|e| panic!("{e}"));
     println!(

@@ -11,7 +11,7 @@ const DURATIONS: &[&str] = &["motion-duration-fast", "motion-duration-standard"]
 fn main() {
     let ui = blackbird_ui_build::published(
         &["export"],
-        "run blackbird-ui's generators (tokens/generate.py, icons/icons.py)",
+        "run the generators in ui/ (tokens/generate.py, icons/icons.py)",
     )
     .unwrap_or_else(|e| panic!("{e}"));
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap());

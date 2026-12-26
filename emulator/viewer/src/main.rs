@@ -1,4 +1,4 @@
-//! `blackbird-emulator-viewer`: the simulator window of a virtual device (virtual-devices ADR 0001).
+//! `blackbird-emulator-viewer`: the simulator window of a virtual device (emulator ADR 0001).
 //!
 //! It shows the guest's display over QEMU's D-Bus display (blackbird-emulator-qemu-display, ADR 0002), framed
 //! by the device as `odap-vdev frame` describes it, and sends the device's controls with real

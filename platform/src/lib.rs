@@ -45,7 +45,7 @@ pub mod run {
 
     /// Requests to the status LED, one file per requester.
     pub const LED_REQUESTS: &str = "/run/blackbird/statusled/requests";
-    /// The power service's socket (blackbird-os `blackbird-power.socket`).
+    /// The power service's socket (the image's `blackbird-power.socket`).
     pub const POWER_SOCKET: &str = "/run/blackbird/power/control.sock";
 
     /// Every path above, for checks.

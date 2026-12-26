@@ -99,7 +99,7 @@ repos:
         pass_filenames: false
         files: ^testing/e2e/(tokens|test_tokens|device)\.py$
       - id: device-fixture-generated
-        name: device virtual T1 description fixture matches virtual-devices (generate.py --check)
+        name: device virtual T1 description fixture matches the emulator (generate.py --check)
         entry: sh -c 'python3 device/fixtures/generate.py --check'
         language: system
         pass_filenames: false

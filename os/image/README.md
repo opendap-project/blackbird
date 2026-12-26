@@ -6,7 +6,7 @@ The Blackbird OS image definition, built with [mkosi](https://github.com/systemd
   - documentation, manual pages and translations of system tools, through dpkg's path filters (`mkosi.sandbox/etc/dpkg/dpkg.cfg.d/01-blackbird-slim`; copyright files stay), applied again by `scripts/slim.postinst.chroot` to the essential packages that mkosi unpacks before dpkg;
   - kernel modules for hardware no OpenDAP device, HAT or peripheral can have (datacenter fabrics and adapters, cluster file systems, hypervisor guests, PC graphics cards). Every other module stays; a board support package trims further only what its board cannot use, such as other boards' devicetrees.
 - `mkosi.profiles/<profile>/`: per-output settings. `qemu` (virtual T1), `oci` (container) and `sysroot` (headers and libraries for cross-builds on the host, never shipped) are implemented; `t1` (device) is not yet.
-- The `qemu` profile is the image for every virtual device ([virtual-devices](../../emulator)). It carries no model: the build includes the virtual board's support package (virtual-devices `export/bsp`: files, initrd drivers, kernel options), which reads the running model's description from the virtual board. It also carries:
+- The `qemu` profile is the image for every virtual device ([emulator](../../emulator)). It carries no model: the build includes the virtual board's support package (virtual-devices `export/bsp`: files, initrd drivers, kernel options), which reads the running model's description from the virtual board. It also carries:
   - the composer's session: `blackbird-composer.service`, run as the `blackbird` user through PAM and logind;
   - the display stack;
   - `systemd-sysext`, for development extensions;
@@ -19,4 +19,4 @@ The Blackbird OS image definition, built with [mkosi](https://github.com/systemd
 - `mkosi.profiles/*/scripts/*.chroot`: build scripts; when a step fails, each says on stderr which step and what to run.
 - `mkosi.env` and `mkosi.postinst.chroot`: the system's identity in every output ([ADR 0011](../docs/adr/0011-blackbird-os.md)). `mkosi.env` holds the `OS_*` values (name, ID, version, URLs); the script writes `/usr/lib/os-release` from them (`ID=blackbird`, `ID_LIKE=debian`, no codename), with Debian's file diverted so package upgrades keep it, plus `/etc/issue` and the login message in `/etc/motd` (with Debian's licence and warranty notice). A derivative sets its own values without changing these files ([guide](../docs/derivatives.md)).
 
-Build with `odw image build`; run with virtual-devices `odap-vdev start`.
+Build with `odw image build`; run with the emulator's `odap-vdev start`.

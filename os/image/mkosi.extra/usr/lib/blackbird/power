@@ -1,6 +1,6 @@
 #!/bin/sh
 # /usr/lib/blackbird/power: restart into a boot mode of this device. The device knows its own modes; the opendap
-# CLI (device reboot --mode) and virtual-devices (odap-vdev reboot) call this instead of imitating
+# CLI (device reboot --mode) and the emulator (odap-vdev reboot) call this instead of imitating
 # the button combinations, which stay a way to test the buttons.
 #
 # Usage: power [MODE]            restart into MODE (default: normal)
