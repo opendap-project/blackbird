@@ -82,7 +82,7 @@ repos:
         name: primitives matrix names the checks that prove its cases (testing/matrix_checks.py --check)
         entry: sh -c 'testing/matrix_checks.py --check'
         language: system
-        files: ^(docs/verification/|testing/e2e/scenarios\.py|apps/testbed/tests/interface(\.rs|/))
+        files: ^(docs/verification/|testing/e2e/scenarios/|apps/testbed/tests/interface(\.rs|/))
         pass_filenames: false
       - id: requirements-rendered
         name: system requirements README rendered (odw req render --check)
@@ -108,6 +108,18 @@ repos:
         language: system
         pass_filenames: false
         files: ^testing/e2e/(tokens|test_tokens|device)\.py$
+      - id: e2e-scenarios
+        name: the e2e scenarios listed once with their cases; run.py's check-result (test_scenarios.py)
+        entry: sh -c 'python3 testing/e2e/test_scenarios.py -q'
+        language: system
+        pass_filenames: false
+        files: ^testing/e2e/(scenarios/|run\.py$|test_scenarios\.py$)
+      - id: bench-budgets
+        name: every UI benchmark's budget valid (testing/benches/budgets.py --check, tests)
+        entry: sh -c 'python3 testing/benches/test_budgets.py -q && python3 testing/benches/budgets.py --check'
+        language: system
+        pass_filenames: false
+        files: ^(testing/benches/|ui/[^/]+/benches/)
       - id: device-fixture-generated
         name: device virtual T1 description fixture matches the emulator (generate.py --check)
         entry: sh -c 'python3 device/fixtures/generate.py --check'

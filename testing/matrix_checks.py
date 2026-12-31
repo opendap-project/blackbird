@@ -2,12 +2,12 @@
 # SPDX-FileCopyrightText: 2026 The OpenDAP Project
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Names, in the primitives matrix, the checks that prove each case again (opendap.verification/v1
-`checks`), from the suites themselves: an end-to-end scenario (tests/e2e/scenarios.py) lists the
+`checks`), from the suites themselves: an end-to-end scenario (testing/e2e/scenarios/) lists the
 cases it covers, and an interface check (apps/testbed/tests/interface.rs and its modules in
 interface/) whose name begins with a case's id and a colon covers that case. `odw verify
 collect` then joins their results.
 
-  tests/matrix_checks.py [--check]
+  testing/matrix_checks.py [--check]
 
 Without --check it writes the `checks` of every case it finds checks for (other cases keep theirs);
 with --check it only says whether the matrix names them all, and exits 1 when not.

@@ -1,0 +1,9 @@
+# The time budget of each Blackbird UI benchmark (criterion, ui/*/benches/*.rs), read by testing/benches/budgets.py.
+# Every benchmark measures one operation a frame can run (a step of focus, one frame's window of a million items,
+# a spring sample). Its budget is a share of one frame at the display's refresh: 60 fps (T1-056), 16 666 667 ns.
+# The default share leaves the frame to rendering; it is a tooling threshold on the host, to calibrate against
+# the T1 once the first prototype runs the same benchmarks (UNVERIFIED on the T1).
+# [[bench]] overrides the share for one benchmark, by its criterion id; every id must name a benchmark.
+schema = "blackbird.bench-budgets/v1"
+frame_ns = 16666667
+default_share = 0.01

@@ -9,11 +9,11 @@ The virtual T1 running, with the UI primitives activity on screen:
 ```sh
 odap-vdev start
 odap-vdev ui activity ui-primitives
-tests/e2e/run.py                       # every scenario
-tests/e2e/run.py --only keyboard       # one or a few
+testing/e2e/run.py                       # every scenario
+testing/e2e/run.py --only keyboard       # one or a few
 ```
 
-Each run prints one line per scenario (`ok` or `FAIL`, the matrix cases, the time) and what failed, saves every capture in `--out` (default `target/e2e/`) with `report.json`, and exits 1 when a scenario failed.
+Each run prints one line per scenario (`ok` or `FAIL`, the matrix cases, the time) and what failed, saves every capture in `--out` (default `target/e2e/`) with `report.json` and `check-result.json` (`opendap.check-result/v1`: one result per scenario, id `e2e/<scenario>`, level V3, which `odw verify collect` joins into the primitives matrix), and exits 1 when a scenario failed.
 
 ## How it works
 
@@ -22,7 +22,11 @@ Each run prints one line per scenario (`ok` or `FAIL`, the matrix cases, the tim
 | `device.py` | The device as a scenario sees it: the controls by role, touch, the display, `ssh`, over one QMP connection and the emulator's own library (found through `tokens.py`) |
 | `tokens.py` | Other repositories' checkouts (`ODAP_<NAME>_DIR` or the workspace's `repos.tsv`), and the design tokens the scenarios look for on the display (the focus ring's colour), read from Blackbird UI's published `export/css/tokens.css`; `test_tokens.py` checks them |
 | `png.py` | The display's captures read with the standard library only, and where a colour sits in them (the focus ring is the focus token's colour) |
-| `scenarios.py` | The scenarios, each a function that returns what failed, and `ALL`: their order and the matrix cases each covers |
+| `scenarios/` | The scenarios, each a function that returns what failed, one module per family (`navigation`, `display`, `controls`, `system`, and the helpers in `common`), and `ALL` in `__init__.py`: their order and the matrix cases each covers; `test_scenarios.py` checks, without a device, that `ALL` lists each once |
 | `run.py` | Runs them and reports |
 
 What a scenario checks is what the display shows (the ring's place, the share of the display lit or drawn as a blueprint), never the code's state: the same evidence a person verifying by hand would take.
+
+## Benchmark budgets
+
+Blackbird UI's benchmarks (`ui/*/benches/`, criterion) each have a time budget: a share of one frame at 60 fps (T1-056), kept in [`../benches/budgets.toml`](../benches/budgets.toml), a tooling threshold on the host until the T1 runs the same benchmarks. After `cargo bench -p CRATE --bench NAME`, `testing/benches/budgets.py` compares every benchmark's mean with its budget, writes `target/bench-budgets/check-result.json` (`opendap.check-result/v1`, id `bench/<id>`) and exits 1 when one is over or was not run. Its `--check` (pre-commit) only validates the budgets against the benchmarks the sources define.

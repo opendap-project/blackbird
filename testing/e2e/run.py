@@ -7,7 +7,7 @@ and the matrix cases it covers, saves the captures, report.json and check-result
 opendap.check-result/v1 document, one result per scenario, id e2e/<scenario>, level V3, for the
 verification matrix to collect) in --out, and exits 1 when one failed.
 
-  tests/e2e/run.py [--only NAME ...] [--out DIR] [--model MODEL]
+  testing/e2e/run.py [--only NAME ...] [--out DIR] [--model MODEL]
 """
 
 import argparse
@@ -27,6 +27,27 @@ from scenarios import ALL  # noqa: E402
 # others, and the git that names the tested commit would read the repository being committed.
 for _k in [k for k in os.environ if k.startswith("GIT_")]:
     del os.environ[_k]
+
+
+def check_result(report, out, model, commit, generated):
+    """The opendap.check-result/v1 document of a run: one result per scenario, id e2e/<scenario>, level V3."""
+    return {
+        "schema": "opendap.check-result/v1",
+        "tool": {"name": "blackbird testing/e2e"},
+        "subject": {"repo": "blackbird", "path": "testing/e2e", **({"commit": commit} if commit else {}),
+                    "variant": model},
+        "generated": generated,
+        "results": [
+            {
+                "id": f"e2e/{r['scenario']}",
+                "level": "V3",
+                "verdict": "fail" if r["failed"] else "pass",
+                "message": "; ".join(r["failed"]) if r["failed"] else f"{r['seconds']} s, as expected",
+                "evidence": [str(out.resolve())],
+            }
+            for r in report
+        ],
+    }
 
 
 def main():
@@ -53,22 +74,8 @@ def main():
     (Path(a.out) / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     commit = subprocess.run(["git", "-C", str(Path(__file__).parent), "rev-parse", "--short=12", "HEAD"],
                             capture_output=True, text=True).stdout.strip()
-    result = {
-        "schema": "opendap.check-result/v1",
-        "tool": {"name": "system tests/e2e"},
-        "subject": {"repo": "system", "path": "tests/e2e", **({"commit": commit} if commit else {}), "variant": a.model},
-        "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "results": [
-            {
-                "id": f"e2e/{r['scenario']}",
-                "level": "V3",
-                "verdict": "fail" if r["failed"] else "pass",
-                "message": "; ".join(r["failed"]) if r["failed"] else f"{r['seconds']} s, as expected",
-                "evidence": [str(Path(a.out).resolve())],
-            }
-            for r in report
-        ],
-    }
+    generated = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    result = check_result(report, Path(a.out), a.model, commit, generated)
     (Path(a.out) / "check-result.json").write_text(json.dumps(result, indent=2) + "\n")
     print(f"evidence: {Path(a.out).resolve()}")
     return 1 if any(r["failed"] for r in report) else 0
