@@ -1,0 +1,11 @@
+# The developer activities the composer can start in place of the product (SYS-071), by name, until the
+# orchestrator's activity launcher exists. Built into the composer (src/activities.rs); the flag is
+# BLACKBIRD_ACTIVITY=<name> or <name> in /run/blackbird/composer/activity (composer and UI runtime spec).
+# program is where the activity's crate installs its binary, /usr/lib/blackbird/<bin> (RFC 0017 §3); a test
+# checks it against that crate's [[bin]].
+schema = "blackbird.activities/v1"
+
+[[activity]]
+name = "ui-primitives"
+crate = "blackbird-apps-testbed"
+program = "/usr/lib/blackbird/testbed"

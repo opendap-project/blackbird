@@ -19,20 +19,16 @@ use tracing_subscriber::{EnvFilter, prelude::*};
 
 use state::Composer;
 
-/// The developer activities the composer can start in place of the product (SYS-071), by name, until
-/// the orchestrator's activity launcher exists.
-const ACTIVITIES: &[(&str, &str)] = &[("ui-primitives", "/usr/lib/blackbird/testbed")];
-
-/// The activity asked for by the flag: `BLACKBIRD_ACTIVITY`, or the name in `/run/blackbird/composer/activity`.
-fn activity() -> Option<&'static str> {
-    let name = std::env::var("BLACKBIRD_ACTIVITY")
-        .ok()
-        .or_else(|| std::fs::read_to_string(blackbird_platform::run::ACTIVITY).ok())?;
-    let name = name.trim();
-    match ACTIVITIES.iter().find(|(n, _)| *n == name) {
-        Some((_, program)) => Some(program),
-        None => {
-            let known: Vec<&str> = ACTIVITIES.iter().map(|(n, _)| *n).collect();
+/// The program of the activity the flag asks for (`BLACKBIRD_ACTIVITY`, or the name in
+/// `/run/blackbird/composer/activity`), from the activities the composer knows (`activities.toml`).
+fn activity() -> Option<String> {
+    let env = std::env::var("BLACKBIRD_ACTIVITY").ok();
+    let file = std::fs::read_to_string(blackbird_platform::run::ACTIVITY).ok();
+    let list = crate::activities::catalogue();
+    match crate::activities::choose(&list, env.as_deref(), file.as_deref()) {
+        crate::activities::Choice::Product => None,
+        crate::activities::Choice::Start(a) => Some(a.program.clone()),
+        crate::activities::Choice::Unknown { name, known } => {
             error!(name, ?known, "no such activity: starting the product");
             None
         }
@@ -151,7 +147,7 @@ pub fn main() {
     let client = match activity() {
         Some(program) => {
             info!(
-                program,
+                program = program.as_str(),
                 "activity flag: starting it in place of the product"
             );
             vec![program.to_string()]

@@ -15,6 +15,8 @@
 //! Not yet: system layers, places and gestures, the bus, presentation and the other protocols of
 //! spec §2. Those land milestone by milestone.
 
+#[cfg(any(target_os = "linux", test))]
+mod activities;
 #[cfg(target_os = "linux")]
 mod linux;
 // Used by the Linux composer; built on other hosts only for its tests.
