@@ -13,7 +13,7 @@
 | [`ui/`](ui/README.md) | Blackbird UI, the user interface of Blackbird OS: **Engineered Matter**, the OpenDAP design system, with its tokens, OpenDAP Icons, guidelines and components ([spec](ui/docs/specs/design-system.md)), the templates the host renders, and the dynamic components contributed through the registry (including those from HATs) |
 
 Every Rust crate builds in one Cargo workspace at this root, and a crate's folder is its name below the prefix `blackbird` ([RFC 0022](https://github.com/opendap-project/rfcs/blob/main/text/0022-crate-folders-are-crate-names.md)): `ui/forms` holds `blackbird-ui-forms`, `emulator/viewer` holds `blackbird-emulator-viewer`.
-`emulator/`, `os/` and `ui/` keep their own `README.md`, `CLAUDE.md` and `REUSE.toml`; the licence texts are in `LICENSES/`. They came from the former `virtual-devices`, `blackbird-os` and `blackbird-ui` repositories with their history, and the former `system` repository's content is spread over the folders above ([RFC 0017](https://github.com/opendap-project/rfcs/blob/main/text/0017-naming-and-topology.md)).
+`emulator/`, `os/` and `ui/` keep their own `README.md` and `CLAUDE.md`; the licence texts are in `LICENSES/`. They came from the former `virtual-devices`, `blackbird-os` and `blackbird-ui` repositories with their history, and the former `system` repository's content is spread over the folders above ([RFC 0017](https://github.com/opendap-project/rfcs/blob/main/text/0017-naming-and-topology.md)).
 
 ## Crates
 
@@ -62,4 +62,4 @@ Tests never inherit a hook's `GIT_*` variables: under pre-commit, git exports `G
 
 ## License
 
-This repository follows the [REUSE](https://reuse.software) layout: licence texts in `LICENSES/`, and the root's and each former repository's `REUSE.toml` map their paths. Programs are `GPL-3.0-or-later`; the SDK crates others build on (`device/`, `platform/`, `bus/model`, `services/audio/analysis`, `ui/{input,layout,media,motion,forms}`) and `schemas/` are `MPL-2.0`; Markdown and `docs/` are `CC-BY-SA-4.0`. Copyright © 2026 The OpenDAP Project.
+This repository follows the [REUSE](https://reuse.software) layout: licence texts in `LICENSES/`, and the root `REUSE.toml` maps every path. Programs are `GPL-3.0-or-later`; the SDK crates others build on (`device/`, `platform/`, `bus/model`, `services/audio/analysis`, `ui/{input,layout,media,motion,forms}`) and `schemas/` are `MPL-2.0`; Markdown and `docs/` are `CC-BY-SA-4.0`. Copyright © 2026 The OpenDAP Project.

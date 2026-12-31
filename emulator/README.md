@@ -27,7 +27,7 @@ It needs a Blackbird OS `qemu` image (`odw image build qemu`) and the maintainer
 
 ## License
 
-This repository follows the [REUSE](https://reuse.software) layout: license texts live in `LICENSES/` and `REUSE.toml` maps each path to its license.
+This folder follows the [REUSE](https://reuse.software) layout: license texts live in the root's `LICENSES/` and the root's `REUSE.toml` maps each path to its license.
 
 - Default: **GNU GPL v3.0 or later** (`GPL-3.0-or-later`)
 - `layers/` and `models/`: **Mozilla Public License 2.0** (`MPL-2.0`), so others can compose their own devices from them

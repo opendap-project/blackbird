@@ -12,7 +12,7 @@ Blackbird UI, the user interface of Blackbird OS: **Engineered Matter**, the Ope
 
 ## License
 
-This repository follows the [REUSE](https://reuse.software) layout: license texts live in `LICENSES/` and `REUSE.toml` maps each path to its license.
+This folder follows the [REUSE](https://reuse.software) layout: license texts live in the root's `LICENSES/` and the root's `REUSE.toml` maps each path to its license.
 
 - Default: **Mozilla Public License 2.0** (`MPL-2.0`)
 - Markdown files: **Creative Commons Attribution-ShareAlike 4.0** (`CC-BY-SA-4.0`)
