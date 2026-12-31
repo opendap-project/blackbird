@@ -73,7 +73,7 @@ A signed, versioned document, `opendap.device-description/v1` (TOML), with one p
   | Display | `cc.opendap.Blackbird.Hw.Display` | The faceplate's panel through DRM |
   | Controls | `cc.opendap.Blackbird.Hw.Controls` | `gpio-keys` and the faceplate's HID |
   | Battery and charging | `cc.opendap.Blackbird.Hw.Battery` | Fuel gauge and charger |
-  | Status LED | `cc.opendap.Blackbird.Hw.Led` | The faceplate's RGB LED driver; `blackbird-apps-statusled` shows the controls spec's states on it (§2.2), from the battery's uevents and the requests other services leave in `/run/blackbird/statusled/requests/` until the bus carries this interface |
+  | Status LED | `cc.opendap.Blackbird.Hw.Led` | The faceplate's RGB LED driver; `blackbird-apps-statusled` shows the controls spec's states on it (§2.2), from the battery's uevents and the requests other services leave in `/run/blackbird/statusled/requests/` until the bus carries this interface; its model (`model`, `table`) is apart from its adapters (`leds` for the LED class, `inputs` for `power_supply` and the requests), which are tested on sysfs fixture trees |
   | Haptics | `cc.opendap.Blackbird.Hw.Haptics` | DRV2605L |
   | Key holder | `cc.opendap.Blackbird.Hw.KeyHolder` (behind `/usr/lib/blackbird/keystore`) | TPM 2.0 |
   | NFC | `cc.opendap.Blackbird.Hw.Nfc` | The NFC tag, and the reader where fitted |

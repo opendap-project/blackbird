@@ -9,7 +9,7 @@ use blackbird_device::{
     ColorFamily, Description, IndicatorRgb, IndicatorRole, PatternId, StateId, StatusLed,
 };
 
-use crate::{CRITICAL_PERCENT, Inputs, LOW_PERCENT, Pattern, Show};
+use crate::model::{CRITICAL_PERCENT, Inputs, LOW_PERCENT, Pattern, Show};
 
 /// IEC 60073 colour families on an RGB LED, the OS's values (§2): red danger or fault, amber
 /// warning or abnormal, green normal, blue action required, white neutral information. Amber is
@@ -245,7 +245,7 @@ mod tests {
                     charging: b(7),
                     external: b(8),
                     battery,
-                    developer: crate::parse_developer("1 2 3"),
+                    developer: crate::model::parse_developer("1 2 3"),
                 });
             }
         }
@@ -257,7 +257,7 @@ mod tests {
         let d = Description::parse(VIRTUAL_T1).unwrap();
         assert_eq!(Table::of(&d), Table::default());
         for i in every_input() {
-            assert_eq!(Table::of(&d).decide(&i), crate::decide(&i), "{i:?}");
+            assert_eq!(Table::of(&d).decide(&i), crate::model::decide(&i), "{i:?}");
         }
     }
 
