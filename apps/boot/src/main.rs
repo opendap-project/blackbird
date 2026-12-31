@@ -72,7 +72,7 @@ fn main() {
             "platform.unsupported",
             "the boot UI drives DRM/KMS and runs on Linux only",
             "run it on a Blackbird OS device or the virtual T1",
-            "odw deploy",
+            "opendap deploy",
         ),
         false,
     );

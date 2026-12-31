@@ -208,7 +208,7 @@ fn main() {
             "platform.unsupported",
             "the status LED service runs on Linux only",
             "run it on a Blackbird OS device or the virtual T1",
-            "odw deploy",
+            "opendap deploy",
         ),
         false,
     );

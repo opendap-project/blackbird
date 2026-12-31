@@ -15,7 +15,7 @@ path = "src/main.rs"
 [target.'cfg(target_os = "linux")'.dependencies]
 libc = "0.2.191"
 
-# What odw deploy puts on a device (development extension odap-dev-testing) and the units it restarts.
+# What opendap deploy puts on a device (development extension odap-dev-testing) and the units it restarts.
 [package.metadata.opendap.deploy]
 extension = "testing"
 restart = []

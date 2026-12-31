@@ -50,15 +50,15 @@ Run from the repository root:
 cargo test --workspace                 # domain and core crates, natively
 cargo bench -p blackbird-ui-layout -p blackbird-ui-input -p blackbird-ui-media -p blackbird-ui-motion   # UI primitive benchmarks (criterion, each crate's benches/)
 cargo run -p blackbird-apps-player              # the product UI in a window on the host
-odw sysroot install                       # once, and when the image's packages change (tools image/)
-odw deploy                                # cross-build the system's programs and run them on the running virtual device
+opendap sysroot install --from PATH|URL   # once, and when the image's packages change (a sysroot archive: odw image build sysroot)
+opendap deploy                            # cross-build the system's programs and run them on the running virtual device
 ```
 
-Checks: pre-commit runs rustfmt on the Rust files a commit changes; `pre-commit install --hook-type pre-push` adds clippy (`-D warnings`) and the workspace tests before each push. The root's [`check.toml`](check.toml) lists the stages (fast, full), including clippy for the device target through `odw cross`.
+Checks: pre-commit runs rustfmt on the Rust files a commit changes; `pre-commit install --hook-type pre-push` adds clippy (`-D warnings`) and the workspace tests before each push. The root's [`check.toml`](check.toml) lists the stages (fast, full), including clippy for the device target through `opendap cross`.
 
 Tests never inherit a hook's `GIT_*` variables: under pre-commit, git exports `GIT_DIR`, `GIT_INDEX_FILE` and others, and a test whose git inherits them acts on the repository being committed. The Rust tests remove them from every child process (`env_remove`), and `testing/e2e/run.py` after its imports. Each language's protection is in the Developer Toolkit's [rule](https://github.com/opendap-project/tools#tests-never-inherit-a-hooks-git-variables); `odw audit` flags a test file that runs git without it.
 
-`blackbird-apps-player`, `blackbird-composer` and `blackbird-ui-splash` read Blackbird UI's published outputs (`export/`, `brand/svg/`), found in this checkout's `ui/` through `blackbird-ui-build`; the colours and durations they draw with themselves come from `export/css/tokens.css`, never typed by hand. Each program declares what `odw deploy` installs in its own `Cargo.toml` (`[package.metadata.opendap.deploy]`: the development extension and the units to restart).
+`blackbird-apps-player`, `blackbird-composer` and `blackbird-ui-splash` read Blackbird UI's published outputs (`export/`, `brand/svg/`), found in this checkout's `ui/` through `blackbird-ui-build`; the colours and durations they draw with themselves come from `export/css/tokens.css`, never typed by hand. Each program declares what `opendap deploy` installs in its own `Cargo.toml` (`[package.metadata.opendap.deploy]`: the development extension and the units to restart).
 
 ## License
 

@@ -1,7 +1,11 @@
 """key_names.py: the KEY_NAMES table from the kernel header."""
+import json
 import pathlib
+import subprocess
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import key_names  # noqa: E402
@@ -31,6 +35,25 @@ class KeyNames(unittest.TestCase):
         out = key_names.render([(1, "KEY_ESC")])
         self.assertTrue(out.startswith("// @generated"))
         self.assertIn('    (1, "KEY_ESC"),\n', out)
+
+
+class SysrootHeader(unittest.TestCase):
+    def test_the_header_comes_from_the_sysroot_opendap_reports(self):
+        with tempfile.TemporaryDirectory() as d:
+            h = pathlib.Path(d, "usr/include/linux/input-event-codes.h")
+            h.parent.mkdir(parents=True)
+            h.write_text(HEADER)
+            done = subprocess.CompletedProcess([], 0, json.dumps({"schema": "opendap.sysroot/v1", "path": d}), "")
+            with mock.patch.object(key_names.subprocess, "run", return_value=done) as run:
+                self.assertEqual(key_names.sysroot_header(), h)
+            self.assertEqual(run.call_args.args[0], ["opendap", "sysroot", "get", "--json"])
+
+    def test_no_opendap_or_no_sysroot_means_no_header(self):
+        with mock.patch.object(key_names.subprocess, "run", side_effect=OSError):
+            self.assertIsNone(key_names.sysroot_header())
+        done = subprocess.CompletedProcess([], 0, json.dumps({"path": "/nonexistent"}), "")
+        with mock.patch.object(key_names.subprocess, "run", return_value=done):
+            self.assertIsNone(key_names.sysroot_header())
 
 
 if __name__ == "__main__":

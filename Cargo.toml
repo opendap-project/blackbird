@@ -27,7 +27,7 @@ members = [
     "testing/inject",
 ]
 
-# A crate's folder is its name below this prefix (RFC 0022; odw crates check). What odw deploy puts on a
+# A crate's folder is its name below this prefix (RFC 0022; odw crates check). What opendap deploy puts on a
 # device is declared by each deployable crate ([package.metadata.opendap.deploy]).
 [workspace.metadata.opendap]
 crate-prefix = "blackbird"

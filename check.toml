@@ -20,7 +20,7 @@ paths = ["**/*.rs", "**/Cargo.toml", "Cargo.lock", "rust-toolchain.toml"]
 # The device programs, cross-built for the guest (the composer's Linux backend only builds there).
 [[stage.full]]
 name = "clippy-device"
-run = ["odw", "cross", "clippy", "-p", "blackbird-composer", "-p", "blackbird-emulator-bsp-hw", "-p", "blackbird-testing-inject", "--", "-D", "warnings"]
+run = ["opendap", "cross", "clippy", "-p", "blackbird-composer", "-p", "blackbird-emulator-bsp-hw", "-p", "blackbird-testing-inject", "--", "-D", "warnings"]
 paths = ["**/*.rs", "**/Cargo.toml", "Cargo.lock", "rust-toolchain.toml"]
 
 # Last: keep the build outputs out of the Spotlight index (skips while any build runs).

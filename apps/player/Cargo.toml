@@ -25,7 +25,7 @@ blocking = ">=1.6.2, <1.7"
 blackbird-ui-build.workspace = true
 slint-build.workspace = true
 
-# What odw deploy puts on a device (development extension odap-dev-system) and the units it restarts.
+# What opendap deploy puts on a device (development extension odap-dev-system) and the units it restarts.
 [package.metadata.opendap.deploy]
 extension = "system"
 restart = []
