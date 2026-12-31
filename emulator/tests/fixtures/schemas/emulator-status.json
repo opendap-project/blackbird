@@ -1,0 +1,21 @@
+{
+  "schema": "blackbird.emulator-status/v1",
+  "model": "cc.opendap.virtual-t1",
+  "name": "Virtual T1",
+  "state": "running",
+  "pid": 4242,
+  "endpoints": {
+    "ssh": "127.0.0.1:2222",
+    "vnc": "127.0.0.1:5900",
+    "qmp": "/home/user/.local/state/opendap/vdev/virtual-t1/qmp.sock"
+  },
+  "image": {
+    "path": "/home/user/.local/share/opendap/images/blackbird-os-disk.raw",
+    "present": true,
+    "building": false
+  },
+  "dev_key": "/home/user/.local/share/opendap/dev-ssh/id_ed25519",
+  "console_log": "/home/user/.local/state/opendap/vdev/virtual-t1/console.log",
+  "qemu_log": "/home/user/.local/state/opendap/vdev/virtual-t1/qemu.log",
+  "state_dir": "/home/user/.local/state/opendap/vdev/virtual-t1"
+}

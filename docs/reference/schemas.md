@@ -7,9 +7,11 @@ The JSON Schemas this root owns, in `schemas/`.
 | File | Title | Id |
 |---|---|---|
 | [`bsp.schema.json`](../../schemas/bsp.schema.json) | Board support package manifest (<bsp>/bsp.toml) | `https://github.com/opendap-project/blackbird/blob/main/schemas/bsp.schema.json` |
+| [`emulator-frame.schema.json`](../../schemas/emulator-frame.schema.json) | Emulator simulator window frame (odap-vdev frame --json) | `https://github.com/opendap-project/blackbird/blob/main/schemas/emulator-frame.schema.json` |
 | [`emulator-hardware.schema.json`](../../schemas/emulator-hardware.schema.json) | Emulator hardware state (odap-vdev hw --json) | `https://github.com/opendap-project/blackbird/blob/main/schemas/emulator-hardware.schema.json` |
 | [`emulator-layer-runner.schema.json`](../../schemas/emulator-layer-runner.schema.json) | Emulator hardware layer: what the runner needs (emulator/layers/<kind>/<id>.runner.toml) | `https://github.com/opendap-project/blackbird/blob/main/schemas/emulator-layer-runner.schema.json` |
 | [`emulator-layer-window.schema.json`](../../schemas/emulator-layer-window.schema.json) | Emulator hardware layer: what the simulator window draws (emulator/layers/<kind>/<id>.window.toml) | `https://github.com/opendap-project/blackbird/blob/main/schemas/emulator-layer-window.schema.json` |
 | [`emulator-layer.schema.json`](../../schemas/emulator-layer.schema.json) | Emulator hardware layer: what it is and what it gives the device description (emulator/layers/<kind>/<id>.toml) | `https://github.com/opendap-project/blackbird/blob/main/schemas/emulator-layer.schema.json` |
 | [`emulator-model.schema.json`](../../schemas/emulator-model.schema.json) | Emulator device model (emulator/models/<id>.toml) | `https://github.com/opendap-project/blackbird/blob/main/schemas/emulator-model.schema.json` |
 | [`emulator-result.schema.json`](../../schemas/emulator-result.schema.json) | Emulator command result (odap-vdev COMMAND --json) | `https://github.com/opendap-project/blackbird/blob/main/schemas/emulator-result.schema.json` |
+| [`emulator-status.schema.json`](../../schemas/emulator-status.schema.json) | Emulator device status (odap-vdev status --json) | `https://github.com/opendap-project/blackbird/blob/main/schemas/emulator-status.schema.json` |

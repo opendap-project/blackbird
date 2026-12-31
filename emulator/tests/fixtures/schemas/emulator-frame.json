@@ -1,0 +1,204 @@
+{
+  "schema": "blackbird.emulator-frame/v2",
+  "case": {
+    "width_mm": 59.5,
+    "height_mm": 94.3,
+    "thickness_mm": 24.0,
+    "radius_mm": 9.0,
+    "squircle_n": 3.6,
+    "bevel_mm": 0.6,
+    "lip_mm": 1.0,
+    "color": "#2b2d2f",
+    "texture": "grip",
+    "keys": [
+      {
+        "role": "action",
+        "side": "left",
+        "y_mm": 25.936,
+        "length_mm": 13.0,
+        "width_mm": 13.0,
+        "protrusion_mm": 2.06,
+        "travel_mm": 0.65,
+        "shape": "disc",
+        "finish": "anodised-orange"
+      },
+      {
+        "role": "volume-up",
+        "side": "left",
+        "y_mm": 9.7485,
+        "length_mm": 11.375,
+        "width_mm": 8.6,
+        "bevel_mm": 0.45,
+        "protrusion_mm": 1.0,
+        "travel_mm": 0.25,
+        "shape": "half-up",
+        "cap_radius_mm": 4.3,
+        "finish": "satin-silver",
+        "mark": "+",
+        "mark_y_mm": 10.636
+      },
+      {
+        "role": "volume-down",
+        "side": "left",
+        "y_mm": -2.8765,
+        "length_mm": 11.375,
+        "width_mm": 8.6,
+        "bevel_mm": 0.45,
+        "protrusion_mm": 1.0,
+        "travel_mm": 0.25,
+        "shape": "half-down",
+        "cap_radius_mm": 4.3,
+        "finish": "satin-silver",
+        "mark": "-",
+        "mark_y_mm": -3.764
+      },
+      {
+        "role": "main",
+        "side": "right",
+        "y_mm": 17.936,
+        "length_mm": 15.0,
+        "width_mm": 7.0,
+        "bevel_mm": 0.4,
+        "protrusion_mm": 0.85,
+        "travel_mm": 0.25,
+        "shape": "pill",
+        "finish": "satin-silver",
+        "ribs": 5,
+        "rib_pitch_mm": 1.8,
+        "rib_height_mm": 0.29
+      }
+    ]
+  },
+  "front": {
+    "surface": "glass",
+    "color": "#020203",
+    "parts": [
+      {
+        "kind": "display",
+        "x_mm": 0.0,
+        "y_mm": 0.0
+      },
+      {
+        "kind": "sensor",
+        "name": "ambient light",
+        "x_mm": 0.0,
+        "y_mm": 41.435,
+        "d_mm": 1.6,
+        "color": "#1a1214"
+      },
+      {
+        "kind": "led",
+        "name": "status",
+        "x_mm": 16.0,
+        "y_mm": 41.435,
+        "d_mm": 1.2,
+        "color": "#3b3f44"
+      },
+      {
+        "kind": "mic",
+        "name": "main",
+        "x_mm": 0.0,
+        "y_mm": -41.435,
+        "d_mm": 0.8,
+        "color": "#050505"
+      }
+    ]
+  },
+  "display": {
+    "width_px": 320,
+    "height_px": 480,
+    "width_mm": 48.96,
+    "height_mm": 73.44,
+    "shape": "rectangle",
+    "technology": "lcd",
+    "distance": "handheld"
+  },
+  "controls": [
+    {
+      "role": "action",
+      "kind": "button",
+      "code": "KEY_PLAYPAUSE",
+      "edge": "left",
+      "qcode": "audioplay",
+      "offset_mm": 10.784,
+      "length_mm": 13.0
+    },
+    {
+      "role": "volume-up",
+      "kind": "rocker-half",
+      "code": "KEY_VOLUMEUP",
+      "edge": "left",
+      "qcode": "volumeup",
+      "offset_mm": 26.9715,
+      "length_mm": 12.275
+    },
+    {
+      "role": "volume-down",
+      "kind": "rocker-half",
+      "code": "KEY_VOLUMEDOWN",
+      "edge": "left",
+      "qcode": "volumedown",
+      "offset_mm": 39.5965,
+      "length_mm": 12.275
+    },
+    {
+      "role": "main",
+      "kind": "button",
+      "code": "KEY_POWER",
+      "edge": "right",
+      "qcode": "power",
+      "offset_mm": 18.784,
+      "length_mm": 15.8
+    }
+  ],
+  "host_keys": [
+    {
+      "key": "spc",
+      "role": "action"
+    },
+    {
+      "key": "up",
+      "role": "volume-up"
+    },
+    {
+      "key": "down",
+      "role": "volume-down"
+    },
+    {
+      "key": "p",
+      "role": "main"
+    }
+  ],
+  "probes": [
+    {
+      "name": "soc-dac",
+      "kind": "pcm",
+      "what": "SoC to DAC: the stream the DACs receive",
+      "source": "audio:out"
+    },
+    {
+      "name": "battery",
+      "kind": "power",
+      "what": "Battery: charge, voltage, current",
+      "source": "power_supply:battery"
+    },
+    {
+      "name": "mic-adc",
+      "kind": "pcm",
+      "what": "Microphone to ADC: what the device records",
+      "source": "audio:in"
+    },
+    {
+      "name": "status-led",
+      "kind": "rgb",
+      "what": "Status LED: its colour",
+      "source": "board:led"
+    },
+    {
+      "name": "ambient-light",
+      "kind": "lux",
+      "what": "Ambient light sensor: the light on it",
+      "source": "board:als"
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/opendap-project/blackbird/blob/main/schemas/emulator-status.schema.json",
+  "title": "Emulator device status (odap-vdev status --json)",
+  "description": "One virtual device's state and where to reach it: its endpoints on the host, the disk image it boots, the development key and its logs. Written by the emulator's runner (instance.status); read by the opendap CLI's emulator transport. Specification: emulator/docs/specs/virtual-devices.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "model",
+    "name",
+    "state",
+    "pid",
+    "endpoints",
+    "image",
+    "dev_key",
+    "console_log",
+    "qemu_log",
+    "state_dir"
+  ],
+  "properties": {
+    "schema": {
+      "const": "blackbird.emulator-status/v1"
+    },
+    "model": {
+      "description": "The model's id (emulator-model.schema.json, model.id).",
+      "$ref": "emulator-model.schema.json#/properties/model/properties/id"
+    },
+    "name": {
+      "description": "The model's display name.",
+      "type": "string",
+      "minLength": 1
+    },
+    "state": {
+      "description": "Whether the device's QEMU process runs.",
+      "enum": [
+        "running",
+        "stopped"
+      ]
+    },
+    "pid": {
+      "description": "The QEMU process id; null when stopped.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "endpoints": {
+      "description": "Where the host reaches the device.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ssh",
+        "vnc",
+        "qmp"
+      ],
+      "properties": {
+        "ssh": {
+          "description": "The management link's SSH endpoint, host:port.",
+          "type": "string",
+          "pattern": "^[^:]+:[0-9]+$"
+        },
+        "vnc": {
+          "description": "The display's VNC endpoint, host:port.",
+          "type": "string",
+          "pattern": "^[^:]+:[0-9]+$"
+        },
+        "qmp": {
+          "description": "The path of QEMU's QMP socket.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "image": {
+      "description": "The disk image the device boots.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "present",
+        "building"
+      ],
+      "properties": {
+        "path": {
+          "description": "The image's path, or why none can be found.",
+          "type": "string",
+          "minLength": 1
+        },
+        "present": {
+          "description": "The image file exists.",
+          "type": "boolean"
+        },
+        "building": {
+          "description": "A build is rewriting it (its <image>.building marker).",
+          "type": "boolean"
+        }
+      }
+    },
+    "dev_key": {
+      "description": "The SSH key the management link uses.",
+      "type": "string",
+      "minLength": 1
+    },
+    "console_log": {
+      "description": "The guest's serial console log.",
+      "type": "string",
+      "minLength": 1
+    },
+    "qemu_log": {
+      "description": "QEMU's own log.",
+      "type": "string",
+      "minLength": 1
+    },
+    "state_dir": {
+      "description": "The folder that holds the device's run state.",
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

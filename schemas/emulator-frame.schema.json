@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/opendap-project/blackbird/blob/main/schemas/emulator-frame.schema.json",
+  "title": "Emulator simulator window frame (odap-vdev frame --json)",
+  "description": "How the simulator window draws a device, composed from its model's layers: the case and the faceplate's front (the window files of the case and faceplate layers), the display, the controls with their QEMU keys and places on the edges, the window's keyboard and the probes it observes. Written by the emulator's runner (compose.frame); read by the simulator window (emulator/viewer) and the opendap CLI's emulator transport. Specification: emulator/docs/specs/virtual-devices.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "case",
+    "front",
+    "display",
+    "controls",
+    "host_keys",
+    "probes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "blackbird.emulator-frame/v2"
+    },
+    "case": {
+      "$ref": "emulator-layer-window.schema.json#/properties/case"
+    },
+    "front": {
+      "$ref": "emulator-layer-window.schema.json#/properties/front"
+    },
+    "display": {
+      "$ref": "emulator-layer.schema.json#/properties/display"
+    },
+    "controls": {
+      "description": "The model's controls: each layer's control merged with its runner entry (qcode) and placed on its edge.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "role",
+          "kind",
+          "qcode"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "qcode": {
+            "description": "The QEMU key that presses it.",
+            "type": "string",
+            "minLength": 1
+          },
+          "offset_mm": {
+            "description": "Its start along its edge, from the top.",
+            "type": "number",
+            "minimum": 0
+          },
+          "length_mm": {
+            "description": "Its length along its edge.",
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    },
+    "host_keys": {
+      "$ref": "emulator-layer-runner.schema.json#/properties/host_keys"
+    },
+    "probes": {
+      "$ref": "emulator-layer-runner.schema.json#/properties/probes"
+    }
+  }
+}
