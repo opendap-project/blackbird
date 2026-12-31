@@ -5,10 +5,6 @@ import pathlib
 import shutil
 import subprocess
 
-# The MAC address of the LAN interface (socket_vmnet), as the board's network files expect it.
-LAN_MAC = "52:54:00:0d:a1:01"
-
-
 def program():
     return shutil.which("qemu-system-aarch64") or "qemu-system-aarch64"
 
@@ -53,11 +49,12 @@ def sound(dbus, direct, host_audio):
     return "dbus,out.mixing-engine=off," + ("in.mixing-engine=off" if direct else "in.fixed-settings=off") + ",timer-period=5000"
 
 
-def lan_prefix(qemu):
+def lan_prefix(qemu, mac):
     """The LAN NIC through socket_vmnet when it runs (odw vmnet): QEMU is
     started by socket_vmnet_client, which passes the connection as fd 3. `qemu` is the command
-    that runs QEMU (its launcher words, then the program)."""
-    if os.environ.get("ODAP_NET") == "user":
+    that runs QEMU (its launcher words, then the program); `mac` is the board's LAN address (its
+[network] lan_mac), and without one there is no LAN NIC."""
+    if os.environ.get("ODAP_NET") == "user" or not mac:
         return list(qemu), None
     client = "/opt/socket_vmnet/bin/socket_vmnet_client"
     client = client if os.access(client, os.X_OK) else None
@@ -65,7 +62,7 @@ def lan_prefix(qemu):
         sorted(str(p) for p in pathlib.Path("/var/run").glob("socket_vmnet.bridged.*")) + ["/var/run/socket_vmnet"]
     sock = next((s for s in socks if pathlib.Path(s).is_socket()), None)
     if client and sock:
-        return [client, sock, *qemu, "-netdev", "socket,id=lan,fd=3", "-device", f"virtio-net-pci,netdev=lan,mac={LAN_MAC}"], sock
+        return [client, sock, *qemu, "-netdev", "socket,id=lan,fd=3", "-device", f"virtio-net-pci,netdev=lan,mac={mac}"], sock
     return list(qemu), None
 
 

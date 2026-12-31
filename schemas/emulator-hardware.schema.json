@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/opendap-project/blackbird/blob/main/schemas/emulator-hardware.schema.json",
+  "title": "Emulator hardware state (odap-vdev hw --json)",
+  "description": "The virtual hardware's physical state, not what the device's system makes of it: the card in the socket and the USB devices on the port (QEMU), the charger and the battery (the board's battery model, test_power), and the faceplate (the board's adapter, blackbird-emulator-bsp-hw). The ranges here are the ones every setter accepts: odap-vdev, the board's emulator-settings and the adapter. Specification: emulator/docs/specs/virtual-devices.md \u00a74.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "sd",
+    "usb",
+    "charger",
+    "battery",
+    "led",
+    "light",
+    "mic"
+  ],
+  "properties": {
+    "schema": {
+      "const": "blackbird.emulator-hardware/v1"
+    },
+    "sd": {
+      "description": "A card is in the microSD socket.",
+      "type": "boolean"
+    },
+    "usb": {
+      "description": "The ids of the USB devices on the USB-C port.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "charger": {
+      "description": "A charger is connected.",
+      "type": "boolean"
+    },
+    "battery": {
+      "description": "The battery's charge in percent; null when unknown.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "led": {
+      "description": "The status LED's colour, r g b; null when unknown.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 255
+      }
+    },
+    "light": {
+      "description": "The light on the ambient light sensor in lux; null when unknown.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100000
+    },
+    "mic": {
+      "description": "The microphone is live (its privacy light); null when unknown.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    }
+  }
+}

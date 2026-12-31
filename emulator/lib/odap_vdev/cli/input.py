@@ -1,14 +1,17 @@
 """Input: the controls by role, a keyboard on the device, and touch on the display."""
+import pathlib
 import time
+import tomllib
 
 from .. import compose
 from ..qmp import QmpError
 from .common import Out, in_display, qmp, result
 
-# Touch timing: a tap's hold, a swipe's duration and its steps.
-TAP_HOLD_MS = 80
-SWIPE_MS = 250
-SWIPE_STEPS = 20
+# Touch timing: a tap's hold, a swipe's duration and its steps, the same as inject's on the device.
+GESTURES = tomllib.loads((pathlib.Path(__file__).resolve().parents[4] / "testing/inject/gestures.toml").read_text())
+TAP_HOLD_MS = GESTURES["tap_hold_ms"]
+SWIPE_MS = GESTURES["swipe_ms"]
+SWIPE_STEPS = GESTURES["swipe_steps"]
 
 # QEMU's key code for a Linux key name: the same word, except where QEMU names it otherwise.
 QEMU_KEY_NAMES = {"enter": "ret", "escape": "esc", "space": "spc", "leftshift": "shift",

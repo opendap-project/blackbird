@@ -59,6 +59,13 @@ repos:
         language: system
         pass_filenames: false
         files: ^os/(image/mkosi\.extra/usr/bin|image/mkosi\.profiles/[^/]+/scripts|tests)/
+      # The Debian mirror has one source, mkosi.conf: every apt source the image installs names it.
+      - id: image-mirror
+        name: os image mirror single source (tests/test_sources.py)
+        entry: sh -c 'python3 os/tests/test_sources.py -q'
+        language: system
+        pass_filenames: false
+        files: ^os/(image/mkosi\.conf|image/.*\.sources|tests/test_sources\.py)$
   # docs/, testing/: Blackbird's system specifications, requirements and end-to-end tests
   - repo: local
     hooks:
@@ -132,6 +139,12 @@ repos:
         language: system
         pass_filenames: false
         files: ^ui/(brand/|export/brand/|tokens/opendap\.tokens\.json$)
+      - id: fonts-current
+        name: ui fonts listed once (fonts/fonts.py --check, tests)
+        entry: sh -c 'cd ui && python3 fonts/fonts.py --check && python3 -m unittest fonts/test_fonts.py'
+        language: system
+        pass_filenames: false
+        files: ^ui/(fonts/|export/fonts/)
       - id: icons-current
         name: ui icons generated (icons/icons.py --check)
         entry: sh -c 'cd ui && python3 icons/icons.py --check'
@@ -139,8 +152,8 @@ repos:
         pass_filenames: false
         files: ^ui/(icons/|export/icons/|renders/web/icons\.html$)
       - id: icons-tests
-        name: ui status glyphs on the pixel grid (icons/test_pixelgrid.py)
-        entry: sh -c 'cd ui && python3 -m unittest icons/test_pixelgrid.py'
+        name: ui icons tests (catalogue, version pin, pixel grid)
+        entry: sh -c 'cd ui && python3 -m unittest icons/test_icons.py icons/test_pixelgrid.py'
         language: system
         pass_filenames: false
         files: ^ui/(icons/|export/icons/16/)

@@ -8,8 +8,8 @@
 # take its base glyphs from another family.
 
 [base]
+# The version is the vendored pin, vendor/tabler-icons/VERSION.
 family = "tabler"
-version = "3.49.0"
 
 # name = [style, tabler glyph]
 [icons]

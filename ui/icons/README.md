@@ -7,7 +7,8 @@ The icon library of the Engineered Matter design system (DS-021, [ADR 0001](../d
 - **Tabler Icons, as upstream draws them.**
   - Pinned in [`vendor/tabler-icons/VERSION`](vendor/tabler-icons/VERSION) (`@tabler/icons` 3.49.0, with the tarball's integrity).
   - Only the glyphs in use are vendored, unmodified, with upstream's `LICENSE`.
-  - [`map.toml`](map.toml) maps each name to its glyph (`[icons]` for the interface, `[status]` for the status bar).
+  - [`catalogue.toml`](catalogue.toml) lists every name with its category and default accessible label (`[[icons]]` for the interface, `[[status]]` for the status bar).
+  - [`map.toml`](map.toml) maps each name to its glyph (`[icons]` for the interface, `[status]` for the status bar); the family's version is the vendored pin, stated once in `VERSION`.
 - **OpenDAP's own glyphs, only in extreme cases:** where Tabler has none and the meaning matters. Today there are two, `output-jack` (3.5 mm) and `output-balanced` (4.4 mm), drawn in Tabler's style.
 - **Updating Tabler:**
   1. change the pin;
@@ -38,7 +39,7 @@ The catalogue [`icons.json`](icons.json) lists each icon's name, grid, category,
   - `currentColor` only, so the theme's tokens colour them.
 - **Derivatives** (OS-028) replace the set the same way, in their image.
 - **Capabilities** use catalogue names only (template tier A, system ADR 0002). A glyph the catalogue lacks is contributed here first (system ADR 0004), so every surface and theme gets it.
-- **New icons** are a Tabler glyph added to `map.toml` (and copied into `vendor/`), regenerated, and checked in the preview before they are merged. A drawing of OpenDAP's own is the exception.
+- **New icons** are a name added to `catalogue.toml` and a Tabler glyph added to `map.toml` (and copied into `vendor/`), regenerated, and checked in the preview before they are merged. A drawing of OpenDAP's own is the exception.
 
 ## Licence
 

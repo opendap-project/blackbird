@@ -1,12 +1,8 @@
 """The simulated hardware's physical state and its settings: the battery and the charger (the board's
 battery model, test_power), the light on the ambient light sensor and the status LED (the board's
 adapter, blackbird-emulator-bsp-hw), and the whole state at once (hw)."""
+from ..board import EMULATOR_RUN, RANGES, TEST_POWER
 from .common import Out, remember, result
-
-# The battery model's parameters on the device (the kernel's test_power module).
-TEST_POWER = "/sys/module/test_power/parameters"
-BATTERY_RANGE = (0, 100)
-LIGHT_RANGE = (0, 100000)
 
 
 def hw(args, inst):
@@ -19,7 +15,7 @@ def hw(args, inst):
 
 def battery(args, inst):
     if args.level is not None:
-        lo, hi = BATTERY_RANGE
+        lo, hi = RANGES["battery"]
         if not lo <= args.level <= hi:
             raise ValueError(f"battery level: {lo} to {hi}")
         inst.ssh(f"echo {args.level} > {TEST_POWER}/battery_capacity && {remember('battery', args.level)}")
@@ -50,17 +46,17 @@ def light(args, inst):
     # The faceplate's sensor (blackbird-emulator-bsp-hw): the guest's driver reads it as an IIO device.
     _adapter(inst)
     if args.lux is not None:
-        lo, hi = LIGHT_RANGE
+        lo, hi = RANGES["light"]
         if not lo <= args.lux <= hi:
             raise ValueError(f"light: {lo} to {hi} lux")
-        inst.ssh(f"echo 'als {args.lux}' > /run/blackbird/emulator/hw && {remember('light', args.lux)}")
-    lux = inst.ssh("cat", "/run/blackbird/emulator/als").stdout.strip()
+        inst.ssh(f"echo 'als {args.lux}' > {EMULATOR_RUN}/hw && {remember('light', args.lux)}")
+    lux = inst.ssh("cat", f"{EMULATOR_RUN}/als").stdout.strip()
     return Out(lux + " lx", result("light", light=int(lux) if lux.isdigit() else None))
 
 
 def led(args, inst):
     _adapter(inst)
-    rgb = inst.ssh("cat", "/run/blackbird/emulator/led").stdout.strip()
+    rgb = inst.ssh("cat", f"{EMULATOR_RUN}/led").stdout.strip()
     words = rgb.split()
     value = [int(v) for v in words] if len(words) == 3 and all(v.isdigit() for v in words) else None
     return Out(rgb, result("led", led=value))

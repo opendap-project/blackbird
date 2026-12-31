@@ -47,11 +47,11 @@ class Arguments(unittest.TestCase):
 
     def test_no_lan_without_socket_vmnet_or_under_odap_net_user(self):
         with mock.patch.dict(os.environ, {"ODAP_NET": "user"}):
-            self.assertEqual(qemu.lan_prefix(["q"]), (["q"], None))
+            self.assertEqual(qemu.lan_prefix(["q"], "m"), (["q"], None))
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"ODAP_LAN_SOCKET": f"{d}/none"}), \
                 mock.patch.object(qemu.os, "access", return_value=False):
             os.environ.pop("ODAP_NET", None)
-            self.assertEqual(qemu.lan_prefix(["env", "q"]), (["env", "q"], None))
+            self.assertEqual(qemu.lan_prefix(["env", "q"], "m"), (["env", "q"], None))
 
     def test_the_lan_goes_through_socket_vmnet_with_the_board_s_mac(self):
         import socket
@@ -62,10 +62,11 @@ class Arguments(unittest.TestCase):
             self.addCleanup(sock.close)
             with mock.patch.dict(os.environ, {"ODAP_LAN_SOCKET": path}), mock.patch.object(qemu.os, "access", return_value=True):
                 os.environ.pop("ODAP_NET", None)
-                argv, lan = qemu.lan_prefix(["q"])
+                argv, lan = qemu.lan_prefix(["q"], "52:54:00:0d:a1:01")
+                self.assertEqual(qemu.lan_prefix(["q"], None), (["q"], None), "no LAN address, no LAN NIC")
         self.assertEqual(lan, path)
         self.assertEqual(argv[:3], ["/opt/socket_vmnet/bin/socket_vmnet_client", path, "q"])
-        self.assertEqual(argv[-1], f"virtio-net-pci,netdev=lan,mac={qemu.LAN_MAC}")
+        self.assertEqual(argv[-1], "virtio-net-pci,netdev=lan,mac=52:54:00:0d:a1:01")
 
     def test_machine_arguments(self):
         argv = qemu.machine("Virtual T1", "hvf", "fw.fd", "vars.fd", "d.toml", ["-display", "dbus"], 0, "q.sock",

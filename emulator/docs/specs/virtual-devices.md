@@ -130,6 +130,12 @@ Each part of the T1 reference board (board BOM v1.7) and what the `virtual-t1` m
 | Haptics (DRV2605L) | The virtual board's haptics adapter | Shown by the CLI's debug mode (TK-018) |
 | NFC tag, TPM 2.0, RP2354A coprocessor, HAT connector | None yet | To add as virtual adapters, shown by the toolkit |
 
+### Values the runner and the board share
+
+- **Ranges.** The battery (0 to 100 %) and the light (0 to 100 000 lx) are the hardware schema's (`schemas/emulator-hardware.schema.json`, `odap-vdev hw --json`). `odap-vdev` reads them from it; the board's `emulator-settings` and the adapter's `MAX_LUX` state the same bounds for the guest, and `tests/test_board.py` compares them.
+- **Places.** The battery model's parameters (`/sys/module/test_power/parameters`), the adapter's run directory (`/run/blackbird/emulator`) and the settings tool are named once on the runner's side (`lib/odap_vdev/board.py`) and checked against the support package's own.
+- **Gestures.** A tap's hold (80 ms), a swipe's duration (250 ms) and its steps (20) are `testing/inject/gestures.toml`, read by `inject` on the device (compiled in) and by `odap-vdev input` on the host.
+
 ## 6. Networking
 
 - **Management link.** QEMU's user-mode network gives SSH on `127.0.0.1:2222`. It is the link `opendap` uses for `--target vm:<name>` today, and it needs no setup.
@@ -138,6 +144,7 @@ Each part of the T1 reference board (board BOM v1.7) and what the `virtual-t1` m
   - On a shared socket (`/var/run/socket_vmnet`, socket_vmnet in its shared mode, if one runs), the instance is behind vmnet's NAT, and only the host sees it.
   - Either way it has the internet and mDNS, so the host's CLI and Desktop can reach it by name. DNS-SD of the OpenDAP Protocol (`_odap._tcp`) comes with the protocol services.
   - Setup is `odw vmnet install` (one-time; run as yourself, it asks for administrator rights only for the daemon). `ODAP_NET=user` turns the LAN off.
+- **Addresses.** The board layer's runner file states both MAC addresses once (`[network]`: `management_mac`, `lan_mac`); the QEMU arguments use them, and the board support package's network files match on the same addresses (`tests/test_board.py` keeps them in step). A board without `lan_mac` gets no LAN NIC.
 
 ## 7. What the toolkit shows
 

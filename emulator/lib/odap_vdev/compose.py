@@ -24,7 +24,7 @@ PARTS = {
     "": ("blackbird.emulator-layer/v1",
          {"layer", "display", "touch", "controls", "indicators", "sensors", "connectors", "presses", "status_led"}),
     "runner": ("blackbird.emulator-layer-runner/v1",
-               {"soc", "board", "microsd", "pmic", "qemu", "probes", "host_keys", "controls"}),
+               {"soc", "board", "microsd", "pmic", "network", "qemu", "probes", "host_keys", "controls"}),
     "window": ("blackbird.emulator-layer-window/v1", {"case", "front"}),
 }
 # Control fields the runner uses and the description leaves out.
@@ -206,6 +206,11 @@ def display(model):
         if "display" in layer:
             return layer["display"]
     return None
+
+
+def network(model):
+    """The board's network interfaces ([network]: management_mac, lan_mac); {} without one."""
+    return next((layer["network"] for layer in layers(model) if "network" in layer), {})
 
 
 def forced_power_off_ms(model):

@@ -1,0 +1,69 @@
+# SPDX-FileCopyrightText: 2026 The OpenDAP Project
+# SPDX-License-Identifier: MPL-2.0
+#
+# The vendored fonts (design system §9): each file in export/fonts/, its family, where it was
+# downloaded from, and its SHA-256. The one place they are stated: fonts.py writes the tables of
+# export/fonts/README.md from it and checks every file against its hash.
+
+[[font]]
+file = "IBMPlexSans-Variable.ttf"
+family = "IBM Plex Sans, variable (`wdth`, `wght`)"
+source = "[google/fonts `ofl/ibmplexsans`](https://github.com/google/fonts/tree/main/ofl/ibmplexsans) (`IBMPlexSans[wdth,wght].ttf`, version 3.201, upstream [googlefonts/plex](https://github.com/googlefonts/plex))"
+sha256 = "3b031aa4216174205bd8471f88a49b91f093169e9e87bd5262242bc5967fe2e3"
+companion = false
+
+[[font]]
+file = "IBMPlexMono-Regular.ttf"
+family = "IBM Plex Mono"
+source = "[google/fonts `ofl/ibmplexmono`](https://github.com/google/fonts/tree/main/ofl/ibmplexmono) (upstream [googlefonts/plex](https://github.com/googlefonts/plex))"
+sha256 = "6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46"
+companion = false
+
+[[font]]
+file = "IBMPlexMono-Medium.ttf"
+family = "IBM Plex Mono"
+source = "[google/fonts `ofl/ibmplexmono`](https://github.com/google/fonts/tree/main/ofl/ibmplexmono) (upstream [googlefonts/plex](https://github.com/googlefonts/plex))"
+sha256 = "a9b4c49bb299e05b5f6c481e7fb5e78943d2793249a0c8874ab574a2d1ea6755"
+companion = false
+
+[[font]]
+file = "IBMPlexSansSC-Regular.otf"
+family = "IBM Plex Sans SC (hinted OTF, 1.1.0)"
+source = "[IBM/plex](https://github.com/IBM/plex) `packages/plex-sans-sc/fonts/complete/otf/hinted/`, commit `71f558992315a12ca1f06a2215d57962a1992162`"
+sha256 = "fc42109cec4e0af7efd4d4d7f6de138d00e87b8b48987432808e43af33580530"
+companion = true
+
+[[font]]
+file = "IBMPlexSansSC-SemiBold.otf"
+family = "IBM Plex Sans SC (hinted OTF, 1.1.0)"
+source = "[IBM/plex](https://github.com/IBM/plex) `packages/plex-sans-sc/fonts/complete/otf/hinted/`, commit `71f558992315a12ca1f06a2215d57962a1992162`"
+sha256 = "de742347a08883a5dc8328da496e45e7b661900204e307cfa4c07920a403b260"
+companion = true
+
+[[font]]
+file = "IBMPlexSansArabic-Regular.otf"
+family = "IBM Plex Sans Arabic (OTF, 1.1.0)"
+source = "[IBM/plex](https://github.com/IBM/plex) `packages/plex-sans-arabic/fonts/complete/otf/`, same commit"
+sha256 = "e6e883f90f8feb9bca05186b56b5425f31bb4e21bde7b2111ad981f1f54dbe39"
+companion = true
+
+[[font]]
+file = "IBMPlexSansArabic-SemiBold.otf"
+family = "IBM Plex Sans Arabic (OTF, 1.1.0)"
+source = "[IBM/plex](https://github.com/IBM/plex) `packages/plex-sans-arabic/fonts/complete/otf/`, same commit"
+sha256 = "4796e4a97485d7109c5508c6148f721e611411cdd902e23c0c1c05a85ae40dc4"
+companion = true
+
+[[font]]
+file = "IBMPlexSansDevanagari-Regular.otf"
+family = "IBM Plex Sans Devanagari (OTF, 1.1.0)"
+source = "[IBM/plex](https://github.com/IBM/plex) `packages/plex-sans-devanagari/fonts/complete/otf/`, same commit"
+sha256 = "ae123bae0fb95306189b4a9c240b76caffbf6adf33c294aec5080c090219c13a"
+companion = true
+
+[[font]]
+file = "IBMPlexSansDevanagari-SemiBold.otf"
+family = "IBM Plex Sans Devanagari (OTF, 1.1.0)"
+source = "[IBM/plex](https://github.com/IBM/plex) `packages/plex-sans-devanagari/fonts/complete/otf/`, same commit"
+sha256 = "5cea20c195e9e02370c94d246843b1e155f51404d57ed6070b5d1aadb6ed2f05"
+companion = true

@@ -1,0 +1,529 @@
+# SPDX-FileCopyrightText: 2026 The OpenDAP Project
+# SPDX-License-Identifier: MPL-2.0
+#
+# The OpenDAP Icons catalogue: every name, its category and its default accessible label, in the
+# order the catalogue and the preview list them. map.toml says where each glyph comes from; icons.py
+# writes the icons, icons.json and the preview from both.
+
+# Interface icons, 24 px.
+[[icons]]
+name = "play"
+category = "transport"
+label = "Play"
+
+[[icons]]
+name = "pause"
+category = "transport"
+label = "Pause"
+
+[[icons]]
+name = "previous"
+category = "transport"
+label = "Previous"
+
+[[icons]]
+name = "next"
+category = "transport"
+label = "Next"
+
+[[icons]]
+name = "stop"
+category = "transport"
+label = "Stop"
+
+[[icons]]
+name = "shuffle"
+category = "transport"
+label = "Shuffle"
+
+[[icons]]
+name = "repeat"
+category = "transport"
+label = "Repeat"
+
+[[icons]]
+name = "repeat-one"
+category = "transport"
+label = "Repeat one"
+
+[[icons]]
+name = "back-15"
+category = "transport"
+label = "Back 15 seconds"
+
+[[icons]]
+name = "forward-30"
+category = "transport"
+label = "Forward 30 seconds"
+
+[[icons]]
+name = "eject"
+category = "transport"
+label = "Eject"
+
+[[icons]]
+name = "album"
+category = "library"
+label = "Album"
+
+[[icons]]
+name = "artist"
+category = "library"
+label = "Artist"
+
+[[icons]]
+name = "song"
+category = "library"
+label = "Song"
+
+[[icons]]
+name = "playlist"
+category = "library"
+label = "Playlist"
+
+[[icons]]
+name = "queue"
+category = "library"
+label = "Queue"
+
+[[icons]]
+name = "folder"
+category = "library"
+label = "Folder"
+
+[[icons]]
+name = "podcast"
+category = "library"
+label = "Podcast"
+
+[[icons]]
+name = "audiobook"
+category = "library"
+label = "Audiobook"
+
+[[icons]]
+name = "recording"
+category = "library"
+label = "Recording"
+
+[[icons]]
+name = "lyrics"
+category = "library"
+label = "Lyrics"
+
+[[icons]]
+name = "like"
+category = "library"
+label = "Like"
+
+[[icons]]
+name = "like-filled"
+category = "library"
+label = "Liked"
+
+[[icons]]
+name = "volume"
+category = "sound"
+label = "Volume"
+
+[[icons]]
+name = "volume-muted"
+category = "sound"
+label = "Muted"
+
+[[icons]]
+name = "headphones"
+category = "sound"
+label = "Headphones"
+
+[[icons]]
+name = "output-jack"
+category = "sound"
+label = "Headphone output"
+
+[[icons]]
+name = "output-balanced"
+category = "sound"
+label = "Balanced output"
+
+[[icons]]
+name = "speaker"
+category = "sound"
+label = "Speaker"
+
+[[icons]]
+name = "signal-path"
+category = "sound"
+label = "Signal path"
+
+[[icons]]
+name = "dac"
+category = "sound"
+label = "DAC"
+
+[[icons]]
+name = "tone"
+category = "sound"
+label = "Tone"
+
+[[icons]]
+name = "compare"
+category = "sound"
+label = "Compare"
+
+[[icons]]
+name = "hearing"
+category = "sound"
+label = "Hearing"
+
+[[icons]]
+name = "profile"
+category = "sound"
+label = "Profile"
+
+[[icons]]
+name = "devices"
+category = "device"
+label = "Play on"
+
+[[icons]]
+name = "this-device"
+category = "device"
+label = "This T1"
+
+[[icons]]
+name = "bluetooth"
+category = "device"
+label = "Bluetooth"
+
+[[icons]]
+name = "wifi"
+category = "device"
+label = "Wi-Fi"
+
+[[icons]]
+name = "usb"
+category = "device"
+label = "USB"
+
+[[icons]]
+name = "pair"
+category = "device"
+label = "Pair"
+
+[[icons]]
+name = "sync"
+category = "device"
+label = "Sync"
+
+[[icons]]
+name = "hat"
+category = "device"
+label = "HAT"
+
+[[icons]]
+name = "battery"
+category = "device"
+label = "Battery"
+
+[[icons]]
+name = "storage"
+category = "device"
+label = "Storage"
+
+[[icons]]
+name = "power"
+category = "device"
+label = "Power"
+
+[[icons]]
+name = "restart"
+category = "device"
+label = "Restart"
+
+[[icons]]
+name = "lock"
+category = "device"
+label = "Lock"
+
+[[icons]]
+name = "brightness"
+category = "device"
+label = "Brightness"
+
+[[icons]]
+name = "sleep"
+category = "device"
+label = "Sleep timer"
+
+[[icons]]
+name = "update"
+category = "device"
+label = "Software update"
+
+[[icons]]
+name = "back"
+category = "action"
+label = "Back"
+
+[[icons]]
+name = "forward"
+category = "action"
+label = "Forward"
+
+[[icons]]
+name = "down"
+category = "action"
+label = "Down"
+
+[[icons]]
+name = "up"
+category = "action"
+label = "Up"
+
+[[icons]]
+name = "search"
+category = "action"
+label = "Search"
+
+[[icons]]
+name = "add"
+category = "action"
+label = "Add"
+
+[[icons]]
+name = "close"
+category = "action"
+label = "Close"
+
+[[icons]]
+name = "done"
+category = "action"
+label = "Done"
+
+[[icons]]
+name = "more"
+category = "action"
+label = "More"
+
+[[icons]]
+name = "reorder"
+category = "action"
+label = "Reorder"
+
+[[icons]]
+name = "delete"
+category = "action"
+label = "Delete"
+
+[[icons]]
+name = "undo"
+category = "action"
+label = "Undo"
+
+[[icons]]
+name = "waiting"
+category = "state"
+label = "Waiting"
+
+[[icons]]
+name = "error"
+category = "state"
+label = "Error"
+
+[[icons]]
+name = "warning"
+category = "state"
+label = "Warning"
+
+[[icons]]
+name = "info"
+category = "state"
+label = "Information"
+
+[[icons]]
+name = "library"
+category = "library"
+label = "Library"
+
+[[icons]]
+name = "history"
+category = "library"
+label = "History"
+
+[[icons]]
+name = "index"
+category = "library"
+label = "A to Z"
+
+[[icons]]
+name = "add-to-queue"
+category = "library"
+label = "Add to queue"
+
+[[icons]]
+name = "meters"
+category = "sound"
+label = "Meters"
+
+[[icons]]
+name = "waveform"
+category = "sound"
+label = "Waveform"
+
+[[icons]]
+name = "computer"
+category = "device"
+label = "Computer"
+
+[[icons]]
+name = "phone"
+category = "device"
+label = "Phone"
+
+[[icons]]
+name = "nfc"
+category = "device"
+label = "NFC"
+
+[[icons]]
+name = "qr-code"
+category = "device"
+label = "QR code"
+
+[[icons]]
+name = "sync-error"
+category = "device"
+label = "Sync problem"
+
+[[icons]]
+name = "microsd"
+category = "device"
+label = "microSD card"
+
+[[icons]]
+name = "battery-charging"
+category = "device"
+label = "Charging"
+
+[[icons]]
+name = "battery-low"
+category = "device"
+label = "Battery low"
+
+[[icons]]
+name = "unlock"
+category = "device"
+label = "Unlock"
+
+[[icons]]
+name = "recovery"
+category = "device"
+label = "Recovery"
+
+[[icons]]
+name = "household"
+category = "device"
+label = "Household"
+
+[[icons]]
+name = "member"
+category = "device"
+label = "Member"
+
+[[icons]]
+name = "settings"
+category = "device"
+label = "Settings"
+
+[[icons]]
+name = "notifications"
+category = "device"
+label = "Notifications"
+
+[[icons]]
+name = "language"
+category = "device"
+label = "Language"
+
+[[icons]]
+name = "keyboard"
+category = "device"
+label = "Keyboard"
+
+[[icons]]
+name = "theme"
+category = "device"
+label = "Theme"
+
+[[icons]]
+name = "capability"
+category = "device"
+label = "Capability"
+
+[[icons]]
+name = "developer"
+category = "device"
+label = "Developer"
+
+[[icons]]
+name = "screenshot"
+category = "device"
+label = "Screenshot"
+
+[[icons]]
+name = "edit"
+category = "action"
+label = "Edit"
+
+[[icons]]
+name = "restore"
+category = "action"
+label = "Restore"
+
+[[icons]]
+name = "loading"
+category = "state"
+label = "Loading"
+
+# Status-bar icons, 16 px. Battery levels are separate names, so the bar shows the level with the
+# family's own glyphs.
+[[status]]
+name = "status-microsd"
+label = "microSD card"
+
+[[status]]
+name = "status-volume"
+label = "Volume"
+
+[[status]]
+name = "status-bluetooth"
+label = "Bluetooth"
+
+[[status]]
+name = "status-wifi"
+label = "Wi-Fi"
+
+[[status]]
+name = "status-battery-0"
+label = "Battery empty"
+
+[[status]]
+name = "status-battery-1"
+label = "Battery low"
+
+[[status]]
+name = "status-battery-2"
+label = "Battery half"
+
+[[status]]
+name = "status-battery-3"
+label = "Battery high"
+
+[[status]]
+name = "status-battery-4"
+label = "Battery full"
+
+[[status]]
+name = "status-charging"
+label = "Charging"

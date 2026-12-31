@@ -27,6 +27,30 @@ Examples:
 
 Exit status: 0 injected, 1 failure, 2 usage error.";
 
+/// The gestures' defaults, shared with the emulator's runner (`gestures.toml`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Defaults {
+    tap_hold_ms: i32,
+    swipe_ms: i32,
+    swipe_steps: i32,
+}
+
+fn defaults() -> Defaults {
+    let t: toml::Table = include_str!("../gestures.toml")
+        .parse()
+        .expect("gestures.toml is TOML");
+    let get = |k: &str| {
+        t.get(k)
+            .and_then(toml::Value::as_integer)
+            .unwrap_or_else(|| panic!("gestures.toml: {k}")) as i32
+    };
+    Defaults {
+        tap_hold_ms: get("tap_hold_ms"),
+        swipe_ms: get("swipe_ms"),
+        swipe_steps: get("swipe_steps"),
+    }
+}
+
 /// One gesture, parsed: the contact points in order and how long it lasts.
 #[derive(Debug, PartialEq)]
 struct Gesture {
@@ -90,15 +114,16 @@ fn parse(args: &[String]) -> Result<Option<Gesture>, Error> {
     };
     let opt =
         |i: usize, d: i32| -> Result<i32, Error> { if words.len() > i { num(i) } else { Ok(d) } };
+    let d = defaults();
     let (kind, points, duration_ms, arity) = match words.first().map(String::as_str) {
-        Some("tap") => ("tap", vec![(num(1)?, num(2)?)], opt(3, 80)?, 4),
+        Some("tap") => ("tap", vec![(num(1)?, num(2)?)], opt(3, d.tap_hold_ms)?, 4),
         Some("swipe") => {
             let (x1, y1, x2, y2) = (num(1)?, num(2)?, num(3)?, num(4)?);
-            let steps = 20;
+            let steps = d.swipe_steps;
             let pts = (0..=steps)
                 .map(|i| (x1 + (x2 - x1) * i / steps, y1 + (y2 - y1) * i / steps))
                 .collect();
-            ("swipe", pts, opt(5, 250)?, 6)
+            ("swipe", pts, opt(5, d.swipe_ms)?, 6)
         }
         Some(w) => return Err(usage_error(format!("unknown gesture {w} (tap, swipe)"))),
         None => return Err(usage_error("no gesture (tap, swipe)")),
@@ -308,6 +333,14 @@ mod tests {
         assert_eq!(description_size_from(&[&missing]), None);
         std::fs::write(&fixture, "not toml [").unwrap();
         assert_eq!(description_size_from(&[&fixture]), None);
+    }
+
+    #[test]
+    fn the_defaults_come_from_gestures_toml() {
+        let d = defaults();
+        assert_eq!((d.tap_hold_ms, d.swipe_ms, d.swipe_steps), (80, 250, 20));
+        let tap = parse(&args("tap 1 2")).unwrap().unwrap();
+        assert_eq!(tap.duration_ms, d.tap_hold_ms);
     }
 
     #[test]

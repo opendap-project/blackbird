@@ -15,6 +15,7 @@ import sys
 import time
 
 from . import compose, macos, workspace
+from .board import EMULATOR_RUN, TEST_POWER
 from . import qemu as qemu_
 from .qmp import Qmp
 
@@ -181,7 +182,7 @@ class Instance:
             else:
                 display = ["-display", f"gtk,zoom-to-fit={zoom}"]
 
-        argv, lan = qemu_.lan_prefix(launcher + [qemu])
+        argv, lan = qemu_.lan_prefix(launcher + [qemu], compose.network(self.model).get("lan_mac"))
         dbus = display[1].startswith("dbus")
         direct = qemu_.carries_sound_patches(qemu)
         (self.state / "sound-input").write_text("direct\n" if direct and dbus else "mixing-engine\n")
@@ -256,8 +257,9 @@ class Instance:
         usb = re.findall(r"ID: (\S+)", q.cmd("human-monitor-command", **{"command-line": "info usb"}) or "")
         charger, battery, led, light, mic = False, None, None, None, None
         # One round trip: the battery model, then the faceplate (blackbird-emulator-bsp-hw), each line or "-".
-        r = self.ssh("for f in /sys/module/test_power/parameters/usb_online /sys/module/test_power/parameters/battery_capacity "
-                     "/run/blackbird/emulator/led /run/blackbird/emulator/als /run/blackbird/emulator/mic; do (cat $f 2>/dev/null || echo -) | head -1; done", check=False)
+        files = [f"{TEST_POWER}/usb_online", f"{TEST_POWER}/battery_capacity",
+                 f"{EMULATOR_RUN}/led", f"{EMULATOR_RUN}/als", f"{EMULATOR_RUN}/mic"]
+        r = self.ssh(f"for f in {' '.join(files)}; do (cat $f 2>/dev/null || echo -) | head -1; done", check=False)
         if r.returncode == 0:
             lines = [l.strip() for l in r.stdout.splitlines()] + ["-"] * 5
             charger = lines[0] in ("on", "1")

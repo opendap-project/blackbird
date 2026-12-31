@@ -37,127 +37,11 @@ HEADER_TABLER = "<!-- SPDX-FileCopyrightText: 2020-2026 Paweł Kuna (Tabler Icon
 OUTLINE = 'fill="none" stroke="currentColor" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"'
 FILLED = 'fill="currentColor"'
 
-# Every 24 px icon: (name, category, default accessible label).
-CATALOGUE = [
-    # transport
-    ("play", "transport", "Play"),
-    ("pause", "transport", "Pause"),
-    ("previous", "transport", "Previous"),
-    ("next", "transport", "Next"),
-    ("stop", "transport", "Stop"),
-    ("shuffle", "transport", "Shuffle"),
-    ("repeat", "transport", "Repeat"),
-    ("repeat-one", "transport", "Repeat one"),
-    ("back-15", "transport", "Back 15 seconds"),
-    ("forward-30", "transport", "Forward 30 seconds"),
-    ("eject", "transport", "Eject"),
-    # library
-    ("album", "library", "Album"),
-    ("artist", "library", "Artist"),
-    ("song", "library", "Song"),
-    ("playlist", "library", "Playlist"),
-    ("queue", "library", "Queue"),
-    ("folder", "library", "Folder"),
-    ("podcast", "library", "Podcast"),
-    ("audiobook", "library", "Audiobook"),
-    ("recording", "library", "Recording"),
-    ("lyrics", "library", "Lyrics"),
-    ("like", "library", "Like"),
-    ("like-filled", "library", "Liked"),
-    # sound
-    ("volume", "sound", "Volume"),
-    ("volume-muted", "sound", "Muted"),
-    ("headphones", "sound", "Headphones"),
-    ("output-jack", "sound", "Headphone output"),
-    ("output-balanced", "sound", "Balanced output"),
-    ("speaker", "sound", "Speaker"),
-    ("signal-path", "sound", "Signal path"),
-    ("dac", "sound", "DAC"),
-    ("tone", "sound", "Tone"),
-    ("compare", "sound", "Compare"),
-    ("hearing", "sound", "Hearing"),
-    ("profile", "sound", "Profile"),
-    # device
-    ("devices", "device", "Play on"),
-    ("this-device", "device", "This T1"),
-    ("bluetooth", "device", "Bluetooth"),
-    ("wifi", "device", "Wi-Fi"),
-    ("usb", "device", "USB"),
-    ("pair", "device", "Pair"),
-    ("sync", "device", "Sync"),
-    ("hat", "device", "HAT"),
-    ("battery", "device", "Battery"),
-    ("storage", "device", "Storage"),
-    ("power", "device", "Power"),
-    ("restart", "device", "Restart"),
-    ("lock", "device", "Lock"),
-    ("brightness", "device", "Brightness"),
-    ("sleep", "device", "Sleep timer"),
-    ("update", "device", "Software update"),
-    # action
-    ("back", "action", "Back"),
-    ("forward", "action", "Forward"),
-    ("down", "action", "Down"),
-    ("up", "action", "Up"),
-    ("search", "action", "Search"),
-    ("add", "action", "Add"),
-    ("close", "action", "Close"),
-    ("done", "action", "Done"),
-    ("more", "action", "More"),
-    ("reorder", "action", "Reorder"),
-    ("delete", "action", "Delete"),
-    ("undo", "action", "Undo"),
-    # state
-    ("waiting", "state", "Waiting"),
-    ("error", "state", "Error"),
-    ("warning", "state", "Warning"),
-    ("info", "state", "Information"),
-    # added with the Tabler base (2026-10-23)
-    ("library", "library", "Library"),
-    ("history", "library", "History"),
-    ("index", "library", "A to Z"),
-    ("add-to-queue", "library", "Add to queue"),
-    ("meters", "sound", "Meters"),
-    ("waveform", "sound", "Waveform"),
-    ("computer", "device", "Computer"),
-    ("phone", "device", "Phone"),
-    ("nfc", "device", "NFC"),
-    ("qr-code", "device", "QR code"),
-    ("sync-error", "device", "Sync problem"),
-    ("microsd", "device", "microSD card"),
-    ("battery-charging", "device", "Charging"),
-    ("battery-low", "device", "Battery low"),
-    ("unlock", "device", "Unlock"),
-    ("recovery", "device", "Recovery"),
-    ("household", "device", "Household"),
-    ("member", "device", "Member"),
-    ("settings", "device", "Settings"),
-    ("notifications", "device", "Notifications"),
-    ("language", "device", "Language"),
-    ("keyboard", "device", "Keyboard"),
-    ("theme", "device", "Theme"),
-    ("capability", "device", "Capability"),
-    ("developer", "device", "Developer"),
-    ("screenshot", "device", "Screenshot"),
-    ("edit", "action", "Edit"),
-    ("restore", "action", "Restore"),
-    ("loading", "state", "Loading"),
-]
-
-# Status-bar icons, 16 px: (name, default accessible label). Battery levels are separate names, so the
-# bar shows the level with the family's own glyphs.
-STATUS = [
-    ("status-microsd", "microSD card"),
-    ("status-volume", "Volume"),
-    ("status-bluetooth", "Bluetooth"),
-    ("status-wifi", "Wi-Fi"),
-    ("status-battery-0", "Battery empty"),
-    ("status-battery-1", "Battery low"),
-    ("status-battery-2", "Battery half"),
-    ("status-battery-3", "Battery high"),
-    ("status-battery-4", "Battery full"),
-    ("status-charging", "Charging"),
-]
+# The catalogue (catalogue.toml): every 24 px icon as (name, category, default accessible label), and
+# every 16 px status-bar icon as (name, default accessible label).
+_CATALOGUE = tomllib.loads((HERE / "catalogue.toml").read_text())
+CATALOGUE = [(e["name"], e["category"], e["label"]) for e in _CATALOGUE["icons"]]
+STATUS = [(e["name"], e["label"]) for e in _CATALOGUE["status"]]
 
 # Drawn by OpenDAP, in Tabler's style, only where Tabler has no glyph: the headphone outputs, which
 # a DAP must tell apart (3.5 mm and 4.4 mm balanced).
@@ -168,9 +52,15 @@ OWN_24 = {
 }
 
 
+def vendored_version():
+    """The version of the vendored family: its pin in vendor/tabler-icons/VERSION, the one place it is stated."""
+    return tomllib.loads((VENDOR / "VERSION").read_text())["version"]
+
+
 def load_map():
     data = tomllib.loads((HERE / "map.toml").read_text())
-    return data["base"], data["icons"], data["status"]
+    base = {**data["base"], "version": vendored_version()}
+    return base, data["icons"], data["status"]
 
 
 def tabler_paths(style, glyph):

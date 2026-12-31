@@ -3,6 +3,7 @@ on the running device and its display."""
 import argparse
 
 from .. import compose
+from ..board import SETTINGS_TOOL
 from ..instance import InstanceError
 from ..qmp import Qmp
 
@@ -33,7 +34,7 @@ def json_flag():
 # setter also records its value on the device (the board's emulator-settings, restored at boot before
 # the composer). An image older than that script just does not remember.
 def remember(key, value):
-    tool = "/usr/lib/blackbird/emulator-settings"
+    tool = SETTINGS_TOOL
     return f"{{ ! [ -x {tool} ] || {tool} set {key} {value}; }}"
 
 

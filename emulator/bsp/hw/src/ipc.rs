@@ -15,6 +15,9 @@ use std::{
 pub const DIR: &str = "/run/blackbird/emulator";
 /// Where the board's `emulator-settings` keeps the light across reboots.
 pub const SETTINGS: &str = "/var/lib/blackbird/emulator/settings";
+/// The most light a setting holds, in lux: the hardware schema's maximum
+/// (`schemas/emulator-hardware.schema.json`, `light`), which the runner's tests compare with this.
+pub const MAX_LUX: u32 = 100_000;
 /// Where the kernel lists the sound cards.
 pub const ASOUND: &str = "/proc/asound";
 
@@ -108,7 +111,7 @@ pub fn saved_light(path: &Path) -> Option<u32> {
         .trim()
         .parse()
         .ok()
-        .filter(|l| *l <= 100_000)
+        .filter(|l| *l <= MAX_LUX)
 }
 
 #[cfg(test)]
