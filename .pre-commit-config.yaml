@@ -120,6 +120,19 @@ repos:
         language: system
         pass_filenames: false
         files: ^emulator/(component\.toml|layers/boards/virtual-t1-board\.toml|lib/odap_vdev/t1_record\.py)$
+      # The root's generated reference (crates, schemas, odap-vdev commands) and each component's CHANGELOG.
+      - id: reference-current
+        name: docs/reference and emulator commands reference generated (testing/reference.py --check)
+        entry: sh -c 'python3 testing/test_reference.py -q && python3 testing/reference.py --check'
+        language: system
+        pass_filenames: false
+        files: ^(Cargo\.toml|.*/Cargo\.toml|schemas/|emulator/(bin/|lib/odap_vdev/cli/)|testing/(test_)?reference\.py|(emulator/)?docs/reference/)
+      - id: changelog-current
+        name: component CHANGELOGs current (odw docs changelog --check)
+        entry: odw docs changelog . os ui emulator composer device shell services/audio --check
+        language: system
+        pass_filenames: false
+        files: ^((os|ui|emulator|composer|device|shell|services/audio)/)?(docs/(adr|specs)/|CHANGELOG\.md$)
   # ui/
   - repo: local
     hooks:
