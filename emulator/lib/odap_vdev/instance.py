@@ -3,7 +3,6 @@
 State lives in $XDG_STATE_HOME/opendap/vdev/<model>/ (not in a repository): the disk on top of
 the image, firmware variables, the composed description, QMP socket, console and QEMU logs.
 """
-import hashlib
 import json
 import os
 import pathlib
@@ -15,7 +14,8 @@ import subprocess
 import sys
 import time
 
-from . import compose, workspace
+from . import compose, macos, workspace
+from . import qemu as qemu_
 from .qmp import Qmp
 
 # The device's power service (RFC 0017 §3). An image from before the rename has odap-reboot on the
@@ -157,9 +157,9 @@ class Instance:
         description.write_text(compose.description(self.model))
 
         darwin = platform.system() == "Darwin"
-        accel, audio = ("hvf", "coreaudio") if darwin else ("kvm", "pa")
-        qemu = shutil.which("qemu-system-aarch64") or "qemu-system-aarch64"
-        fw = firmware(qemu)
+        accel, audio = qemu_.accelerator(darwin)
+        qemu = qemu_.program()
+        fw = qemu_.firmware(qemu)
         # The display over D-Bus, peer to peer (ADR 0002): the simulator window attaches to it
         # through its QMP socket and receives each frame as the guest draws it. Without a client it
         # costs nothing. VNC stays for other clients.
@@ -174,38 +174,21 @@ class Instance:
                 display = ["-display", f"cocoa,zoom-to-fit={zoom}"]
                 qemu = self._app_bundle(qemu)
                 if on_top:
-                    lib = window_on_top_library()
+                    lib = macos.window_on_top_library()
                     if lib:
                         # Only QEMU loads it: env sets the variable for the program it runs.
                         launcher = ["/usr/bin/env", f"DYLD_INSERT_LIBRARIES={lib}"]
             else:
                 display = ["-display", f"gtk,zoom-to-fit={zoom}"]
 
-        argv, lan = self._lan_prefix(launcher + [qemu])
-        # The sound follows the display: through D-Bus with it, to the host's audio without it.
-        # QEMU's audio timer pulls the input one block a tick; at its default 10 ms a loaded host
-        # stretches the ticks and the input falls behind real time (measured: 73 % of it, the
-        # guest's capture then fails), so it ticks every 5 ms: room to keep up (ADR 0003).
-        # With the QEMU odw qemu builds (its sound patches) both directions skip
-        # the mixing engine and carry every format bit for bit; a stock QEMU 11.1 needs the engine
-        # for the input, which paces it and doubles a mono capture (the window halves it).
-        direct = carries_sound_patches(qemu)
-        if display[1].startswith("dbus"):
-            sound = "dbus,out.mixing-engine=off," + ("in.mixing-engine=off" if direct else "in.fixed-settings=off") + ",timer-period=5000"
-        else:
-            sound = audio
-        (self.state / "sound-input").write_text("direct\n" if direct and display[1].startswith("dbus") else "mixing-engine\n")
-        argv += compose.qemu_args(self.model, {"run.disk": str(self.disk), "run.ssh_port": self.ssh_port, "host.audio": audio, "run.sound": sound})
-        argv += ["-name", self.name, "-accel", accel,
-                 "-drive", f"if=pflash,format=raw,readonly=on,file={fw}",
-                 "-drive", f"if=pflash,format=raw,file={vars_fd}",
-                 "-fw_cfg", f"name=opt/cc.opendap/device-description,file={description}",
-                 *display, "-vnc", f"127.0.0.1:{self.vnc_display}",
-                 "-qmp", f"unix:{self.qmp_socket},server=on,wait=off",
-                 # A monitor of its own for the simulator window, which keeps its connection open:
-                 # a QMP socket serves one client at a time, and the tools use the first.
-                 "-qmp", f"unix:{self.window_qmp_socket},server=on,wait=off",
-                 "-serial", f"file:{self.console_log}"]
+        argv, lan = qemu_.lan_prefix(launcher + [qemu])
+        dbus = display[1].startswith("dbus")
+        direct = qemu_.carries_sound_patches(qemu)
+        (self.state / "sound-input").write_text("direct\n" if direct and dbus else "mixing-engine\n")
+        argv += compose.qemu_args(self.model, {"run.disk": str(self.disk), "run.ssh_port": self.ssh_port, "host.audio": audio,
+                                               "run.sound": qemu_.sound(dbus, direct, audio)})
+        argv += qemu_.machine(self.name, accel, fw, vars_fd, description, display, self.vnc_display,
+                              self.qmp_socket, self.window_qmp_socket, self.console_log)
         # Not -daemonize: on macOS it forks after CoreAudio initializes and crashes.
         with open(self.qemu_log, "w") as log:
             p = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
@@ -300,57 +283,7 @@ class Instance:
 
     # Helpers
     def _app_bundle(self, program):
-        """On macOS the window belongs to an app bundle named after the model."""
-        app = self.state / f"{self.name}.app"
-        (app / "Contents/MacOS").mkdir(parents=True, exist_ok=True)
-        exe = pathlib.Path(program).name
-        for old in (app / "Contents/MacOS").iterdir():
-            old.unlink()
-        link = app / "Contents/MacOS" / exe
-        link.symlink_to(program)
-        # The OpenDAP app icon from Blackbird UI's brand export, not QEMU's generic one; without the
-        # export (no checkout, no ODAP_BLACKBIRD_DIR) the window keeps QEMU's.
-        try:
-            icon = workspace.blackbird_dir("ui") / "export/brand/opendap-app.icns"
-        except workspace.NotFound:
-            icon = None
-        if icon and icon.is_file():
-            (app / "Contents/Resources").mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(icon, app / "Contents/Resources/AppIcon.icns")
-        # No App Nap: the window answers QEMU's sound synchronously (ADR 0003), and a napping
-        # window, behind others on a loaded host, went seconds without running; QEMU then waited
-        # and the guest's playback and capture failed together.
-        (app / "Contents/Info.plist").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0"><dict>
-  <key>CFBundleIdentifier</key><string>org.opendap.{self.model_name}</string>
-  <key>CFBundleName</key><string>{self.name}</string>
-  <key>CFBundleExecutable</key><string>{exe}</string>
-  <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleIconFile</key><string>AppIcon</string>
-  <key>NSHighResolutionCapable</key><true/>
-  <key>LSAppNapIsDisabled</key><true/>
-</dict></plist>
-""")
-        # Tell Launch Services the bundle changed, so the Dock shows the current icon.
-        os.utime(app, None)
-        return str(link)
-
-    def _lan_prefix(self, qemu):
-        """The LAN NIC through socket_vmnet when it runs (odw vmnet): QEMU is
-        started by socket_vmnet_client, which passes the connection as fd 3. `qemu` is the command
-        that runs QEMU (its launcher words, then the program)."""
-        if os.environ.get("ODAP_NET") == "user":
-            return list(qemu), None
-        client = "/opt/socket_vmnet/bin/socket_vmnet_client"
-        client = client if os.access(client, os.X_OK) else None
-        socks = ([os.environ["ODAP_LAN_SOCKET"]] if os.environ.get("ODAP_LAN_SOCKET") else []) + \
-            sorted(str(p) for p in pathlib.Path("/var/run").glob("socket_vmnet.bridged.*")) + ["/var/run/socket_vmnet"]
-        sock = next((s for s in socks if pathlib.Path(s).is_socket()), None)
-        if client and sock:
-            return [client, sock, *qemu, "-netdev", "socket,id=lan,fd=3", "-device", "virtio-net-pci,netdev=lan,mac=52:54:00:0d:a1:01"], sock
-        return list(qemu), None
-
+        return macos.app_bundle(self.state, self.name, self.model_name, program)
 
 # Where a user's images are, without a toolkit or a blackbird checkout.
 USER_IMAGES = pathlib.Path(os.environ.get("XDG_DATA_HOME", pathlib.Path.home() / ".local/share")) / "opendap/images"
@@ -375,41 +308,3 @@ def build_viewer():
     return str(ROOT.parent / "target/release/blackbird-emulator-viewer")
 
 
-def window_on_top_library():
-    """The library that keeps QEMU's window on top (host/macos/window-on-top.m), built with the
-    system's clang once per source and kept in the cache; None, with a note, if it cannot be."""
-    src = pathlib.Path(__file__).resolve().parents[2] / "host/macos/window-on-top.m"
-    digest = hashlib.sha256(src.read_bytes()).hexdigest()[:16]
-    out = pathlib.Path(os.environ.get("XDG_CACHE_HOME", pathlib.Path.home() / ".cache")) / f"opendap/vdev/window-on-top-{digest}.dylib"
-    if out.is_file():
-        return str(out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    r = subprocess.run(["clang", "-dynamiclib", "-fobjc-arc", "-framework", "AppKit", "-O2", "-o", str(out), str(src)],
-                       capture_output=True, text=True)
-    if r.returncode != 0:
-        print(f"odap-vdev: the window cannot stay on top (clang: {r.stderr.strip() or r.returncode}); "
-              "install the Xcode command-line tools", file=sys.stderr)
-        return None
-    return str(out)
-
-
-def carries_sound_patches(qemu):
-    """Whether this QEMU is odw qemu's build with OpenDAP's sound patches: its
-    version line names the patch set, `QEMU emulator version 11.1.2 (opendap1)`."""
-    try:
-        r = subprocess.run([qemu, "--version"], capture_output=True, text=True, timeout=10)
-    except (OSError, subprocess.TimeoutExpired):
-        return False
-    first = r.stdout.splitlines()[0] if r.stdout else ""
-    return "(opendap" in first
-
-
-def firmware(qemu):
-    """QEMU's own UEFI firmware for aarch64, next to the binary that runs: <prefix>/share/qemu,
-    whichever way QEMU was installed; then the distribution paths."""
-    real = pathlib.Path(shutil.which(qemu) or qemu).resolve()
-    for d in (real.parent.parent / "share/qemu", pathlib.Path("/usr/share/qemu"), pathlib.Path("/usr/share/AAVMF")):
-        for name in ("edk2-aarch64-code.fd", "AAVMF_CODE.fd"):
-            if (d / name).is_file():
-                return d / name
-    return real.parent.parent / "share/qemu/edk2-aarch64-code.fd"

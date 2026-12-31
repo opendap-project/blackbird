@@ -13,6 +13,8 @@ import pathlib
 import re
 import tomllib
 
+from . import tomlw
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 SCHEMA = "opendap.device-description/v1"
 # The schemas of a model and of a layer's files, and the tables each file may hold (the schemas in
@@ -152,45 +154,26 @@ def qemu_args(model, runtime):
     return [fill(a, values) for layer in layers(model) for a in layer.get("qemu", {}).get("args", [])]
 
 
-def toml_value(v):
-    if isinstance(v, str):
-        return '"' + v.replace("\\", "\\\\").replace('"', '\\"') + '"'
-    if isinstance(v, bool):
-        return "true" if v else "false"
-    return str(v)
-
-
-def table(name, values):
-    """A TOML table: its plain keys, then each list of tables as [[name.key]]."""
-    out = ["", f"[{name}]"] + [f"{k} = {toml_value(v)}" for k, v in values.items() if not isinstance(v, list)]
-    for k, items in values.items():
-        if isinstance(items, list):
-            for item in items:
-                out += ["", f"[[{name}.{k}]]"] + [f"{ik} = {toml_value(iv)}" for ik, iv in item.items()]
-    return out
-
-
 def description(model):
     """Identity from the model; display, touch, controls, indicators and sensors from the faceplate
     (and later HATs); the presses and the status LED from the board (RFC 0024)."""
     m = model["model"]
-    lines = [f'schema = "{SCHEMA}"', "", "[identity]", 'kind = "board"', f'id = {toml_value(m["id"])}',
-             f'name = {toml_value(m["name"])}', f'version = {m["version"]}']
+    lines = [f"schema = {tomlw.value(SCHEMA)}"] + tomlw.table(
+        "identity", {"kind": "board", "id": m["id"], "name": m["name"], "version": m["version"]})
     for layer in layers(model):
-        if "display" in layer:
-            lines += ["", "[display]"] + [f"{k} = {toml_value(v)}" for k, v in layer["display"].items()]
-        if "touch" in layer:
-            lines += ["", "[touch]"] + [f"{k} = {toml_value(v)}" for k, v in layer["touch"].items()]
+        for section in ("display", "touch"):
+            if section in layer:
+                lines += tomlw.table(section, layer[section])
         for control in layer.get("controls", []):
-            lines += ["", "[[controls]]"] + [f"{k} = {toml_value(v)}" for k, v in control.items() if k not in RUNNER_ONLY]
+            lines += tomlw.array_item("controls", control, skip=RUNNER_ONLY)
         for section in ("indicators", "sensors"):
             for item in layer.get(section, []):
-                lines += ["", f"[[{section}]]"] + [f"{k} = {toml_value(v)}" for k, v in item.items()]
+                lines += tomlw.array_item(section, item)
     for section in ("presses", "status_led"):  # last: plain keys after a list of tables would join it
         for layer in layers(model):
             if section in layer:
-                lines += table(section, layer[section])
-    return "\n".join(lines) + "\n"
+                lines += tomlw.table(section, layer[section])
+    return tomlw.document(lines)
 
 
 def models():
