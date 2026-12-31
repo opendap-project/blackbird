@@ -31,7 +31,7 @@ use smithay::{
 };
 use tracing::warn;
 
-use crate::power_menu::{self, Activation, Request};
+use blackbird_composer_core::power_menu::{self, Activation, Request};
 
 slint::include_modules!();
 
@@ -180,7 +180,7 @@ impl SystemLayers {
 
     /// The status bar's state (status.rs).
     pub fn set_status(&mut self, s: &super::status::Status) {
-        use crate::status_bar::{Radio, battery_glyph, battery_low, labels};
+        use blackbird_composer_core::status_bar::{Radio, battery_glyph, battery_low, labels};
         let (bluetooth, wifi) = (
             Radio::from_reading(s.bluetooth),
             Radio::from_reading(s.wifi),
@@ -346,7 +346,7 @@ impl SystemLayers {
         }
     }
 
-    /// Volume + (`-1`, up) or − (`1`, down): the focus moves (crate::power_menu).
+    /// Volume + (`-1`, up) or − (`1`, down): the focus moves (blackbird_composer_core::power_menu).
     pub fn move_focus(&mut self, step: i32) {
         let n = power_menu::choices(self.ui.get_can_recovery());
         let next = power_menu::move_focus(self.ui.get_focused_choice(), step, n);
@@ -355,7 +355,7 @@ impl SystemLayers {
     }
 
     /// Action: the screen's primary action, or else the focused element (T1 controls spec §1.3;
-    /// crate::power_menu).
+    /// blackbird_composer_core::power_menu).
     pub fn activate_focus(&mut self) {
         let n = power_menu::choices(self.ui.get_can_recovery());
         match power_menu::activate(self.ui.get_focused_choice(), n) {

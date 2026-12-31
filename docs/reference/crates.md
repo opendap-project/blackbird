@@ -11,7 +11,10 @@ Every crate of the root's Cargo workspace, at the folder its name gives (RFC 002
 | `blackbird-apps-statusled` | `apps/statusled/` | Blackbird OS status LED: shows the highest-priority state of the device on the faceplate's status LED (T1 controls spec §2) |
 | `blackbird-apps-testbed` | `apps/testbed/` | The UI primitives activity of Blackbird OS (SYS-071): a developer activity that exercises the UI primitives, one screen each |
 | `blackbird-bus-model` | `bus/model/` | One input model for the device and the host (RFC 0020): control roles, the events of opendap.input/v1, and the schema identifiers both sides check |
-| `blackbird-composer` | `composer/` | Blackbird OS compositor and system layers (bring-up) |
+| `blackbird-composer` | `composer/` | Blackbird OS compositor and system layers (bring-up): the composer's command |
+| `blackbird-composer-adapters-smithay` | `composer/adapters/smithay/` | Blackbird OS composer on Linux: DRM/KMS, libinput and the system layers through Smithay and Slint |
+| `blackbird-composer-core` | `composer/core/` | Blackbird OS composer: its decisions, platform-agnostic and tested on any host |
+| `blackbird-composer-model` | `composer/model/` | Blackbird OS composer: the domain model (the developer activities as data, the design tokens it draws with) |
 | `blackbird-device` | `device/` | Domain model of the hardware a Blackbird OS device describes: display, controls and their roles |
 | `blackbird-emulator-audio` | `emulator/audio/` | Records a virtual device's sound exactly as the guest plays it (QEMU's D-Bus audio) and measures it: levels, a sine's THD and THD+N, the spectrum, bit-exact comparison |
 | `blackbird-emulator-bsp-hw` | `emulator/bsp/hw/` | The virtual board's faceplate hardware in the guest: a status LED and an ambient light sensor as uhid devices |

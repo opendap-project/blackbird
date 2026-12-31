@@ -1,6 +1,6 @@
 # End-to-end scenarios (L3)
 
-The composer's primitives driven on the virtual T1 as a person drives them, and checked on what its display shows ([ADR 0014](../../docs/adr/0014-composition-and-test-levels.md), level L3). Each scenario names the cases of the [primitives matrix](../../docs/verification/primitives-matrix.md) it covers; a case seen only by hand (`L3m`) becomes `L3` once a scenario here runs it again on demand.
+The composer's primitives driven on the virtual T1 as a person drives them, and checked on what its display shows ([ADR 0014](../../docs/adr/0014-composition-and-test-levels.md), level L3). Each scenario names the cases of the [primitives matrix](../../composer/verification/matrix.md) it covers; a case seen only by hand (`L3m`) becomes `L3` once a scenario here runs it again on demand.
 
 ## Running
 

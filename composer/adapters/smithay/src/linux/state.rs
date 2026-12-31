@@ -108,7 +108,7 @@ pub struct System {
     /// The touch indicator, a developer option (touches.rs).
     pub touches: super::touches::Touches,
     /// The system control's presses (controls.rs).
-    pub controls: crate::combinations::Combinations,
+    pub controls: blackbird_composer_core::combinations::Combinations,
     /// What the status bar shows (status.rs).
     pub status: super::status::Status,
     /// The system layers (layers.rs), once the display is up.
@@ -121,7 +121,7 @@ impl Composer {
         display: Display<Composer>,
         description: Description,
     ) -> Self {
-        let presses = crate::combinations::presses(&description);
+        let presses = blackbird_composer_core::combinations::presses(&description);
         let dh = display.handle();
         let compositor_state = CompositorState::new::<Self>(&dh);
         let xdg_shell_state = XdgShellState::new::<Self>(&dh);

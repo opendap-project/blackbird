@@ -3,6 +3,7 @@ mod controls;
 mod input;
 mod key_names;
 mod layers;
+mod power;
 mod screenshot;
 mod splash;
 mod state;
@@ -24,64 +25,23 @@ use state::Composer;
 fn activity() -> Option<String> {
     let env = std::env::var("BLACKBIRD_ACTIVITY").ok();
     let file = std::fs::read_to_string(blackbird_platform::run::ACTIVITY).ok();
-    let list = crate::activities::catalogue();
-    match crate::activities::choose(&list, env.as_deref(), file.as_deref()) {
-        crate::activities::Choice::Product => None,
-        crate::activities::Choice::Start(a) => Some(a.program.clone()),
-        crate::activities::Choice::Unknown { name, known } => {
+    let list = blackbird_composer_model::activities::catalogue();
+    match blackbird_composer_model::activities::choose(&list, env.as_deref(), file.as_deref()) {
+        blackbird_composer_model::activities::Choice::Product => None,
+        blackbird_composer_model::activities::Choice::Start(a) => Some(a.program.clone()),
+        blackbird_composer_model::activities::Choice::Unknown { name, known } => {
             error!(name, ?known, "no such activity: starting the product");
             None
         }
     }
 }
 
-struct Args {
-    description: PathBuf,
+/// What the composer runs with, from its command line (the binary's `main.rs`).
+pub struct Args {
+    /// The device description.
+    pub description: PathBuf,
     /// The product host, started once the display is up, until the orchestrator starts it.
-    client: Vec<String>,
-}
-
-fn args() -> Args {
-    let mut description = blackbird_device::locate::find()
-        .unwrap_or_else(|| PathBuf::from(blackbird_device::locate::SEARCH_PATHS[0]));
-    let mut client = Vec::new();
-    let parsed = crate::CLI.args();
-    let mut it = parsed.rest.into_iter();
-    while let Some(arg) = it.next() {
-        match arg.as_str() {
-            // The parser guarantees the value.
-            "--description" => description = it.next().map(PathBuf::from).unwrap_or(description),
-            "--" => {
-                client = it.collect();
-                break;
-            }
-            other => crate::CLI.exit(
-                &blackbird_platform::cli::Error::usage(
-                    crate::CLI.name,
-                    format!("unexpected argument {other}"),
-                ),
-                false,
-            ),
-        }
-    }
-    if parsed.dry_run {
-        crate::CLI.dry_run(&[
-            format!(
-                "take the display and input devices, with {} as the device description",
-                description.display()
-            ),
-            format!("write its run state under {}", blackbird_platform::run::DIR),
-            if client.is_empty() {
-                "start the product host".into()
-            } else {
-                format!("start {}", client.join(" "))
-            },
-        ]);
-    }
-    Args {
-        description,
-        client,
-    }
+    pub client: Vec<String>,
 }
 
 fn logging() {
@@ -98,11 +58,11 @@ fn logging() {
     }
 }
 
-pub fn main() {
+/// Runs the composer on this Linux system until it is asked to stop.
+pub fn main(args: Args) {
     logging();
     // The boot modes the power menu offers, fetched now so opening the menu never waits (T1-047).
-    crate::power::client().prefetch_modes();
-    let args = args();
+    crate::linux::power::client().prefetch_modes();
 
     let description = match std::fs::read_to_string(&args.description)
         .map_err(|e| e.to_string())
@@ -167,13 +127,13 @@ pub fn main() {
 }
 
 /// Runs the product host for as long as the composer runs, restarting it when it exits, after
-/// crate::restart's backoff.
+/// blackbird_composer_core::restart's backoff.
 fn supervise_product(command: Vec<String>, socket: std::ffi::OsString) {
     std::thread::Builder::new()
         .name("product-host".into())
         .spawn(move || {
             let (program, rest) = command.split_first().expect("a command");
-            let mut backoff = crate::restart::Backoff::default();
+            let mut backoff = blackbird_composer_core::restart::Backoff::default();
             loop {
                 let started = Instant::now();
                 let outcome = Command::new(program).args(rest).env("WAYLAND_DISPLAY", &socket).spawn().and_then(|mut child| {

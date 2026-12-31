@@ -1,5 +1,5 @@
 # The combinatorial matrix of the composer's primitives: one case per row, kept up to date as
-# cases are tried. Rendered by odw verify into primitives-matrix.md. Status: verified (in the
+# cases are tried. Rendered by odw verify into matrix.md. Status: verified (in the
 # running product, on the virtual T1), unit (tests only, with the reason), gap (found, open),
 # open (not tried yet), blocked (cannot be produced here, with the reason), na.
 # Levels (ADR 0014): where the case runs again on demand. L0 unit, L1 property, L2 headless
@@ -10,7 +10,7 @@ schema = "opendap.verification/v1"
 
 [matrix]
 title = "The composer's primitives: combinatorial matrix"
-intro = "Every combination of a primitive with the conditions it meets (input source, focus shown or hidden, right to left, reduce motion, disabled, the blueprint, the display off, reduce transparency) that makes sense together, one case per row, with what was expected, what was seen and where the evidence is. Kept up to date as cases are tried (the composer and UI runtime spec's verification; the global definition of done: verified in the running product)."
+intro = "Every combination of a primitive with the conditions it meets (input source, focus shown or hidden, right to left, reduce motion, disabled, the blueprint, the display off, reduce transparency) that makes sense together, one case per row, with what was expected, what was seen and where the evidence is. Kept up to date as cases are tried (the composer spec's verification; the global definition of done: verified in the running product)."
 level_note = "(ADR 0014): where a case runs again on demand."
 level_after = "A case seen only by hand (L3m) is not done until a level that runs again covers it."
 done_label = "verified or covered by tests"
@@ -1556,3 +1556,58 @@ verifies = ["SYS-033"]
 checks = ["interface/virt-fling: a throw is projected", "interface/virt-fling: and stops", "interface/virt-fling: the list goes on after the finger"]
 date = "2026-10-26"
 
+[[case]]
+id = "comp-idle-wakeups"
+area = "render loop"
+case = "Redraw idleness and frame-callback throttling, with a wakeup counter per unit (target levels: L2 as a ratio, L3 absolute)"
+expected = "0 wakeups per second from the composer and the foreground host on a static screen; at most one frame callback per refresh, none to suspended or frozen surfaces (composer spec §5.1)"
+status = "open"
+levels = []
+
+[[case]]
+id = "comp-planes-zero-copy"
+area = "render loop"
+case = "Plane assignment and zero-copy within the board's plane limits (target level: L3 on each board; QEMU's virtio-gpu has no hardware planes)"
+expected = "the full-screen surface scanned out directly, seen as zero-copy in wp_presentation and the plane state; three VOP2 windows on the T1 reference board (composer spec §5)"
+status = "open"
+levels = []
+
+[[case]]
+id = "comp-fixtures"
+area = "display"
+case = "The same flows on the hardware support spec's test fixtures: no display, round, landscape, monochrome (target level: L2)"
+expected = "every flow works on each fixture, nothing assumes one board (SYS-067, SYS-068)"
+status = "open"
+levels = []
+
+[[case]]
+id = "comp-consent-spoof"
+area = "trusted layers"
+case = "Consent spoofing: a HAT host tries to draw above, inject into or obscure a consent layer (target level: L2)"
+expected = "the consent layer stays above every client and takes no synthetic input; synthetic input never confirms (composer spec §7)"
+status = "open"
+levels = []
+
+[[case]]
+id = "comp-frozen-move"
+area = "navigation"
+case = "A move to a frozen place (target levels: L2 per-frame screenshots, L3 timing)"
+expected = "the first frame of motion within one refresh, no blank frame (composer spec §4)"
+status = "open"
+levels = []
+
+[[case]]
+id = "comp-a11y-tree"
+area = "semantics"
+case = "/usr/lib/blackbird/voice reads the status panel, the volume overlay and a consent layer from the composer's tree (target level: L2)"
+expected = "each is read with its role, name and state (composer spec §8, SYS-062)"
+status = "open"
+levels = []
+
+[[case]]
+id = "comp-recovery-no-mesa"
+area = "recovery"
+case = "Recovery boots with Mesa removed from the image (target level: L2)"
+expected = "recovery speaks or signals its states (composer spec §8)"
+status = "open"
+levels = []

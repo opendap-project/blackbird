@@ -80,15 +80,15 @@ repos:
     hooks:
       - id: primitives-matrix
         name: primitives matrix rendered from its data
-        entry: sh -c 'odw verify render docs/verification/primitives-matrix.toml --check'
+        entry: sh -c 'odw verify render composer/verification/matrix.toml --check'
         language: system
-        files: ^docs/verification/
+        files: ^composer/verification/
         pass_filenames: false
       - id: primitives-matrix-checks
         name: primitives matrix names the checks that prove its cases (testing/matrix_checks.py --check)
         entry: sh -c 'testing/matrix_checks.py --check'
         language: system
-        files: ^(docs/verification/|testing/e2e/scenarios/|apps/testbed/tests/interface(\.rs|/))
+        files: ^(composer/verification/|testing/e2e/scenarios/|apps/testbed/tests/interface(\.rs|/))
         pass_filenames: false
       - id: requirements-rendered
         name: system requirements README rendered (odw req render --check)
@@ -101,7 +101,7 @@ repos:
         entry: sh -c 'python3 composer/tools/test_key_names.py -q && python3 composer/tools/key_names.py --check'
         language: system
         pass_filenames: false
-        files: ^composer/(tools/|src/linux/key_names\.rs$)
+        files: ^composer/(tools/|adapters/smithay/src/linux/key_names\.rs$)
       - id: thresholds-generated
         name: ui/input thresholds.rs and input-events §7 generated from thresholds.toml (thresholds.py --check)
         entry: sh -c 'python3 ui/input/tools/test_thresholds.py -q && python3 ui/input/tools/thresholds.py --check'

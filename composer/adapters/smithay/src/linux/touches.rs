@@ -30,8 +30,8 @@ use smithay::{
 };
 use tracing::warn;
 
-use crate::tokens;
-use crate::touch_marks::{Shape, ease, lerp, progress, shade};
+use blackbird_composer_core::touch_marks::{Shape, ease, lerp, progress, shade};
+use blackbird_composer_model::tokens;
 
 /// The runtime switch; the environment's default is `BLACKBIRD_SHOW_TOUCHES`.
 const SWITCH_PATH: &str = blackbird_platform::run::SHOW_TOUCHES;

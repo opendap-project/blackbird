@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The end-to-end scenarios (ADR 0014, level L3): each drives the virtual T1 as a person would and
 checks what the display shows, saving its captures as evidence. Each names the matrix cases it
-covers (docs/verification/primitives-matrix.toml). A scenario returns the list of what failed.
+covers (composer/verification/matrix.toml). A scenario returns the list of what failed.
 
 One module per family (common helpers, navigation, display, controls, system); ALL is the run order."""
 

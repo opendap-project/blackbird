@@ -16,7 +16,7 @@ use tracing::{info, warn};
 
 use super::state::Composer;
 
-use crate::status_bar::{until_next_minute, warning};
+use blackbird_composer_core::status_bar::{until_next_minute, warning};
 
 /// How long a battery warning shows.
 const WARNING_FOR: Duration = Duration::from_secs(4);

@@ -44,7 +44,7 @@ use super::{splash::Splash, state::Composer};
 mod init;
 mod render;
 
-use crate::tokens::{BG, unit};
+use blackbird_composer_model::tokens::{BG, unit};
 pub use init::init;
 pub use render::render_if_idle;
 

@@ -1,4 +1,4 @@
-//! The system combinations on `main`, carried out: crate::combinations decides (its table is T1
+//! The system combinations on `main`, carried out: blackbird_composer_core::combinations decides (its table is T1
 //! controls and status LED spec §1.3); this side lights the debug marks, arms the hold timers and
 //! runs the result. The composer owns `main`, and logind handles none of its presses
 //! (the image's logind drop-in). Forced power-off is the PMIC's, in hardware, whatever the OS
@@ -11,8 +11,8 @@ use smithay::reexports::calloop::timer::{TimeoutAction, Timer};
 use tracing::info;
 
 use super::state::Composer;
-use crate::combinations::{Kind, Outcome, Short};
-use crate::power_menu::Request;
+use blackbird_composer_core::combinations::{Kind, Outcome, Short};
+use blackbird_composer_core::power_menu::Request;
 
 /// A control changed. Returns whether it was part of a system combination.
 pub fn control(composer: &mut Composer, role: Role, pressed: bool) -> bool {
@@ -69,7 +69,9 @@ fn redraw(composer: &mut Composer) {
 
 /// The press's held action, when it is still down after its hold time.
 fn arm_hold(composer: &mut Composer, id: u64, kind: Kind) {
-    let hold = kind.hold_for(&crate::combinations::presses(&composer.description));
+    let hold = kind.hold_for(&blackbird_composer_core::combinations::presses(
+        &composer.description,
+    ));
     let _ = composer.handle.insert_source(
         Timer::from_deadline(Instant::now() + hold),
         move |_, _, composer| {
@@ -86,7 +88,7 @@ fn run_short(composer: &mut Composer, short: Short) {
     match short {
         Short::PowerOff => {
             info!("power off, confirmed with main");
-            crate::power::client().poweroff();
+            crate::linux::power::client().poweroff();
         }
         Short::Display { on } => {
             info!(display = if on { "on" } else { "off" }, "main pressed");
@@ -109,7 +111,7 @@ fn open_power_menu(composer: &mut Composer) {
     // A system view takes over: the activity's keys and touches end here.
     super::input::system_takeover(composer);
     // From the cache the composer filled at start: never wait for the power service here (T1-047).
-    let can_recovery = crate::power::client()
+    let can_recovery = crate::linux::power::client()
         .modes()
         .iter()
         .any(|m| m == "recovery");
@@ -134,11 +136,11 @@ pub fn layer_requests(composer: &mut Composer) {
         match request {
             Request::Restart => {
                 info!("restart, from the power menu");
-                crate::power::client().reboot("normal");
+                crate::linux::power::client().reboot("normal");
             }
             Request::RestartToRecovery => {
                 info!("restart to recovery, from the power menu");
-                crate::power::client().reboot("recovery");
+                crate::linux::power::client().reboot("recovery");
             }
             Request::Cancel => layers.close(),
         }

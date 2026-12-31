@@ -7,7 +7,7 @@
   - providers for every third party (SYS-045), no accounts (SYS-047), households (SYS-043, SYS-044);
   - the OpenDAP Protocol ([RFC 0004](https://github.com/opendap-project/rfcs/blob/main/text/0004-opendap-protocol.md)) and the keystore (OS-032, BRD-059);
   - accessibility (SYS-061 to SYS-066), hardware-agnostic software (SYS-040) and derivatives (OS-028).
-- **Companion:** the [composer and UI runtime spec](../../composer/docs/specs/composer-and-ui-runtime.md) (compositor, process model, render loop, trusted layers).
+- **Companion:** the [composer spec](../../composer/docs/specs/composer.md) and the [boot UI spec](../../apps/boot/docs/specs/boot.md) (compositor, process model, render loop, trusted layers).
 - **What this does not do:** choose new technologies. Where a choice was not made before, it is named as a port with candidates.
 
 ## 1. Summary

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate src/linux/key_names.rs from the kernel's uapi header linux/input-event-codes.h.
+"""Generate adapters/smithay/src/linux/key_names.rs from the kernel's uapi header linux/input-event-codes.h.
 
 Usage: key_names.py [--header PATH] [--check]
 The header comes from the Blackbird OS sysroot (`opendap sysroot get`), or --header. Every `#define KEY_<NAME>
@@ -15,7 +15,7 @@ import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-OUT = HERE.parent / "src" / "linux" / "key_names.rs"
+OUT = HERE.parent / "adapters" / "smithay" / "src" / "linux" / "key_names.rs"
 DEFINE = re.compile(r"^#define\s+(KEY_[A-Z0-9_]+)\s+(0x[0-9a-fA-F]+|\d+)\b")
 LIMITS = {"KEY_MAX", "KEY_CNT", "KEY_MIN_INTERESTING", "KEY_RESERVED"}
 HEADER = """\

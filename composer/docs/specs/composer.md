@@ -1,4 +1,4 @@
-# Composer and UI runtime
+# Composer
 
 > The composer is Blackbird OS's compositor, input pipeline and interface runtime (`blackbird-composer`); the OS Shell is the system's own interface on top of it, not designed yet ([RFC 0012](https://github.com/opendap-project/rfcs/blob/main/text/0012-composer-and-os-shell.md)). Where this spec describes the OS Shell's parts (places, the status bar and panel, the volume and power views, consent, toasts, the display's rules), they are drafts hosted in the composer's process; the drafts it draws today are specified in [OS Shell drafts](../../../shell/docs/specs/drafts.md).
 
@@ -39,18 +39,18 @@
 | Lifecycle hints | `blackbird-activity-v1`: activate, background and suspended, plus gestures and element rectangles, to hosts and to the orchestrator |
 | Display power | Screen off and on, DPMS, idle, lock; the screen-off playback path |
 
-**Where the decisions live.** The composer's decisions are platform-agnostic and tested on any host; its Linux side only applies them (the Rust crate architecture: core and adapters):
+**Where the decisions live.** The composer is four crates, by the Rust crate architecture's layers: `model/` (`blackbird-composer-model`: the developer activities as data, the design tokens it draws with), `core/` (`blackbird-composer-core`: its decisions, platform-agnostic and tested on any host), `adapters/smithay/` (`blackbird-composer-adapters-smithay`: the Linux side, which only applies them) and the `composer` command itself at the folder's root (its command line). Paths below are relative to `composer/`:
 
-- `src/display_policy.rs`: which mode to drive and the panel's physical size, and when a frame is drawn, the last one kept, drawing goes on or a one-shot wake is armed (§5);
-- `src/forward.rs`: which keys a control's press sends the activity, whether it repeats, and the volume buttons' double press (input events §3.3, §3.4);
-- `src/combinations.rs`: the system combinations on `main` and what each press does (T1 controls spec §1.3);
-- `src/power_menu.rs`: the power menu's focus and choices (§7);
-- `src/status_bar.rs`: what the status bar shows and says, when the battery warns and when the clock wakes;
-- `src/splash_timeline.rs`: when the splash screen shows, fades and leaves (§9);
-- `src/touch_marks.rs`: the touch indicator's shapes and motion;
-- `src/restart.rs`: when the product host is started again after it exits;
-- `src/activities.rs`: which developer activity the activity flag starts in place of the product, from the activities the composer knows, kept as data in `activities.toml` (schema `blackbird.activities/v1`: name, crate, program);
-- `linux/input/`: the adapter. Its parts:
+- `core/src/display_policy.rs`: which mode to drive and the panel's physical size, and when a frame is drawn, the last one kept, drawing goes on or a one-shot wake is armed (§5);
+- `core/src/forward.rs`: which keys a control's press sends the activity, whether it repeats, and the volume buttons' double press (input events §3.3, §3.4);
+- `core/src/combinations.rs`: the system combinations on `main` and what each press does (T1 controls spec §1.3);
+- `core/src/power_menu.rs`: the power menu's focus and choices (§7);
+- `core/src/status_bar.rs`: what the status bar shows and says, when the battery warns and when the clock wakes;
+- `core/src/splash_timeline.rs`: when the splash screen shows, fades and leaves ([boot UI spec](../../../apps/boot/docs/specs/boot.md) §1);
+- `core/src/touch_marks.rs`: the touch indicator's shapes and motion;
+- `core/src/restart.rs`: when the product host is started again after it exits;
+- `model/src/activities.rs`: which developer activity the activity flag starts in place of the product, from the activities the composer knows, kept as data in `model/activities.toml` (schema `blackbird.activities/v1`: name, crate, program);
+- `adapters/smithay/src/linux/input/`: the input adapter. Its parts:
   - `mod.rs`: libinput's events normalised and run through the stages in order;
   - `stages.rs`: the stages (display off, observe, layers, system contacts, system combinations, not responding, activity);
   - `forward.rs`: the keys held and repeated;
@@ -58,9 +58,9 @@
   - `wake.rs`: the display-off double tap;
   - `keyboard.rs`: keys and an attached keyboard's repeat;
   - `debug.rs`: the debug UI mode and the touch indicator.
-- `linux/controls.rs`, `linux/layers.rs`, `linux/status.rs`, `linux/splash.rs`, `linux/touches.rs`: the adapters that read the platform, arm the timers and draw what those decide;
-- `ui/`: the system layers in Slint. `layers.slint` composes them; `debug-ui.slint` is the debug UI mode; `shell/` holds the OS Shell drafts ([OS Shell drafts](../../../shell/docs/specs/drafts.md)).
-- `linux/backend/`: the display. `init.rs` brings it up in steps (the GPU and its renderer, the output and its mode, the DRM compositor, the event sources, the system layers); `render.rs` draws a frame in steps (the clients, the layers above them, a screenshot, the wakes, the frame queued).
+- `adapters/smithay/src/linux/`'s `controls.rs`, `layers.rs`, `status.rs`, `splash.rs`, `touches.rs`, and `power.rs` (the power service's socket): the adapters that read the platform, arm the timers and draw what those decide;
+- `adapters/smithay/ui/`: the system layers in Slint. `layers.slint` composes them; `debug-ui.slint` is the debug UI mode; `shell/` holds the OS Shell drafts ([OS Shell drafts](../../../shell/docs/specs/drafts.md)).
+- `adapters/smithay/src/linux/backend/`: the display. `init.rs` brings it up in steps (the GPU and its renderer, the output and its mode, the DRM compositor, the event sources, the system layers); `render.rs` draws a frame in steps (the clients, the layers above them, a screenshot, the wakes, the frame queued).
 
 **Protocols.** The core, plus:
 
@@ -191,34 +191,8 @@ Bounded, each with a byte cap in its manifest (A6 in the system architecture spe
 
 ## 9. Boot
 
-- **No Plymouth:** it has no documented handover to a compositor like `blackbird-composer`.
-- No consoles or text at boot (OS-035): the panel shows only the splash screen, then the UI that boot needs. Consoles exist only in the debug boot mode (`blackbird.debug`).
-- U-Boot shows the static logo on the panel if its DSI support allows (**UNVERIFIED** for this panel in U-Boot).
-- `blackbird-apps-boot` is the boot UI: started by udev as soon as the panel's DRM device appears, it draws the splash screen (Blackbird UI's vertical lockup, design system §15.4) into a dumb buffer. It is also where the boot-mode menu and updates that block normal use (those needing a reboot) belong; ordinary OTA updates are checked at start and installed in the background, without it.
-- Handover: `blackbird-composer.service` runs `blackbird-apps-boot handoff` before it starts; the boot UI drops DRM master without blanking, and the composer's first frame draws the same splash in the same place. The composer keeps it until 5 s after it first appeared (`blackbird-ui-splash::MINIMUM_MS`, a deliberate minimum so the listener sees it), then fades over `--motion-duration-slow` (320 ms) to Now Playing, resumed where the listener left it (T1-051).
-- A restart of the composer (an update, a crash) is covered by the boot UI too, without restarting the minimum (the time it first showed stays in `/run/blackbird/boot/splash-shown`), and never during a shutdown.
-  - Orderly stop, with no blank frame: before systemd asks the composer to stop, `blackbird-apps-boot cover` starts `blackbird-boot-cover.service`, a unit with no ordering against the composer, so it starts at once. It waits until that boot UI is armed (`/run/blackbird/boot/armed`: display device open, splash screen ready). On SIGTERM the composer drops DRM master with its last frame still on the display, waits until the splash screen replaces it (`/run/blackbird/boot/on-screen`, at most 1 s), then exits. The next composer takes over through the usual hand-over.
-  - After a crash, the same command lets the boot UI take the display the crashed composer left.
-- `blackbird-apps-boot` is a library with a thin command: `drm` (the card, its mode and the splash screen in a dumb buffer), the hand-over module (the boot directory's files and the hand-over, through a `Host` port: waiting for a file, a live process, a shutdown, starting the cover unit) and `cover`; `linux` is the system's `Host` and the boot UI's run. The hand-over and the cover are tested against a fake run directory and a fake clock.
-- Until the orchestrator starts activities (ADR 0002), the composer supervises the product host. When the host exits, the composer restarts it: 250 ms after the first exit, doubling up to 8 s on repeated failures, back to 250 ms once a host has stayed up 30 s. Meanwhile the display keeps the last frame; it does not go black.
-- Open: what the screen shows if the product host keeps failing. Today the last frame stays; it should become the recovery UI's state.
-- Verified on the virtual T1:
-  - Cold boot: black until the splash screen at 1.96 s, the UI once the 5 s minimum has passed.
-  - `kill -9` of the product host: the last frame stays and the new host draws within 0.5 s, with the same composer process.
-  - `systemctl restart blackbird-composer`: the last frame, then the splash screen with no blank frame in between (31 captures back to back), then the UI, with no second minimum.
-  - `kill -9` of the composer: the boot UI's splash screen, then the next composer.
-- Screen on to interactive stays within the gate of §5.1.
+The splash screen, the hand-over from the boot UI and the cover when the composer stops or crashes are in the [boot UI spec](../../../apps/boot/docs/specs/boot.md).
 
-## 10. Verification additions
+## 10. Verification
 
-The verification checks this spec adds:
-
-| Check | Level |
-|---|---|
-| Redraw idleness and frame-callback throttling, with a wakeup counter per unit | L2 ratio, L3 absolute |
-| Plane assignment and zero-copy within the board's plane limits (three VOP2 windows on the T1 reference board) | L3 on each board (QEMU's virtio-gpu has no hardware planes) |
-| The same flows on the test fixtures of the hardware support spec §8 (no display, round, landscape, monochrome) | L2 |
-| Consent spoofing: a HAT host tries to draw above, inject into or obscure a consent layer; synthetic input never confirms | L2 |
-| A move to a frozen place: first frame of motion within one refresh, no blank frame | L2 per-frame screenshots, L3 timing |
-| `/usr/lib/blackbird/voice` reads the status panel, the volume overlay and a consent layer from the composer's tree | L2 |
-| Recovery boots and speaks or signals its states with Mesa removed from the image | L2 |
+The composer's cases, the checks this spec adds among them (redraw idleness, plane assignment, the test fixtures, consent spoofing, moves to a frozen place, the composer's accessibility tree, recovery without Mesa), are rows of the [composer's verification matrix](../../verification/matrix.md), rendered from [`matrix.toml`](../../verification/matrix.toml) (`opendap.verification/v1`).

@@ -4,7 +4,7 @@
 use smithay::reexports::drm::control::{Mode, connector, crtc};
 
 use super::*;
-use crate::display_policy::{ModeOffer, choose_mode, physical_size};
+use blackbird_composer_core::display_policy::{ModeOffer, choose_mode, physical_size};
 
 /// The display device and its buffers.
 struct Gpu {

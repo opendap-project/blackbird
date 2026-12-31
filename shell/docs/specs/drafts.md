@@ -1,9 +1,9 @@
 # OS Shell drafts
 
-> The OS Shell is the system's own interface on top of the composer, not designed yet ([RFC 0012](https://github.com/opendap-project/rfcs/blob/main/text/0012-composer-and-os-shell.md)). Until it is, the composer draws a few of its parts itself, as drafts that shape the primitives: the status bar, the power menu and toasts. This spec states what those drafts do; the composer that hosts them is in the [composer and UI runtime spec](../../../composer/docs/specs/composer-and-ui-runtime.md).
+> The OS Shell is the system's own interface on top of the composer, not designed yet ([RFC 0012](https://github.com/opendap-project/rfcs/blob/main/text/0012-composer-and-os-shell.md)). Until it is, the composer draws a few of its parts itself, as drafts that shape the primitives: the status bar, the power menu and toasts. This spec states what those drafts do; the composer that hosts them is in the [composer spec](../../../composer/docs/specs/composer.md).
 
 - **Status:** Draft, 2026-10-27. Split out of the composer and UI runtime spec, unchanged.
-- **Where they live:** `blackbird-composer`'s `ui/shell/` (`status-bar.slint`, `power-menu.slint`, `toast.slint`), drawn by its system layers (`ui/layers.slint`); what they decide is platform-agnostic and tested on any host (`src/status_bar.rs`, `src/power_menu.rs`, `src/combinations.rs`).
+- **Where they live:** the composer's `adapters/smithay/ui/shell/` (`blackbird-composer-adapters-smithay`) (`status-bar.slint`, `power-menu.slint`, `toast.slint`), drawn by its system layers (`ui/layers.slint`); what they decide is platform-agnostic and tested on any host (`blackbird-composer-core`: `core/src/status_bar.rs`, `power_menu.rs`, `combinations.rs`).
 
 ## 1. The status bar
 
@@ -27,7 +27,7 @@ The power menu is the first system layer: Slint (`ui/shell/power-menu.slint`, Bl
 - The choices run the full width, without dividers, their labels at the right, beside Main.
 - It is a system view (SYS-069): it precedes the OS Shell and takes the whole screen, with no status bar or other OS Shell layer showing.
 - **Buttons alone** (SYS-039, as recovery menus work). The menu opens with its first choice focused (design system §8.4, focus on entry); Volume + and − move the visible focus (a `focus` border) through the choices and Cancel, wrapping around. Action takes the focused choice. Main powers off.
-- **Confirmation.** Pressing `main` again powers off. Touching "Power off" only points at that press ([composer and UI runtime spec](../../../composer/docs/specs/composer-and-ui-runtime.md) §7: power requires it). Restart and recovery are touch choices. While the layer is up, no client receives touch or the pointer.
+- **Confirmation.** Pressing `main` again powers off. Touching "Power off" only points at that press ([composer spec](../../../composer/docs/specs/composer.md) §7: power requires it). Restart and recovery are touch choices. While the layer is up, no client receives touch or the pointer.
 - **The power service.** The composer's user cannot power off or pick a boot mode, so it asks the image's `blackbird-power.socket` (root, the `odap` group only, `odap-reboot --serve`). It needs no polkit, and stands in until the orchestrator's `cc.opendap.Blackbird.Power`. No request blocks the event loop (T1-047): power-off and reboot are sent from a thread of their own, and the boot modes are fetched once when the composer starts and answered from that cache, so a power menu opened before the service has answered shows no recovery entry.
 
 ## 3. Toasts

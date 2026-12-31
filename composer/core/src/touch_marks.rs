@@ -3,7 +3,7 @@
 
 use std::time::Duration;
 
-use crate::tokens;
+use blackbird_composer_model::tokens;
 
 /// The ring's white band and its dark outer edge (for light content), in logical pixels.
 pub const RING_WIDTH: f64 = 2.0;

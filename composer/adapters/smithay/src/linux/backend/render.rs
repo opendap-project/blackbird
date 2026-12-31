@@ -2,7 +2,9 @@
 //! them, a screenshot when one is asked, the wakes the next frames need, and the frame queued.
 
 use super::*;
-use crate::display_policy::{FrameState, arm_wake, keep_drawing, keep_last_frame, may_draw};
+use blackbird_composer_core::display_policy::{
+    FrameState, arm_wake, keep_drawing, keep_last_frame, may_draw,
+};
 
 /// Draws if something changed and no frame is waiting for the display.
 pub fn render_if_idle(composer: &mut Composer) {

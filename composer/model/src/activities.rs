@@ -89,7 +89,7 @@ mod tests {
 
     #[test]
     fn each_program_is_where_its_crate_installs_it() {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let workspace: toml::Table =
             toml::from_str(&std::fs::read_to_string(root.join("Cargo.toml")).unwrap()).unwrap();
         let members = workspace["workspace"]["members"].as_array().unwrap();

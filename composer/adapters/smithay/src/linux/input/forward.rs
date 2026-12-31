@@ -1,4 +1,4 @@
-//! A control to the activity: the keys its press sends (crate::forward decides them), held while
+//! A control to the activity: the keys its press sends (blackbird_composer_core::forward decides them), held while
 //! it is, repeated where its meaning repeats, and every one released when the system takes over.
 
 use super::*;
@@ -15,13 +15,13 @@ pub(super) const REPEAT_FACTOR: f64 = blackbird_ui_input::thresholds::REPEAT_FAC
 pub(super) const REPEAT_FASTEST: f64 = blackbird_ui_input::thresholds::REPEAT_FASTEST_MS;
 
 /// One more focus step while a volume button is held: the keys its press sent, released and
-/// pressed again (crate::forward::step_again), so Volume + is Shift+Tab every time.
+/// pressed again (blackbird_composer_core::forward::step_again), so Volume + is Shift+Tab every time.
 pub(super) fn step_again(composer: &mut Composer, role: blackbird_device::Role) {
     let Some(&keys) = composer.keys.forwarded.get(&role) else {
         return;
     };
     let time = smithay::backend::input::InputTime::now();
-    for (code, pressed) in crate::forward::step_again(keys) {
+    for (code, pressed) in blackbird_composer_core::forward::step_again(keys) {
         let state = if pressed {
             KeyState::Pressed
         } else {
@@ -56,7 +56,7 @@ pub(super) fn sound_playing() -> bool {
         })
 }
 
-/// A role the system combinations left to the activity, pressed: crate::forward decides the keys
+/// A role the system combinations left to the activity, pressed: blackbird_composer_core::forward decides the keys
 /// it sends and whether it repeats; the keys chosen at the press are the ones released
 /// ([`release_forwarded`]).
 pub(super) fn forward(
@@ -67,7 +67,7 @@ pub(super) fn forward(
     use blackbird_ui_input::semantic::Semantic;
     let display_on = !composer.backend.as_ref().is_some_and(|b| !b.display_on());
     let sound = display_on && sound_playing();
-    let Some(press) = crate::forward::press(
+    let Some(press) = blackbird_composer_core::forward::press(
         role,
         display_on,
         sound,
@@ -149,7 +149,7 @@ pub(super) fn release_forwarded(
         return;
     };
     composer.keys.repeat_gen += 1;
-    crate::forward::release(role, &mut composer.keys.volume_presses, now_ms());
+    blackbird_composer_core::forward::release(role, &mut composer.keys.volume_presses, now_ms());
     for &code in keys.iter().rev() {
         send_key(composer, code, KeyState::Released, time);
     }

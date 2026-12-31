@@ -1,7 +1,7 @@
 //! The splash screen (blackbird-ui-splash; composer and UI runtime spec §9): the composer's first frames show
 //! the same splash screen the boot UI (`blackbird-apps-boot`) put on the display while the OS loaded, keep it at least
 //! `MINIMUM_MS` from when it first showed, then fade it out once the product host has drawn
-//! (crate::splash_timeline decides when).
+//! (blackbird_composer_core::splash_timeline decides when).
 //! Nothing else is drawn at boot (OS-035).
 
 use std::time::{Duration, Instant};
@@ -23,7 +23,7 @@ use smithay::{
 };
 use tracing::warn;
 
-use crate::splash_timeline::{Timeline, minimum_left};
+use blackbird_composer_core::splash_timeline::{Timeline, minimum_left};
 
 pub struct Splash {
     timeline: Timeline,

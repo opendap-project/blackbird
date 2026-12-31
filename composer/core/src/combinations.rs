@@ -295,7 +295,7 @@ mod tests {
     #[test]
     fn a_device_states_its_own_hold_times() {
         let d = blackbird_device::Description::parse(include_str!(
-            "../../device/fixtures/no-display.toml"
+            "../../../device/fixtures/no-display.toml"
         ))
         .unwrap();
         let p = presses(&d);

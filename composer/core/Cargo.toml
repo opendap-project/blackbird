@@ -1,0 +1,14 @@
+[package]
+name = "blackbird-composer-core"
+version = "0.0.1"
+description = "Blackbird OS composer: its decisions, platform-agnostic and tested on any host"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+blackbird-composer-model.workspace = true
+blackbird-device.workspace = true
+blackbird-ui-input.workspace = true
+blackbird-ui-motion.workspace = true

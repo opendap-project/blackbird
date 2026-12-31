@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent  # the repository root
-MATRIX = ROOT / "docs/verification/primitives-matrix.toml"
+MATRIX = ROOT / "composer/verification/matrix.toml"
 INTERFACE = ROOT / "apps/testbed/tests/interface.rs"
 # The interface test's modules, one a screen or area.
 INTERFACE_MODULES = ROOT / "apps/testbed/tests/interface"
