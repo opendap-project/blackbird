@@ -1,5 +1,7 @@
 # ADR 0015: One input model with the host
 
+> Names superseded by [ADR 0016](0016-names-after-rfc-0017.md) (RFC 0017 §3): read this ADR's `odap-*`, `opendap-*`, `org.opendap.*` and other old names through its table. The decision is unchanged.
+
 - **Status:** Accepted (2026-10-27), with [RFC 0020](https://github.com/opendap-project/rfcs/blob/main/text/0020-input-wire-model.md).
 - **Applies to:** `opendap-bus-model` (new), `opendap-device`, `opendap-input`, the composer; the host's `opendap-model` (cli) consumes the crate.
 

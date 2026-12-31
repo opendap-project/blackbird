@@ -1,5 +1,7 @@
 # ADR 0010: Capabilities feed the product before they draw on it
 
+> Names superseded by [ADR 0016](0016-names-after-rfc-0017.md) (RFC 0017 §3): read this ADR's `odap-*`, `opendap-*`, `org.opendap.*` and other old names through its table. The decision is unchanged.
+
 - **Status:** Accepted
 - **Date:** 2026-10-23
 

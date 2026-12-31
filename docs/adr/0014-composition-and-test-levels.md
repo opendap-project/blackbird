@@ -1,5 +1,7 @@
 # ADR 0014: Composition over enumeration, and the test levels
 
+> Names superseded by [ADR 0016](0016-names-after-rfc-0017.md) (RFC 0017 §3): read this ADR's `odap-*`, `opendap-*`, `org.opendap.*` and other old names through its table. The decision is unchanged.
+
 - **Status:** Accepted (2026-10-24). The direction was set by the maintainers: a Unix-philosophy architecture of small modules, composition over inheritance, abstractions whose combinations emerge instead of each combination programmed by hand, applied to everything built so far, with the widest test coverage of every scenario at every level of integration.
 - **Applies to:** the composer and its primitives (`opendap-input`, `-layout`, `-media`, `-motion`, `-forms`, `odap-composer`), Blackbird UI's components, the UI primitives activity.
 

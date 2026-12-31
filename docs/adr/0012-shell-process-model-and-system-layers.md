@@ -1,5 +1,7 @@
 # ADR 0012: Shell process model and system layers
 
+> Names superseded by [ADR 0016](0016-names-after-rfc-0017.md) (RFC 0017 §3): read this ADR's `odap-*`, `opendap-*`, `org.opendap.*` and other old names through its table. The decision is unchanged.
+>
 > Terms after [RFC 0012](https://github.com/opendap-project/rfcs/blob/main/text/0012-composer-and-os-shell.md): `odap-shell` is now `odap-composer`, the composer; the status bar, the status panel and the other system layers belong to the OS Shell, drafted in the composer's process. The decisions below stand.
 
 - **Status:** Accepted

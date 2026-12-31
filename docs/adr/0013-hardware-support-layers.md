@@ -1,5 +1,7 @@
 # ADR 0013: Hardware described by data, served by adapters
 
+> Names superseded by [ADR 0016](0016-names-after-rfc-0017.md) (RFC 0017 §3): read this ADR's `odap-*`, `opendap-*`, `org.opendap.*` and other old names through its table. The decision is unchanged.
+
 - **Status:** Accepted
 - **Date:** 2026-10-23
 - **Rule:** the T1 is the reference hardware, but Blackbird OS must not be limited to it, and everything hardware-specific is subordinate to the OS (SYS-040, SYS-067, SYS-068).

@@ -114,7 +114,7 @@ The system services of ADR 0002, with the ones decided since (new ones in bold):
 | `/usr/lib/blackbird/audio` | Playback engine, profiles and blocks, signal path, taps | `cc.opendap.Blackbird.Audio.Engine`, `.Output`, `.Profiles`, `cc.opendap.Blackbird.Media.Player` |
 | `/usr/lib/blackbird/library` | Index, search, artwork, events; replica of the owner's library (OS-029) | `cc.opendap.Blackbird.Library.Index`, `.Search`, `.Events`, `.Playlists` |
 | `/usr/lib/blackbird/audio` | Hearing-safety dose (SYS-012) | `cc.opendap.Blackbird.Hearing.Dose` |
-| `odap-input` | Buttons and faceplate HID to semantic actions, timings (SYS-066) | `cc.opendap.Blackbird.Input.Actions` |
+| `/usr/lib/blackbird/input` | Buttons and faceplate HID to semantic actions, timings (SYS-066) | `cc.opendap.Blackbird.Input.Actions` |
 | `/usr/lib/blackbird/power` | Battery, thermal, wake policy | `cc.opendap.Blackbird.Power.Battery`, `.Stats`, `.Wake` |
 | `/usr/lib/blackbird/update` | Downloads through the package endpoint; TUF metadata; recalls | `cc.opendap.Blackbird.Packages.Fetch` |
 | `/usr/lib/blackbird/hat`, `/usr/lib/blackbird/hat-chips` | HAT identification; chip flashing and debugging | `cc.opendap.Blackbird.Hat.Bus`, `cc.opendap.Blackbird.Chips.Chips` |
