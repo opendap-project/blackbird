@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/opendap-project/blackbird/blob/main/schemas/bsp.schema.json",
+  "title": "Board support package manifest (<bsp>/bsp.toml)",
+  "description": "What a board support package is and what it provides to a Blackbird OS image. Specification: os/bsp/contract.md; checked by os/bsp/check.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "bsp", "provides"],
+  "properties": {
+    "schema": {"const": "blackbird.bsp/v1"},
+    "bsp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^cc\\.opendap\\.[a-z0-9.-]+$"},
+        "name": {"type": "string", "minLength": 1}
+      }
+    },
+    "provides": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["units"],
+      "properties": {
+        "units": {
+          "description": "The contract units this package ships in its tree; blackbird-device-description.service is required.",
+          "type": "array",
+          "items": {"type": "string", "pattern": "^blackbird-[a-z0-9-]+\\.(service|socket|target|path|timer)$"},
+          "contains": {"const": "blackbird-device-description.service"},
+          "uniqueItems": true
+        },
+        "boot_modes": {
+          "description": "The boot modes it adds, each an executable usr/lib/blackbird/boot-modes.d/<mode> in its tree.",
+          "type": "array",
+          "items": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$", "not": {"enum": ["normal", "debug"]}},
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

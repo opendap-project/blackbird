@@ -1,0 +1,10 @@
+# The virtual board's board support package (os/bsp/contract.md, schema blackbird.bsp/v1).
+schema = "blackbird.bsp/v1"
+
+[bsp]
+id = "cc.opendap.virtual-board"
+name = "Virtual board"
+
+[provides]
+units = ["blackbird-device-description.service"]
+boot_modes = []

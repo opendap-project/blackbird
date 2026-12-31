@@ -6,6 +6,7 @@ The JSON Schemas this root owns, in `schemas/`.
 
 | File | Title | Id |
 |---|---|---|
+| [`bsp.schema.json`](../../schemas/bsp.schema.json) | Board support package manifest (<bsp>/bsp.toml) | `https://github.com/opendap-project/blackbird/blob/main/schemas/bsp.schema.json` |
 | [`emulator-hardware.schema.json`](../../schemas/emulator-hardware.schema.json) | Emulator hardware state (odap-vdev hw --json) | `https://github.com/opendap-project/blackbird/blob/main/schemas/emulator-hardware.schema.json` |
 | [`emulator-layer-runner.schema.json`](../../schemas/emulator-layer-runner.schema.json) | Emulator hardware layer: what the runner needs (emulator/layers/<kind>/<id>.runner.toml) | `https://github.com/opendap-project/blackbird/blob/main/schemas/emulator-layer-runner.schema.json` |
 | [`emulator-layer-window.schema.json`](../../schemas/emulator-layer-window.schema.json) | Emulator hardware layer: what the simulator window draws (emulator/layers/<kind>/<id>.window.toml) | `https://github.com/opendap-project/blackbird/blob/main/schemas/emulator-layer-window.schema.json` |

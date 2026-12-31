@@ -56,6 +56,12 @@ repos:
         pass_filenames: false
         files: ^os/docs/requirements/
       # The command-line contract of the image's commands and build scripts, on the host (no device, no build VM).
+      - id: bsp-contract
+        name: every board support package meets the contract (os/bsp/check.py, tests)
+        entry: sh -c 'python3 os/bsp/tests/test_check.py -q && python3 os/bsp/check.py emulator/export/bsp --image os/image'
+        language: system
+        pass_filenames: false
+        files: ^(os/bsp/|os/image/|emulator/export/bsp/|schemas/bsp\.schema\.json$)
       - id: cli-contract
         name: os command-line contract (tests/cli.sh)
         entry: sh -c 'cd os && tests/cli.sh'
