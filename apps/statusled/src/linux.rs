@@ -12,7 +12,7 @@ use std::os::fd::AsRawFd;
 use blackbird_device::{Description, IndicatorColors, IndicatorRole};
 use blackbird_platform::kernel;
 
-use crate::{Inputs, Show, decide, parse_developer};
+use crate::{Inputs, Show, parse_developer, table::Table};
 
 const REQUESTS: &str = blackbird_platform::run::LED_REQUESTS;
 const RUN: &str = blackbird_platform::run::DIR;
@@ -158,6 +158,7 @@ fn inputs(booting: bool) -> Inputs {
 
 pub fn run() -> io::Result<()> {
     let d = description()?;
+    let table = Table::of(&d);
     // Found again whenever it goes (a uevent wakes the loop when it comes back).
     let mut status = led(&d).ok();
     fs::create_dir_all(REQUESTS)?;
@@ -170,7 +171,7 @@ pub fn run() -> io::Result<()> {
         // The composer's directory comes and goes with the composer: watched whenever it exists (adding
         // a watch twice is harmless).
         kernel::watch(&watch, COMPOSER);
-        let now = decide(&inputs(!ready()));
+        let now = table.decide(&inputs(!ready()));
         if now != shown {
             shown = now;
             since = Instant::now();
@@ -181,7 +182,7 @@ pub fn run() -> io::Result<()> {
         let (rgb, brightness, wait) = match shown {
             None => ([0; 3], 0.0, None),
             Some(s) => {
-                let (brightness, stays) = s.pattern.at(since.elapsed());
+                let (brightness, stays) = table.timings.at(s.pattern, since.elapsed());
                 (s.rgb, brightness, stays)
             }
         };

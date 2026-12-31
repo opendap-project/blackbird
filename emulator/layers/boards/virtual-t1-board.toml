@@ -64,3 +64,108 @@ args = [
   # QEMU's own window they go to the host's audio, whose CoreAudio backend has no input (QEMU 11).
   "-audiodev", "{run.sound},id=snd0", "-device", "virtio-sound-pci,audiodev=snd0,streams=2",
 ]
+
+# The T1's press durations and status LED, carried into the device description (RFC 0024): the values of the
+# T1 controls and status LED record (t1 product/records/controls-and-status-led.toml, opendap.controls-and-status-led/v1),
+# in the device description's form (hardware support spec §3). Draft values, as the record states them.
+[presses]
+long_ms = 500
+hold_ms = 2000
+double_ms = 300
+
+[status_led]
+battery_low_percent = 15
+battery_critical_percent = 5
+protected_priority = 5
+
+[[status_led.patterns]]
+id = "solid"
+
+[[status_led.patterns]]
+id = "breathing"
+period_ms = 2000
+
+[[status_led.patterns]]
+id = "slow-blink"
+period_ms = 1000
+on_ms = 500
+
+[[status_led.patterns]]
+id = "fast-blink"
+period_ms = 250
+on_ms = 125
+
+[[status_led.patterns]]
+id = "single-pulse"
+on_ms = 100
+
+[[status_led.states]]
+id = "fault"
+priority = 1
+color = "red"
+pattern = "fast-blink"
+
+[[status_led.states]]
+id = "battery-critical"
+priority = 2
+color = "red"
+pattern = "slow-blink"
+
+[[status_led.states]]
+id = "updating"
+priority = 3
+color = "blue"
+pattern = "breathing"
+
+[[status_led.states]]
+id = "recovery"
+priority = 4
+color = "blue"
+pattern = "solid"
+
+[[status_led.states]]
+id = "volume-handed-over"
+priority = 5
+color = "blue"
+pattern = "slow-blink"
+
+[[status_led.states]]
+id = "battery-low"
+priority = 6
+color = "amber"
+pattern = "slow-blink"
+
+[[status_led.states]]
+id = "charging"
+priority = 7
+color = "amber"
+pattern = "solid"
+
+[[status_led.states]]
+id = "charged"
+priority = 8
+color = "green"
+pattern = "solid"
+
+[[status_led.states]]
+id = "pairing"
+priority = 9
+color = "blue"
+pattern = "fast-blink"
+
+[[status_led.states]]
+id = "activity"
+priority = 10
+color = "white"
+pattern = "single-pulse"
+every_ms = 3000
+
+[[status_led.states]]
+id = "booting"
+priority = 11
+color = "white"
+pattern = "breathing"
+
+[[status_led.states]]
+id = "developer"
+priority = 12

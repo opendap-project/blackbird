@@ -39,6 +39,16 @@ class VirtualT1(unittest.TestCase):
             self.assertIn(p["source"], compose.PROBE_SOURCES)
             self.assertTrue(p["what"])
 
+    def test_description_states_the_t1_presses_and_status_led(self):
+        d = tomllib.loads(compose.description(self.model))
+        self.assertEqual(d["presses"], {"long_ms": 500, "hold_ms": 2000, "double_ms": 300})
+        led = d["status_led"]
+        self.assertEqual((led["battery_low_percent"], led["battery_critical_percent"], led["protected_priority"]),
+                         (15, 5, 5))
+        self.assertEqual([s["priority"] for s in led["states"]], list(range(1, 13)))
+        self.assertEqual({p["id"] for p in led["patterns"]},
+                         {"solid", "breathing", "slow-blink", "fast-blink", "single-pulse"})
+
     def test_probes_stay_out_of_the_device_description(self):
         self.assertNotIn("probes", tomllib.loads(compose.description(self.model)))
 

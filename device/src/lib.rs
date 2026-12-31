@@ -1,7 +1,7 @@
 //! The OpenDAP device description (`opendap.device-description/v1`, hardware support spec §3):
 //! what devicetree does not say about a device, as data. Only the sections the composer and the
-//! product host read so far are modelled: identity, display, touch, controls, indicators and
-//! sensors.
+//! product host read so far are modelled: identity, display, touch, controls, presses, indicators,
+//! the status LED and sensors.
 //!
 //! Nothing here knows a board. Surfaces see control **roles**, never Linux key codes, and
 //! physical sizes, never a fixed resolution (hardware support spec §9).
@@ -9,6 +9,9 @@
 use serde::Deserialize;
 
 pub mod locate;
+pub mod status_led;
+
+pub use status_led::{ColorFamily, LedPattern, LedState, PatternId, StateId, StatusLed};
 
 pub const SCHEMA: &str = blackbird_bus_model::DEVICE_DESCRIPTION_SCHEMA;
 
@@ -22,9 +25,15 @@ pub struct Description {
     pub touch: Option<Touch>,
     #[serde(default)]
     pub controls: Vec<Control>,
+    /// The press durations of the controls, where the device states them (RFC 0024); without
+    /// them the OS keeps its own.
+    pub presses: Option<Presses>,
     /// Lights that say something: the status LED, by role.
     #[serde(default)]
     pub indicators: Vec<Indicator>,
+    /// How the status LED shows each state, where the device states it (RFC 0024); without it the
+    /// status LED app keeps its own.
+    pub status_led: Option<StatusLed>,
     /// Sensors, by kind, and where Linux exposes them.
     #[serde(default)]
     pub sensors: Vec<Sensor>,
@@ -41,6 +50,42 @@ pub struct Indicator {
     /// The LED class name, or its prefix for an RGB LED; a trailing `*` stands for the number a
     /// driver gives its devices (`thingm*`).
     pub linux: String,
+    /// The RGB value of each colour family on this LED, where it differs from the OS's (an RGB
+    /// LED only); a family left out keeps the OS's value.
+    pub rgb: Option<IndicatorRgb>,
+}
+
+/// An RGB LED's value for each IEC 60073 colour family (RFC 0024): it depends on the LED part.
+#[derive(Debug, Clone, Copy, Default, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct IndicatorRgb {
+    pub red: Option<[u8; 3]>,
+    pub amber: Option<[u8; 3]>,
+    pub green: Option<[u8; 3]>,
+    pub blue: Option<[u8; 3]>,
+    pub white: Option<[u8; 3]>,
+}
+
+impl IndicatorRgb {
+    pub fn get(&self, family: ColorFamily) -> Option<[u8; 3]> {
+        match family {
+            ColorFamily::Red => self.red,
+            ColorFamily::Amber => self.amber,
+            ColorFamily::Green => self.green,
+            ColorFamily::Blue => self.blue,
+            ColorFamily::White => self.white,
+        }
+    }
+}
+
+/// How long a control is held to make a long press or a hold, and the window of a double press,
+/// in milliseconds (T1 controls spec §1.1, §1.3).
+#[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct Presses {
+    pub long_ms: u64,
+    pub hold_ms: u64,
+    pub double_ms: u64,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq)]
@@ -232,6 +277,12 @@ pub enum Error {
     Schema { found: String },
     #[error("two controls claim the code {0}")]
     DuplicateCode(String),
+    #[error("presses: a hold ({hold_ms} ms) is not longer than a long press ({long_ms} ms)")]
+    Presses { long_ms: u64, hold_ms: u64 },
+    #[error("status_led: {0}")]
+    StatusLed(String),
+    #[error("indicators: an RGB value on a one-colour LED")]
+    MonoRgb,
 }
 
 impl Description {
@@ -244,6 +295,21 @@ impl Description {
         codes.sort_unstable();
         if let Some(w) = codes.windows(2).find(|w| w[0] == w[1]) {
             return Err(Error::DuplicateCode(w[0].to_string()));
+        }
+        if let Some(p) = d.presses.filter(|p| p.hold_ms <= p.long_ms) {
+            return Err(Error::Presses {
+                long_ms: p.long_ms,
+                hold_ms: p.hold_ms,
+            });
+        }
+        if let Some(why) = d.status_led.as_ref().and_then(StatusLed::problem) {
+            return Err(Error::StatusLed(why));
+        }
+        if d.indicators
+            .iter()
+            .any(|i| i.colors == IndicatorColors::Mono && i.rgb.is_some())
+        {
+            return Err(Error::MonoRgb);
         }
         Ok(d)
     }
@@ -316,6 +382,74 @@ mod tests {
             (IndicatorColors::Rgb, "thingm*")
         );
         assert_eq!(d.sensor(SensorKind::AmbientLight).unwrap().iio, "als");
+    }
+
+    #[test]
+    fn virtual_t1_states_its_presses_and_status_led() {
+        let d = Description::parse(VIRTUAL_T1).unwrap();
+        assert_eq!(
+            d.presses,
+            Some(Presses {
+                long_ms: 500,
+                hold_ms: 2000,
+                double_ms: 300
+            })
+        );
+        let led = d.status_led.unwrap();
+        assert_eq!(
+            (led.battery_low_percent, led.battery_critical_percent),
+            (15, 5)
+        );
+        assert_eq!(led.protected_priority, 5);
+        let order: Vec<StateId> = led.states.iter().map(|s| s.id).collect();
+        assert_eq!(order.first(), Some(&StateId::Fault));
+        assert_eq!(order.last(), Some(&StateId::Developer));
+        let pulse = led.pattern(PatternId::SinglePulse).unwrap();
+        assert_eq!(pulse.on_ms, Some(100));
+    }
+
+    #[test]
+    fn without_the_sections_the_os_keeps_its_own() {
+        let d = Description::parse(NO_DISPLAY).unwrap();
+        assert_eq!((d.presses, d.status_led), (None, None));
+        assert!(d.indicators.iter().all(|i| i.rgb.is_none()));
+    }
+
+    #[test]
+    fn an_indicator_may_state_its_rgb_values() {
+        let text = VIRTUAL_T1.replace(
+            "linux = \"thingm*\"",
+            "linux = \"thingm*\"\nrgb = { amber = [255, 120, 0] }",
+        );
+        let d = Description::parse(&text).unwrap();
+        let rgb = d.indicator(IndicatorRole::Status).unwrap().rgb.unwrap();
+        assert_eq!(rgb.get(ColorFamily::Amber), Some([255, 120, 0]));
+        assert_eq!(rgb.get(ColorFamily::Red), None);
+        let mono = text.replace("colors = \"rgb\"", "colors = \"mono\"");
+        assert!(matches!(Description::parse(&mono), Err(Error::MonoRgb)));
+    }
+
+    #[test]
+    fn rejects_inconsistent_presses_and_status_led() {
+        let p = VIRTUAL_T1.replace("hold_ms = 2000", "hold_ms = 400");
+        assert!(matches!(Description::parse(&p), Err(Error::Presses { .. })));
+        for (from, to) in [
+            (
+                "battery_critical_percent = 5",
+                "battery_critical_percent = 15",
+            ),
+            ("priority = 12", "priority = 4"),
+            ("priority = 2\n", "priority = 1\n"),
+            ("every_ms = 3000\n", ""),
+            ("on_ms = 125\n", "on_ms = 250\n"),
+        ] {
+            assert!(VIRTUAL_T1.contains(from), "{from}");
+            let bad = VIRTUAL_T1.replacen(from, to, 1);
+            assert!(
+                matches!(Description::parse(&bad), Err(Error::StatusLed(_))),
+                "{from} -> {to}"
+            );
+        }
     }
 
     #[test]

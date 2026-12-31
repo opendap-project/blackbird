@@ -69,8 +69,9 @@ fn redraw(composer: &mut Composer) {
 
 /// The press's held action, when it is still down after its hold time.
 fn arm_hold(composer: &mut Composer, id: u64, kind: Kind) {
+    let hold = kind.hold_for(&crate::combinations::presses(&composer.description));
     let _ = composer.handle.insert_source(
-        Timer::from_deadline(Instant::now() + kind.hold()),
+        Timer::from_deadline(Instant::now() + hold),
         move |_, _, composer| {
             if let Some(kind) = composer.system.controls.held(id) {
                 info!(combination = kind.name(), "power menu");

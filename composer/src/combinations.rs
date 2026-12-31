@@ -15,12 +15,22 @@
 
 use std::{collections::HashSet, time::Duration};
 
-use blackbird_device::Role;
+use blackbird_device::{Description, Presses, Role};
+use blackbird_ui_input::thresholds::{DOUBLE_PRESS_MS, HOLD_MS, LONG_MS};
 
 /// Short against long (spec §1.1, Android's long-press timeout; a proposed value).
-pub const LONG: Duration = Duration::from_millis(blackbird_ui_input::thresholds::LONG_MS);
+pub const LONG: Duration = Duration::from_millis(LONG_MS);
 /// Held, for deliberate system actions (spec §1.1; a proposed value).
-pub const HOLD: Duration = Duration::from_millis(blackbird_ui_input::thresholds::HOLD_MS);
+pub const HOLD: Duration = Duration::from_millis(HOLD_MS);
+
+/// The device's press durations (`presses`, RFC 0024), the OS's own where it states none.
+pub fn presses(d: &Description) -> Presses {
+    d.presses.unwrap_or(Presses {
+        long_ms: LONG.as_millis() as u64,
+        hold_ms: HOLD.as_millis() as u64,
+        double_ms: DOUBLE_PRESS_MS,
+    })
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
@@ -38,12 +48,22 @@ impl Kind {
         }
     }
 
-    /// How long it is held before its held action (the power menu).
+    /// How long it is held before its held action (the power menu), at the OS's durations (the
+    /// composer itself asks [`Kind::hold_for`] with the device's).
+    #[cfg(test)]
     pub fn hold(self) -> Duration {
         match self {
             Kind::Main => LONG,
             Kind::MainVolumeDown => HOLD,
         }
+    }
+
+    /// The same, at the durations a device states.
+    pub fn hold_for(self, p: &Presses) -> Duration {
+        Duration::from_millis(match self {
+            Kind::Main => p.long_ms,
+            Kind::MainVolumeDown => p.hold_ms,
+        })
     }
 }
 
@@ -270,5 +290,27 @@ mod tests {
             assert_eq!(down(&mut c, role), Outcome::Pass);
             assert_eq!(up(&mut c, role), Outcome::Pass);
         }
+    }
+
+    #[test]
+    fn a_device_states_its_own_hold_times() {
+        let d = blackbird_device::Description::parse(include_str!(
+            "../../device/fixtures/no-display.toml"
+        ))
+        .unwrap();
+        let p = presses(&d);
+        assert_eq!(
+            (Kind::Main.hold_for(&p), Kind::MainVolumeDown.hold_for(&p)),
+            (LONG, HOLD)
+        );
+        let own = Presses {
+            long_ms: 700,
+            hold_ms: 2500,
+            double_ms: 300,
+        };
+        assert_eq!(
+            Kind::MainVolumeDown.hold_for(&own),
+            Duration::from_millis(2500)
+        );
     }
 }

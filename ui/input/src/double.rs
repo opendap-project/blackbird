@@ -16,19 +16,38 @@ pub enum Down {
 }
 
 /// One control's presses, fed its edges in milliseconds. A pure state machine.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DoublePress {
     down_at: Option<u64>,
     second: bool,
     /// When a short first press was released: the next down within the window is the double.
     armed_at: Option<u64>,
+    /// The window, [`DOUBLE_PRESS_MS`] unless the device states its own (`presses.double_ms`).
+    window_ms: u64,
+}
+
+impl Default for DoublePress {
+    fn default() -> Self {
+        DoublePress::with_window(DOUBLE_PRESS_MS)
+    }
 }
 
 impl DoublePress {
+    /// A control whose double press is a second down within `window_ms` of the first's release.
+    pub fn with_window(window_ms: u64) -> Self {
+        DoublePress {
+            down_at: None,
+            second: false,
+            armed_at: None,
+            window_ms,
+        }
+    }
+
     pub fn down(&mut self, now_ms: u64) -> Down {
+        let window = self.window_ms;
         let double = self
             .armed_at
-            .is_some_and(|up| now_ms.saturating_sub(up) <= DOUBLE_PRESS_MS);
+            .is_some_and(|up| now_ms.saturating_sub(up) <= window);
         self.armed_at = None;
         self.down_at = Some(now_ms);
         self.second = double;
@@ -45,7 +64,7 @@ impl DoublePress {
 
     /// The system took the control (a combination, the display going off): no double spans it.
     pub fn reset(&mut self) {
-        *self = DoublePress::default();
+        *self = DoublePress::with_window(self.window_ms);
     }
 }
 
@@ -96,5 +115,22 @@ mod tests {
         p.up(60);
         p.reset();
         assert_eq!(p.down(120), Down::First);
+    }
+
+    #[test]
+    fn a_device_window_replaces_the_default() {
+        let mut p = DoublePress::with_window(450);
+        p.down(0);
+        p.up(80);
+        assert_eq!(p.down(80 + 450), Down::Second);
+        let mut q = DoublePress::with_window(450);
+        q.down(0);
+        q.up(80);
+        q.reset();
+        assert_eq!(
+            q.down(100),
+            Down::First,
+            "a reset keeps the window, not the press"
+        );
     }
 }

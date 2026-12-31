@@ -87,9 +87,19 @@ def toml_value(v):
     return str(v)
 
 
+def table(name, values):
+    """A TOML table: its plain keys, then each list of tables as [[name.key]]."""
+    out = ["", f"[{name}]"] + [f"{k} = {toml_value(v)}" for k, v in values.items() if not isinstance(v, list)]
+    for k, items in values.items():
+        if isinstance(items, list):
+            for item in items:
+                out += ["", f"[[{name}.{k}]]"] + [f"{ik} = {toml_value(iv)}" for ik, iv in item.items()]
+    return out
+
+
 def description(model):
     """Identity from the model; display, touch, controls, indicators and sensors from the faceplate
-    (and later HATs)."""
+    (and later HATs); the presses and the status LED from the board (RFC 0024)."""
     m = model["model"]
     lines = [f'schema = "{SCHEMA}"', "", "[identity]", 'kind = "board"', f'id = {toml_value(m["id"])}',
              f'name = {toml_value(m["name"])}', f'version = {m["version"]}']
@@ -103,6 +113,10 @@ def description(model):
         for section in ("indicators", "sensors"):
             for item in layer.get(section, []):
                 lines += ["", f"[[{section}]]"] + [f"{k} = {toml_value(v)}" for k, v in item.items()]
+    for section in ("presses", "status_led"):  # last: plain keys after a list of tables would join it
+        for layer in layers(model):
+            if section in layer:
+                lines += table(section, layer[section])
     return "\n".join(lines) + "\n"
 
 

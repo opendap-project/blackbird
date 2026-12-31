@@ -34,6 +34,7 @@ use smithay::{
 };
 
 use blackbird_device::Description;
+use blackbird_ui_input::double::DoublePress;
 
 use super::backend::Backend;
 
@@ -87,7 +88,7 @@ pub struct Keys {
     /// The generation of an attached keyboard's held key (input/keyboard.rs).
     pub key_repeat_gen: u64,
     /// Volume + and Volume −'s presses, for their double press (T1-062).
-    pub volume_presses: [blackbird_ui_input::double::DoublePress; 2],
+    pub volume_presses: [DoublePress; 2],
 }
 
 /// Whether the activity answers (input/liveness.rs): input to one that does not is dropped, never
@@ -120,6 +121,7 @@ impl Composer {
         display: Display<Composer>,
         description: Description,
     ) -> Self {
+        let presses = crate::combinations::presses(&description);
         let dh = display.handle();
         let compositor_state = CompositorState::new::<Self>(&dh);
         let xdg_shell_state = XdgShellState::new::<Self>(&dh);
@@ -182,7 +184,10 @@ impl Composer {
                 system_contacts: Vec::new(),
                 wake: super::input::Wake::default(),
             },
-            keys: Keys::default(),
+            keys: Keys {
+                volume_presses: [DoublePress::with_window(presses.double_ms); 2],
+                ..Keys::default()
+            },
             liveness: Liveness::default(),
             system: System {
                 touches: super::touches::Touches::new(),

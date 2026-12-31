@@ -32,6 +32,7 @@
 - A model names layers by id, never QEMU devices.
 - Run-time values come from the tool: `run.disk`, `run.ssh_port`, `host.audio`, `run.sound` (the sound card's backend: QEMU's D-Bus audio with the simulator window, ADR 0003; the host's audio otherwise). With the QEMU that `odw qemu install` builds ( OpenDAP's audio patches; its version line names the patch set) both directions skip QEMU's mixing engine; the state's `sound-input` file records which, and the window is told with `--input-direct`.
 - Controls are pressed by role; a control's QEMU key (`qcode`) is a runner-only field the description leaves out.
+- A board layer may carry the device's `presses` and `status_led` (hardware support spec §3, RFC 0024); the description writes them after every layer's other sections. The virtual T1's board carries the T1's values.
 - Run state lives in `~/.local/state/opendap/vdev/<model>/`, never in a repository. The image is `ODAP_IMAGE`, else the build output in blackbird's `os/image/mkosi.output/` (this checkout, else `ODAP_BLACKBIRD_DIR`), else the user's released images; the development key is the one `opendap dev-key` keeps (`~/.local/share/opendap/dev-ssh`).
 - A new model is a new file in `models/`, or new layers combined differently, such as the no-display and round-display fixtures of the hardware support spec §8.
 

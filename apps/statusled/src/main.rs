@@ -16,6 +16,11 @@
 
 use std::time::Duration;
 
+#[cfg(test)]
+use blackbird_device::ColorFamily;
+
+pub mod table;
+
 /// How a state lights the LED (§2.1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Pattern {
@@ -43,31 +48,9 @@ impl Pattern {
     }
 
     /// The brightness, 0 to 1, `t` into the pattern, and how long it stays so (`None`: for
-    /// good).
+    /// good), at the OS's timings ([`table::Timings`] gives a device's).
     pub fn at(self, t: Duration) -> (f32, Option<Duration>) {
-        let ms = t.as_millis() as u64;
-        let square = |period: u64, on: u64| {
-            let p = ms % period;
-            if p < on {
-                (1.0, Some(Duration::from_millis(on - p)))
-            } else {
-                (0.0, Some(Duration::from_millis(period - p)))
-            }
-        };
-        match self {
-            Pattern::Solid => (1.0, None),
-            Pattern::SlowBlink => square(1000, 500),
-            Pattern::FastBlink => square(250, 125),
-            Pattern::Pulse => square(3000, 100),
-            // 25 steps a second: smooth to the eye, and only while it breathes.
-            Pattern::Breathing => {
-                let phase = (ms % 2000) as f32 / 2000.0;
-                (
-                    (1.0 - (phase * std::f32::consts::TAU).cos()) / 2.0,
-                    Some(Duration::from_millis(40)),
-                )
-            }
-        }
+        table::Timings::default().at(self, t)
     }
 }
 
@@ -78,13 +61,15 @@ pub struct Show {
     pub pattern: Pattern,
 }
 
-// IEC 60073 colours (§2): red danger or fault, amber warning or abnormal, green normal, blue
-// action required, white neutral information. Amber on an RGB LED is red with some green.
-const RED: [u8; 3] = [255, 0, 0];
-const AMBER: [u8; 3] = [255, 96, 0];
-const GREEN: [u8; 3] = [0, 255, 0];
-const BLUE: [u8; 3] = [0, 0, 255];
-const WHITE: [u8; 3] = [255, 255, 255];
+// IEC 60073 colours (§2), the OS's values on an RGB LED (table::default_rgb).
+#[cfg(test)]
+const RED: [u8; 3] = table::default_rgb(ColorFamily::Red);
+#[cfg(test)]
+const AMBER: [u8; 3] = table::default_rgb(ColorFamily::Amber);
+#[cfg(test)]
+const GREEN: [u8; 3] = table::default_rgb(ColorFamily::Green);
+#[cfg(test)]
+const BLUE: [u8; 3] = table::default_rgb(ColorFamily::Blue);
 
 /// Battery thresholds, in percent: Android's defaults, low at 15 % and critical at 5 % (controls
 /// spec §2.2; SYS-076).
@@ -109,39 +94,10 @@ pub struct Inputs {
     pub developer: Option<Show>,
 }
 
-/// The state with the highest priority that applies, as the LED shows it (§2.2); `None` is
-/// normal operation: dark.
+/// The state with the highest priority that applies, as the LED shows it (§2.2), by the OS's own
+/// table; `None` is normal operation: dark. A device's table is [`table::Table::of`].
 pub fn decide(i: &Inputs) -> Option<Show> {
-    let show = |rgb, pattern| Some(Show { rgb, pattern });
-    let discharging = !i.charging && !i.external;
-    let critical = discharging && i.battery.is_some_and(|b| b <= CRITICAL_PERCENT);
-    let low = discharging && i.battery.is_some_and(|b| b <= LOW_PERCENT);
-    let charged = i.external && !i.charging && i.battery.is_some_and(|b| b >= 100);
-    if i.fault {
-        show(RED, Pattern::FastBlink)
-    } else if critical {
-        show(RED, Pattern::SlowBlink)
-    } else if i.updating {
-        show(BLUE, Pattern::Breathing)
-    } else if i.recovery {
-        show(BLUE, Pattern::Solid)
-    } else if i.eject_first {
-        show(BLUE, Pattern::SlowBlink)
-    } else if low {
-        show(AMBER, Pattern::SlowBlink)
-    } else if i.charging {
-        show(AMBER, Pattern::Solid)
-    } else if charged {
-        show(GREEN, Pattern::Solid)
-    } else if i.pairing {
-        show(BLUE, Pattern::FastBlink)
-    } else if i.activity {
-        show(WHITE, Pattern::Pulse)
-    } else if i.booting {
-        show(WHITE, Pattern::Breathing)
-    } else {
-        i.developer
-    }
+    table::Table::default().decide(i)
 }
 
 /// A developer's request: `r g b [pattern]`.
