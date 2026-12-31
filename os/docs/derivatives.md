@@ -15,7 +15,7 @@ examples/derivative/
 ├── mkosi.conf              includes ../../image, then sets ImageId, Hostname and its own output and cache directories
 ├── identity.env            the OS_* identity variables (name, ID, ID_LIKE, version, URLs)
 ├── overlay/                files copied on top of Blackbird OS's trees
-└── mkosi.profiles/<p>/     the output name for each Blackbird OS profile (qemu, oci)
+└── mkosi.profiles/<p>/     the output name for each Blackbird OS profile (disk, oci)
 ```
 
 Build it from the Blackbird OS build VM, like Blackbird OS itself:
@@ -53,19 +53,19 @@ Checked on 2026-10-23 on macOS (Apple silicon) with Lima 2.2.1, mkosi 25.3 in th
    limactl stop blackbird-os-build && limactl edit blackbird-os-build --mount "$PWD:w" --tty=false && limactl start blackbird-os-build
    ```
 
-6. **Build.** The container profile needs nothing else. The qemu profile, for virtual devices, takes two inputs that the build passes in, never your definition: the development key tree (the one `opendap dev-key create` makes, in `~/.local/share/opendap/dev-ssh/tree`) and the virtual board's support package (blackbird's `emulator/export/bsp`, a mkosi config directory):
+6. **Build.** The container profile needs nothing else. The disk profile, on a virtual device, takes two inputs that the build passes in, never your definition: the development key tree (the one `opendap dev-key create` makes, in `~/.local/share/opendap/dev-ssh/tree`) and the virtual board's support package (blackbird's `emulator/export/bsp`, a mkosi config directory):
 
    ```sh
    opendap dev-key create      # once: the key and its tree
    limactl shell blackbird-os-build -- sudo mkosi -C "$PWD" --profile=oci -f build
-   limactl shell blackbird-os-build -- sudo mkosi -C "$PWD" --profile=qemu \
+   limactl shell blackbird-os-build -- sudo mkosi -C "$PWD" --profile=disk \
      --extra-tree="${XDG_DATA_HOME:-$HOME/.local/share}/opendap/dev-ssh/tree" --include="blackbird/emulator/export/bsp" -f build
    ```
 
 7. **Run it on a virtual device.** Point the emulator (`odap-vdev`) at your image:
 
    ```sh
-   ODAP_IMAGE="$PWD/mkosi.output/<your-image>-qemu.raw" odap-vdev start --wait
+   ODAP_IMAGE="$PWD/mkosi.output/<your-image>-disk.raw" odap-vdev start --wait
    odap-vdev ssh cat /etc/os-release
    odap-vdev stop
    ```

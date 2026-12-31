@@ -62,18 +62,16 @@ class Instance:
     def disk(self): return self.state / "disk.qcow2"
 
     def image(self):
-        """The Blackbird OS qemu image (rfcs 0009): ODAP_IMAGE; else the build output of a blackbird
-        checkout's os/ (workspace.blackbird_dir), when there is one (a maintainer's latest build); else the user's images, where
-        released images go. Users need no toolkit and no checkout."""
+        """The Blackbird OS disk image (rfcs 0009, os ADR 0014): ODAP_IMAGE; else the build output of a blackbird
+        checkout's os/ (workspace.blackbird_dir), when there is one (a maintainer's latest build); else the user's
+        images, where released images go. Users need no toolkit and no checkout."""
         if os.environ.get("ODAP_IMAGE"):
             return pathlib.Path(os.environ["ODAP_IMAGE"]).expanduser()
         try:
-            built = workspace.blackbird_dir("os") / "image/mkosi.output/blackbird-os-qemu.raw"
-            if built.is_file() or built.with_name(built.name + ".building").exists():
-                return built
+            built = workspace.blackbird_dir("os") / "image/mkosi.output"
         except workspace.NotFound:
-            pass
-        return USER_IMAGES / "blackbird-os-qemu.raw"
+            built = None
+        return find_image(built, USER_IMAGES)
 
     def pid(self):
         try:
@@ -137,7 +135,7 @@ class Instance:
             raise InstanceError(f"{self.name} is already running (pid {self.pid()})")
         image = self.image()
         if not image.is_file():
-            raise InstanceError(f"no image at {image}: build it with odw image build qemu")
+            raise InstanceError(f"no image at {image}: build it with odw image build disk")
         self.state.mkdir(parents=True, exist_ok=True)
         # The disk is an overlay of one image: recreated when the image is another one. Its identity
         # is the image's path, size and modification time when the overlay was made; the overlay's
@@ -288,6 +286,24 @@ class Instance:
         return macos.app_bundle(self.state, self.name, self.model_name, program)
 
 # Where a user's images are, without a toolkit or a blackbird checkout.
+# The disk profile's output (os ADR 0014). An image built before the profile was renamed from qemu has the old
+# name: tried second, for one minor release.
+IMAGE_NAMES = ("blackbird-os-disk.raw", "blackbird-os-qemu.raw")
+
+
+def find_image(built, user):
+    """The image to boot: the checkout's build output (`built`, or None) first, even while it builds, then the
+    user's images; each under its current name, then its name from before the rename. Neither: the user's
+    disk image, so the error names where to put one."""
+    for name in IMAGE_NAMES:
+        if built and ((built / name).is_file() or (built / f"{name}.building").exists()):
+            return built / name
+    for name in IMAGE_NAMES:
+        if (user / name).is_file():
+            return user / name
+    return user / IMAGE_NAMES[0]
+
+
 USER_IMAGES = pathlib.Path(os.environ.get("XDG_DATA_HOME", pathlib.Path.home() / ".local/share")) / "opendap/images"
 
 

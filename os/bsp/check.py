@@ -6,7 +6,7 @@
   os/bsp/check.py BSP_DIR... [--image os/image]
 
 For each BSP: bsp.toml is a valid manifest; mkosi.conf sets only the settings the contract allows; ExtraTrees
-names its own tree; every unit it provides is in the tree, the required ones included; its boot modes and
+names its own tree and BuildScripts its own scripts; every unit it provides is in the tree, the required ones included; its boot modes and
 usr/lib/blackbird/boot-modes.d/ match, each executable; the tree leaves the OS's own files alone. Then the image
 definition (--image) names no unit of any BSP outside the contract's units. Prints one line per problem and
 exits 1 when there is one.
@@ -27,7 +27,10 @@ ALLOWED = {
     "Content": {
         "ExtraTrees", "Packages", "RemovePackages", "RemoveFiles", "KernelCommandLine",
         "KernelModulesInclude", "KernelModulesExclude", "KernelModulesInitrdInclude", "KernelModulesInitrdExclude",
+        "BuildPackages", "BuildScripts",
     },
+    # Only for build scripts that download a pinned, hash-checked source.
+    "Build": {"WithNetwork"},
 }
 # What only the OS writes: its identity, its package sources, its boot modes.
 OS_OWNED = ("usr/lib/os-release", "etc/os-release", "etc/apt/", "usr/lib/blackbird/power")
@@ -100,7 +103,8 @@ def entries(value):
 
 
 def mkosi(text, bsp_dir):
-    """Problems of the BSP's mkosi.conf: every occurrence of every setting allowed; ExtraTrees inside the BSP."""
+    """Problems of the BSP's mkosi.conf: every occurrence of every setting allowed; ExtraTrees and BuildScripts
+    inside the BSP."""
     out = []
     for section, key, value, n in settings(text):
         if value is None:
@@ -114,6 +118,11 @@ def mkosi(text, bsp_dir):
                 path = (bsp_dir / tree.split(":")[0]).resolve()
                 if not path.is_dir() or bsp_dir.resolve() not in (path, *path.parents):
                     out.append(f"mkosi.conf:{n}: ExtraTrees={tree} is not a folder of this BSP")
+        if key == "BuildScripts":
+            for script in entries(value):
+                path = (bsp_dir / script).resolve()
+                if not path.is_file() or bsp_dir.resolve() not in path.parents:
+                    out.append(f"mkosi.conf:{n}: BuildScripts={script} is not a file of this BSP")
     return out
 
 

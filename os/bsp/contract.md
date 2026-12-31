@@ -14,6 +14,7 @@ A BSP is a directory with:
 |---|---|
 | `bsp.toml` | The manifest (§2) |
 | `mkosi.conf` | The settings it makes (§3); paths are relative to the BSP |
+| `scripts/` | Its build scripts, if it builds board modules (§3) |
 | `tree/` | The files it installs, through `ExtraTrees=tree` |
 | `README.md` | What each setting and file is for |
 
@@ -27,7 +28,7 @@ A BSP is a directory with:
 
 ## 3. mkosi settings
 
-A BSP adds and trims; it never changes what the OS is. It may set only these settings, all in `[Content]`:
+A BSP adds and trims; it never changes what the OS is. It may set only these settings, all in `[Content]` except `WithNetwork=`:
 
 | Setting | For |
 |---|---|
@@ -37,8 +38,10 @@ A BSP adds and trims; it never changes what the OS is. It may set only these set
 | `KernelCommandLine=` | The board's kernel arguments |
 | `KernelModulesInclude=`, `KernelModulesExclude=` | Kernel modules kept or dropped for the board |
 | `KernelModulesInitrdInclude=`, `KernelModulesInitrdExclude=` | The drivers the board's initrd needs |
+| `BuildScripts=`, `BuildPackages=` | Board modules or programs that no package provides, built against the image's own kernel headers by the BSP's own scripts (files of the BSP), installed through `$DESTDIR`; mkosi runs `depmod` after it installs them |
+| `[Build] WithNetwork=` | Only for build scripts that download a pinned source and check its hash |
 
-Output, distribution, identity and build settings belong to the image definition and to derivatives (os ADR 0012), never to a BSP.
+Output, distribution and identity settings, and every other build setting, belong to the image definition and to derivatives (os ADR 0012), never to a BSP.
 
 ## 4. Units
 

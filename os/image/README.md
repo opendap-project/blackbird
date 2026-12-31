@@ -2,21 +2,44 @@
 
 The Blackbird OS image definition, built with [mkosi](https://github.com/systemd/mkosi) inside the Debian build VM by `odw image build <profile>`.
 
-- `mkosi.conf`: what every output shares (Debian trixie, kernel from trixie-backports), and what the image leaves out because it serves nothing on the device (OS-021):
-  - documentation, manual pages and translations of system tools, through dpkg's path filters (`mkosi.sandbox/etc/dpkg/dpkg.cfg.d/01-blackbird-slim`; copyright files stay), applied again by `scripts/slim.postinst.chroot` to the essential packages that mkosi unpacks before dpkg;
-  - kernel modules for hardware no OpenDAP device, HAT or peripheral can have (datacenter fabrics and adapters, cluster file systems, hypervisor guests, PC graphics cards). Every other module stays; a board support package trims further only what its board cannot use, such as other boards' devicetrees.
-- `mkosi.profiles/<profile>/`: per-output settings. `qemu` (virtual T1), `oci` (container) and `sysroot` (headers and libraries for cross-builds on the host, never shipped) are implemented; `t1` (device) is not yet.
-- The `qemu` profile is the image for every virtual device ([emulator](../../emulator)). It carries no model: the build includes the virtual board's support package (virtual-devices `export/bsp`: files, initrd drivers, kernel options), which reads the running model's description from the virtual board. It also carries:
-  - the composer's session: `blackbird-composer.service`, run as the `blackbird` user through PAM and logind;
-  - the display stack;
-  - `systemd-sysext`, for development extensions;
-  - the power-key policy;
-  - the quiet product boot, with the "debug" boot entry as its only debug boot mode (OS-035).
+One definition serves every device ([ADR 0014](../docs/adr/0014-devices-from-board-support-packages.md)): profiles are output formats only, and a device is a board support package that the build includes ([contract](../bsp/contract.md)). mkosi reads `mkosi.conf`, then `mkosi.conf.d/` in order, then the profile.
 
-  The `t1` profile will share these until system packages provide them.
-- `mkosi.extra/etc/apt/`: APT sources and pinning for trixie-backports, kept in the image and given to the build sandbox too (`SandboxTrees=` in `mkosi.conf`); `mkosi.sandbox/` holds the dpkg path filters, used at build time only.
-- `mkosi.extra/usr/lib/blackbird/power`: restarts into a boot mode of the device: `normal`, `debug` when the image has the debug entry, and whatever a board support package adds as `/usr/lib/blackbird/boot-modes.d/<mode>` (`--list` names them). The `opendap` CLI and `odap-vdev` call it instead of imitating button combinations. Its errors carry a stable code, a hint and a fix (`mode.unknown`, `input.invalid`, …); the `--serve` answers stay `ok`, the list or `error: …`.
-- `mkosi.profiles/*/scripts/*.chroot`: build scripts; when a step fails, each says on stderr which step and what to run.
+## `mkosi.conf`
+
+What every output shares: the distribution (Debian trixie, from the one mirror the image's APT sources and `odw security-check` follow), the output folder and its package manifest, and the package cache.
+
+## `mkosi.conf.d/`: the content, by concern
+
+| Concern | Outputs | What it configures |
+|---|---|---|
+| `20-kernel` | all | The kernel's APT source and pinning (trixie-backports, [ADR 0002](../docs/adr/0002-debian-trixie-with-backports-kernel.md)), kept in the image and given to the build sandbox too (`SandboxTrees=`); the kernel modules left out because no OpenDAP device, HAT or peripheral can have their hardware (datacenter fabrics and adapters, cluster file systems, hypervisor guests, PC graphics cards). Every other module stays; a board support package trims further only what its board cannot use |
+| `30-base` | all | The base system: systemd, udev, D-Bus, OpenSSH, `systemd-repart`; host name, locale, time zone |
+| `40-slim` | all | Documentation, manual pages and translations of system tools left out (OS-021): dpkg's path filters (`mkosi.sandbox/etc/dpkg/dpkg.cfg.d/01-blackbird-slim`, build time only; copyright files stay), applied again by `slim.postinst.chroot` to the essential packages that mkosi unpacks before dpkg |
+| `50-storage` | bootable | The partitions `systemd-repart` completes at boot: the ESP, and the root grown to fill its storage |
+| `55-boot` | bootable | The quiet product boot: no text on the screen, messages on the serial console only, the boot menu hidden; the "debug" UKI profile is the only boot with consoles and full messages (OS-035) |
+| `60-session` | bootable | The composer's session: `blackbird-composer.service`, run as the `blackbird` user through PAM and logind, the display stack, `systemd-sysext` for development extensions, the power-key policy, and the boot UI and status LED units |
+| `65-power` | bootable | `/usr/lib/blackbird/power` and its socket (below) |
+| `70-network` | bootable | DHCP and mDNS on any wired link that no board support package configures more precisely; `systemd-resolved` |
+
+Bootable concerns match the `disk` profile by name (`[Match] Profiles=disk`), because mkosi reads `mkosi.conf.d/` before the profile.
+
+## `mkosi.profiles/`: output formats
+
+| Profile | Output | Use |
+|---|---|---|
+| `disk` | `blackbird-os-disk.raw`, a bootable UEFI disk image (kernel in a unified kernel image, systemd-boot) | Every device, with its board support package. `odw image build disk` includes the virtual board's ([emulator](../../emulator) `export/bsp`) and the development key (root over SSH, never in a device image); `--bsp PATH` includes another board's instead, without the key |
+| `oci` | `blackbird-os-oci`, a container image | Tools and tests on developer hosts that do not need the full system |
+| `sysroot` | `blackbird-os-sysroot.tar.zst` | Headers and libraries for cross-builds on the host (`opendap sysroot install`), never shipped |
+
+The image carries no virtual model and no virtual-board item: those are in the virtual board's support package, which reads the running model's description from the board.
+
+## Power and boot modes
+
+`mkosi.conf.d/65-power/mkosi.extra/usr/lib/blackbird/power` restarts into a boot mode of the device: `normal`, `debug` when the image has the debug entry, and whatever a board support package adds as `/usr/lib/blackbird/boot-modes.d/<mode>` (`--list` names them). The `opendap` CLI and `odap-vdev` call it instead of imitating button combinations. Its errors carry a stable code, a hint and a fix (`mode.unknown`, `input.invalid`, …); the `--serve` answers stay `ok`, the list or `error: …`.
+
+## Identity and scripts
+
 - `mkosi.env` and `mkosi.postinst.chroot`: the system's identity in every output ([ADR 0011](../docs/adr/0011-blackbird-os.md)). `mkosi.env` holds the `OS_*` values (name, ID, version, URLs); the script writes `/usr/lib/os-release` from them (`ID=blackbird`, `ID_LIKE=debian`, no codename), with Debian's file diverted so package upgrades keep it, plus `/etc/issue` and the login message in `/etc/motd` (with Debian's licence and warranty notice). A derivative sets its own values without changing these files ([guide](../docs/derivatives.md)).
+- `mkosi.conf.d/*/*.chroot`: build scripts; when a step fails, each says on stderr which step and what to run (`tests/cli.sh` checks it).
 
-Build with `odw image build`; run with the emulator's `odap-vdev start`.
+Build with `odw image build disk`; run with the emulator's `odap-vdev start`.

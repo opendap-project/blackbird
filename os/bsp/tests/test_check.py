@@ -65,6 +65,21 @@ class Contract(unittest.TestCase):
         found = self.problems(conf="[Content]\nExtraTrees=../elsewhere\n")
         self.assertTrue(any("ExtraTrees=../elsewhere" in p for p in found), found)
 
+    def test_board_modules_build_from_the_bsp_own_scripts(self):
+        script = self.dir / "scripts" / "module.build.chroot"
+        script.parent.mkdir()
+        script.write_text("#!/bin/sh\n")
+        conf = "[Build]\nWithNetwork=yes\n[Content]\nExtraTrees=tree\nBuildPackages=a\n  b\nBuildScripts=scripts/module.build.chroot\n"
+        self.assertEqual(self.problems(conf=conf), [])
+
+    def test_build_scripts_stay_inside_the_bsp(self):
+        found = self.problems(conf="[Content]\nExtraTrees=tree\nBuildScripts=../other.build.chroot\n")
+        self.assertTrue(any("BuildScripts=../other.build.chroot is not a file of this BSP" in p for p in found), found)
+
+    def test_only_with_network_is_a_build_setting_a_bsp_may_make(self):
+        found = self.problems(conf="[Content]\nExtraTrees=tree\n[Build]\nCacheDirectory=/tmp/x\n")
+        self.assertTrue(any("[Build] CacheDirectory=" in p for p in found), found)
+
     def test_every_occurrence_of_a_repeated_setting_is_checked(self):
         conf = "[Content]\nExtraTrees=/etc\n[Content]\nExtraTrees=tree\nKernelModulesInclude=a\n  b\n"
         found = self.problems(conf=conf)

@@ -14,14 +14,14 @@ bin/odap-vdev status --json            # state and endpoints, for other tools
 bin/odap-vdev stop
 ```
 
-It needs a Blackbird OS `qemu` image (`odw image build qemu`) and the maintainer host tools (`public/tools/env/setup.sh`). For a LAN address, install socket_vmnet once with `odw vmnet install`.
+It needs a Blackbird OS `disk` image built with the virtual board's support package (`odw image build disk`) and the maintainer host tools (`public/tools/env/setup.sh`). For a LAN address, install socket_vmnet once with `odw vmnet install`.
 
 ## Layout
 
 - `layers/` — hardware layers by kind (`soc/`, `boards/`, `faceplates/`)
 - `models/` — device models
 - `bin/odap-vdev`, `lib/odap_vdev/` — the tool and its modules
-- `export/bsp/` — the virtual board's support package, installed into Blackbird OS `qemu` images
+- `export/bsp/` — the virtual board's support package, included in Blackbird OS `disk` images by `odw image build disk`
 - `viewer/`, `audio/`, `qemu/display/` — the simulator window, its audio and QEMU's D-Bus display client (host crates); `bsp/hw/` — the board's own program in the guest. They build in the root's Cargo workspace (`blackbird-emulator-*`, RFC 0022)
 - `docs/` — requirements and specification
 

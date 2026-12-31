@@ -67,7 +67,7 @@ repos:
         entry: sh -c 'cd os && tests/cli.sh'
         language: system
         pass_filenames: false
-        files: ^os/(image/mkosi\.extra/usr/bin|image/mkosi\.profiles/[^/]+/scripts|tests)/
+        files: ^(os/(image/mkosi\.conf\.d/[^/]+/[^/]+\.chroot$|image/mkosi\.conf\.d/65-power/|image/mkosi\.profiles/[^/]+/scripts/|tests/)|emulator/export/bsp/scripts/)
       # The Debian mirror has one source, mkosi.conf: every apt source the image installs names it.
       - id: image-mirror
         name: os image mirror single source (tests/test_sources.py)

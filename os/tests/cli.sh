@@ -8,7 +8,7 @@ tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 fails=0
 fail() { echo "FAIL: $*" >&2; fails=$((fails + 1)); }
 run() { out="$("$@" 2>"$tmp/err")"; rc=$?; err="$(cat "$tmp/err")"; }
-power="$root/image/mkosi.extra/usr/lib/blackbird/power"
+power="$root/image/mkosi.conf.d/65-power/mkosi.extra/usr/lib/blackbird/power"
 
 run "$power" --help
 [ "$rc" = 0 ] && [ "$(printf '%s\n' "$out" | head -1 | cut -d: -f1)" = /usr/lib/blackbird/power ] || fail "power --help: exit $rc"
@@ -22,13 +22,19 @@ case "$err" in *"error mode.unknown:"*"fix: /usr/lib/blackbird/power --list"*) ;
 run "$power" ../x
 [ "$rc" = 2 ] || fail "power path as mode: exit $rc"
 
-# Build scripts say on stderr what failed and what to run when a step fails (here: no /usr/lib/modules).
-for s in "$root"/image/mkosi.profiles/*/scripts/*.chroot; do
+# Build scripts say on stderr what failed and what to run when a step fails: the image definition's and the
+# virtual board's support package's (the BSP this root checks against the contract).
+found=0
+for s in "$root"/image/mkosi.conf.d/*/*.chroot "$root"/image/mkosi.profiles/*/scripts/*.chroot \
+  "$root"/../emulator/export/bsp/scripts/*.chroot; do
+  [ -f "$s" ] || continue
+  found=$((found + 1))
   # shellcheck disable=SC2016  # the pattern matches the script's own $rc, unexpanded
   if ! grep -q '^trap on_exit EXIT' "$s" || ! grep -q '^  \[ "\$rc" = 0 \] || echo ".*" >&2$' "$s"; then
     fail "${s##*/}: no message on stderr"
   fi
 done
+[ "$found" -ge 3 ] || fail "build scripts: found $found, expected the slim, session and test_power scripts"
 
 [ "$fails" = 0 ] && echo "tests/cli.sh: every case passes" >&2
 [ "$fails" = 0 ]
