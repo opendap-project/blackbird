@@ -42,7 +42,15 @@ Requirements for the Blackbird OS distribution.
 
 ## Context
 
-- OS-018, OS-033, OS-034 moved to the [virtual-devices](https://github.com/opendap-project/blackbird/tree/main/emulator) repository (VD-001 to VD-003), with the virtual devices themselves.
+- [RFC 0002](https://github.com/opendap-project/rfcs/blob/main/text/0002-rust-crate-architecture.md): the image definition holds no Rust code; the platform's crates it installs follow the standard at the Blackbird root.
+- [RFC 0005](https://github.com/opendap-project/rfcs/blob/main/text/0005-blackbird-ui.md): links to the UI point to Blackbird UI, the `ui/` folder of the `blackbird` root ([RFC 0017](https://github.com/opendap-project/rfcs/blob/main/text/0017-naming-and-topology.md)).
+- [RFC 0006](https://github.com/opendap-project/rfcs/blob/main/text/0006-development-workflow.md): the `sysroot` profile gives host cross-builds the image's own headers and libraries, and the `qemu` profile runs the composer's session with `systemd-sysext` for development extensions.
+- [RFC 0007](https://github.com/opendap-project/rfcs/blob/main/text/0007-virtual-devices.md): the image carries no virtual model; the runner and the descriptions live in the `emulator/` module, whose board support package the `qemu` profile installs, and the product boot is quiet (OS-035).
+- [RFC 0008](https://github.com/opendap-project/rfcs/blob/main/text/0008-repository-restructure.md): this folder holds the image definition only, with its outputs in `image/mkosi.output/`; the separate repository gave way to [RFC 0017](https://github.com/opendap-project/rfcs/blob/main/text/0017-naming-and-topology.md)'s roots.
+- [RFC 0009](https://github.com/opendap-project/rfcs/blob/main/text/0009-odapkit.md): the image is built by the maintainers' command (`odw image build`, [RFC 0017](https://github.com/opendap-project/rfcs/blob/main/text/0017-naming-and-topology.md)'s name for it) and run by the emulator, which finds it without that command.
+- [RFC 0012](https://github.com/opendap-project/rfcs/blob/main/text/0012-composer-and-os-shell.md): the composer runs as `blackbird-composer.service` with the PAM service `blackbird-composer`, the names [RFC 0017](https://github.com/opendap-project/rfcs/blob/main/text/0017-naming-and-topology.md) gave it.
+- [RFC 0017](https://github.com/opendap-project/rfcs/blob/main/text/0017-naming-and-topology.md): the image definition is the `os/` module of the `blackbird` root, and its units, paths and identity follow the root's names (`blackbird-*.service`, `/run/blackbird/`, `/usr/lib/blackbird/`, `ID=blackbird`).
+- OS-018, OS-033, OS-034 moved to the [emulator](https://github.com/opendap-project/blackbird/tree/main/emulator) module (VD-001 to VD-003), with the virtual devices themselves.
 - OS-035: like any product in production. The debug boot mode is the image's "debug" boot entry (a UKI profile on the virtual board, with consoles and full messages); a product boot is quiet, with no console on the screen or the serial port.
 - OS-021: leave out only what serves nothing in this project, without over-trimming. Left out of the default image:
   - documentation, manual pages and translations of system tools (copyright files stay);

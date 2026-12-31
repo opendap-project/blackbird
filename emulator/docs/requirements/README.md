@@ -18,6 +18,11 @@ Requirements for the virtual OpenDAP devices that run on a developer host.
 
 ## Context
 
+- [RFC 0007](https://github.com/opendap-project/rfcs/blob/main/text/0007-virtual-devices.md): layers, models, the runner and the virtual board's support package (`export/bsp/`) live here, apart from the OS; one `qemu` image runs every model, its description handed over through fw_cfg. The separate repository gave way to [RFC 0017](https://github.com/opendap-project/rfcs/blob/main/text/0017-naming-and-topology.md)'s roots (VD-004).
+- [RFC 0008](https://github.com/opendap-project/rfcs/blob/main/text/0008-repository-restructure.md): the emulator serves package developers and maintainers, and `odap-vdev status --json` reports its state (`blackbird.emulator-status/v1`, [RFC 0017](https://github.com/opendap-project/rfcs/blob/main/text/0017-naming-and-topology.md)'s name).
+- [RFC 0009](https://github.com/opendap-project/rfcs/blob/main/text/0009-odapkit.md): the emulator never calls the maintainers' command; it finds the image in `ODAP_IMAGE`, then in a `blackbird` checkout's `os/` build output (with its `.building` marker), then in the user's images, and uses the user's key in `~/.local/share/opendap/dev-ssh/`.
+- [RFC 0012](https://github.com/opendap-project/rfcs/blob/main/text/0012-composer-and-os-shell.md): `odap-vdev ui activity`, `ui debug` and the support package's units name the composer, as `blackbird-composer` ([RFC 0017](https://github.com/opendap-project/rfcs/blob/main/text/0017-naming-and-topology.md)).
+- [RFC 0020](https://github.com/opendap-project/rfcs/blob/main/text/0020-input-wire-model.md): the simulator window takes `Role` and `InputEvent` through the host's `opendap-host-model`, pinned by revision in the root's `Cargo.toml`.
 - VD-001 to VD-003 were blackbird-os OS-018, OS-033 and OS-034 (moved with VD-004).
 - VD-004 to VD-007. VD-005 applies the system hardware support spec's layers (H0 to H5) to virtual hardware: one image runs every virtual model, because the model's description comes from the virtual board (fw_cfg), as a real board is identified by its hardware.
 - VD-007: "the right size" is the panel's pixels at 1:1, so the picture stays crisp; on a 34-inch 3440 × 1440 monitor that is already larger than the T1's panel (about 74 mm against 49 mm wide).

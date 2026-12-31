@@ -29,6 +29,12 @@ Requirements for the official UI components and design system of Blackbird OS.
 
 ## Context
 
+- [RFC 0003](https://github.com/opendap-project/rfcs/blob/main/text/0003-blackbird-os.md): the UI names the system Blackbird OS; its product lockup is in `brand/products/blackbird-os/`, with no release codename.
+- [RFC 0005](https://github.com/opendap-project/rfcs/blob/main/text/0005-blackbird-ui.md): Blackbird UI holds Engineered Matter with its tokens, icons and components, in the `ui/` folder of the `blackbird` root ([RFC 0017](https://github.com/opendap-project/rfcs/blob/main/text/0017-naming-and-topology.md)); its Slint library is imported as `@blackbird`.
+- [RFC 0006](https://github.com/opendap-project/rfcs/blob/main/text/0006-development-workflow.md): `tokens/generate.py` writes the Slint globals and CSS custom properties into `export/`, and IBM Plex is published in `export/fonts/`.
+- [RFC 0008](https://github.com/opendap-project/rfcs/blob/main/text/0008-repository-restructure.md): the published outputs are `export/` (tokens, fonts, Slint, icons) and `brand/svg/`, and the Blackbird OS mockups are in `renders/web/`.
+- [RFC 0012](https://github.com/opendap-project/rfcs/blob/main/text/0012-composer-and-os-shell.md): the specs call the display server and its primitives the composer, and keep "OS Shell" for the system interface built on it.
+- [RFC 0017](https://github.com/opendap-project/rfcs/blob/main/text/0017-naming-and-topology.md): this module is `blackbird/ui`, and its crates are named from their folders (`ui/input` holds `blackbird-ui-input`).
 - DS-022: the UI and design system must not assume one hardware's characteristics as the only valid ones, while seeking the best optimisation for each (SYS-068, system ADR 0013). Design system §18.2.
 - DS-021: built as OpenDAP Icons over Tabler Icons, used as upstream draws them, with OpenDAP's own glyphs only where Tabler has none ([ADR 0001](../adr/0001-tabler-icons-as-the-base-family.md), [`icons/`](../../icons/README.md)); replacement by name covers customisation.
 - DS-015 to DS-020: values in the [design system](../specs/design-system.md) §8.3, §9.3, §9.6, §9.7, §10.1 and §15.
