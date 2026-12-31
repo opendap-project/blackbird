@@ -155,6 +155,7 @@ Each layout class is optimised for its characteristics, not scaled from another.
   - HATs attached and detached at runtime.
 
   Every fixture runs through the validator and the UI snapshot tests.
+- **Where fixtures come from** (`device/fixtures/`): each emulator model's description is generated from the emulator (`fixtures/generate.py`, one `<model>.toml` per model `odap-vdev models` lists, with `--check` in pre-commit); the others are written by hand and carry no generated header. A test parses every fixture as `opendap.device-description/v1` and refuses two that describe the same device. A device that publishes its own description (the T1's, once its product export carries one) gets a fixture generated from that export the same way.
 - **Support tiers** per board and faceplate, with stated criteria, so a community port knows what "supported" means.
 
 ## 9. Never hard-coded

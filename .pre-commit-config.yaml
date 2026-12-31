@@ -121,11 +121,11 @@ repos:
         pass_filenames: false
         files: ^(testing/benches/|ui/[^/]+/benches/)
       - id: device-fixture-generated
-        name: device virtual T1 description fixture matches the emulator (generate.py --check)
+        name: device fixtures match the emulator's models (generate.py --check)
         entry: sh -c 'python3 device/fixtures/generate.py --check'
         language: system
         pass_filenames: false
-        files: ^device/fixtures/
+        files: ^(device/fixtures/|emulator/(layers|models)/|emulator/lib/odap_vdev/(compose|board|tomlw)\.py$)
       - id: t1-record
         name: the virtual T1's presses and status LED state the T1 record (t1 product export at the pinned tag)
         entry: sh -c 'PYTHONPATH=emulator/lib python3 -m odap_vdev.t1_record --check'

@@ -472,4 +472,30 @@ mod tests {
             Err(Error::DuplicateCode(_))
         ));
     }
+
+    /// Every fixture, generated from an emulator model or written by hand, is a valid
+    /// opendap.device-description/v1 document (schema, every key known, codes unique), and no two
+    /// describe the same device.
+    #[test]
+    fn every_fixture_conforms_to_the_schema() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures");
+        let mut ids = Vec::new();
+        for entry in std::fs::read_dir(&dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().and_then(|e| e.to_str()) != Some("toml") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).unwrap();
+            let d = Description::parse(&text).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+            assert_eq!(d.schema, SCHEMA, "{}", path.display());
+            assert!(
+                !ids.contains(&d.identity.id),
+                "{}: id {} twice",
+                path.display(),
+                d.identity.id
+            );
+            ids.push(d.identity.id);
+        }
+        assert!(ids.len() >= 2, "fixtures: {ids:?}");
+    }
 }
