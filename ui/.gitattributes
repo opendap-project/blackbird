@@ -1,2 +1,0 @@
-# Git LFS: font binaries
-*.otf filter=lfs diff=lfs merge=lfs -text

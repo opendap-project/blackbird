@@ -17,3 +17,11 @@ __pycache__/
 
 # Run evidence: odw verify collect writes it locally from check results; never committed.
 *.collected.json
+
+# Image builds and local development runs
+os/image/mkosi.output/
+os/image/mkosi.cache/
+os/image/mkosi.builddir/
+os/examples/*/mkosi.output/
+os/examples/*/mkosi.cache/
+os/examples/*/mkosi.builddir/
