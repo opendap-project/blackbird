@@ -1,0 +1,19 @@
+#!/bin/sh
+# Register the kernel modules that build scripts installed (a board support package's, such as the
+# virtual board's test_power.ko) before mkosi filters the modules: with KernelModulesExclude= set, mkosi
+# resolves every module by name with modinfo before it runs depmod itself, so a module missing from
+# modules.dep stops the build ("modinfo: ERROR: Module … not found"). Outputs without a kernel have nothing
+# to register.
+set -eu
+# On failure, one line on stderr: the step that failed and what to run (command standard §5, hooks).
+step=start
+on_exit() {
+  rc=$?
+  [ "$rc" = 0 ] || echo "depmod.postinst.chroot: $step failed (exit $rc); check the modules the build scripts installed, then rebuild: odw image build disk" >&2
+}
+trap on_exit EXIT
+for dir in /usr/lib/modules/*; do
+  [ -d "$dir" ] || continue
+  step="depmod for ${dir##*/}"
+  depmod -a "${dir##*/}"
+done
