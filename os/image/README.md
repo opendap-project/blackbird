@@ -41,7 +41,7 @@ The image carries no virtual model and no virtual-board item: those are in the v
 
 ## Identity and scripts
 
-- `mkosi.env` and `mkosi.postinst.chroot`: the system's identity in every output ([ADR 0011](../docs/adr/0011-blackbird-os.md)). `mkosi.env` holds the `OS_*` values (name, ID, version, URLs); the script writes `/usr/lib/os-release` from them (`ID=blackbird`, `ID_LIKE=debian`, no codename), with Debian's file diverted so package upgrades keep it, plus `/etc/issue` and the login message in `/etc/motd` (with Debian's licence and warranty notice). A derivative sets its own values without changing these files ([guide](../docs/derivatives.md)).
+- `mkosi.env` and `mkosi.postinst.chroot`: the system's identity in every output ([ADR 0011](../docs/adr/0011-blackbird-os.md)). `mkosi.env` holds the `OS_*` values (name, ID, version, URLs); the script writes `/usr/lib/os-release` from them (`ID=blackbird`, `ID_LIKE=debian`, no codename), with Debian's file diverted so package upgrades keep it, plus `/etc/issue` and the login message in `/etc/motd` (with Debian's licence and warranty notice). A derivative sets its own values without changing these files ([guide](https://github.com/opendap-project/devkit/blob/main/portal/guides/derivatives.md)).
 - `mkosi.conf.d/*/*.chroot`: build scripts; when a step fails, each says on stderr which step and what to run (`tests/cli.sh` checks it).
 
 Build with `odw image build disk`; run with the emulator's `odap-vdev start`.

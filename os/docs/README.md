@@ -4,7 +4,6 @@
 |---|---|
 | [`requirements/`](requirements/) | What this project must achieve. Each requirement has an ID, a priority (**must** / **should**) and a status. Their source is [`requirements.toml`](requirements/requirements.toml); the README is rendered from it with `odw req render`. |
 | [`adr/`](adr/) | Architecture Decision Records: decisions already taken, with their context. A decision can be superseded by a later ADR. |
-| [`derivatives.md`](derivatives.md) | How to build a distribution based on Blackbird OS (OS-028). |
 
 ADR numbers 0009 and 0010 are not used.
 

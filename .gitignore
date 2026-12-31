@@ -22,6 +22,3 @@ __pycache__/
 os/image/mkosi.output/
 os/image/mkosi.cache/
 os/image/mkosi.builddir/
-os/examples/*/mkosi.output/
-os/examples/*/mkosi.cache/
-os/examples/*/mkosi.builddir/
