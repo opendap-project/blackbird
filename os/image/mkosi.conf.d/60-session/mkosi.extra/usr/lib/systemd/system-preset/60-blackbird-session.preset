@@ -1,0 +1,5 @@
+# Development system extensions merge before the session (systemd-sysext); the board's device description
+# is in place before sysinit.target (the contract unit every board support package provides,
+# os/bsp/contract.md §4).
+enable systemd-sysext.service
+enable blackbird-device-description.service

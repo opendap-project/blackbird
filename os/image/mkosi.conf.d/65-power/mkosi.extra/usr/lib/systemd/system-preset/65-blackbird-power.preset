@@ -1,0 +1,2 @@
+# The power service listens for the session's requests (socket activation).
+enable blackbird-power.socket

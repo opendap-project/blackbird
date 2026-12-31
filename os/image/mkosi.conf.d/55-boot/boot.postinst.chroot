@@ -1,0 +1,13 @@
+#!/bin/sh
+# The boot loader is updated with the system (OS-030), not on every boot: systemd-boot-update.service
+# delayed sysinit by about 1 s each time. Masked, so neither a preset nor a package enables it again.
+set -eu
+# On failure, one line on stderr: the step that failed and what to run (command standard §5, hooks).
+step=start
+on_exit() {
+  rc=$?
+  [ "$rc" = 0 ] || echo "boot.postinst.chroot: $step failed (exit $rc); check that systemd-boot is installed, then rebuild: odw image build disk" >&2
+}
+trap on_exit EXIT
+step="masking systemd-boot-update"
+systemctl mask systemd-boot-update.service

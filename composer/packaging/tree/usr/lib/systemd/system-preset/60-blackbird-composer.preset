@@ -1,0 +1,2 @@
+# The composer starts the session at boot (blackbird-composer.service, WantedBy=graphical.target).
+enable blackbird-composer.service

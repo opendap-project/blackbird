@@ -1,0 +1,2 @@
+# The board's own hardware program (status LED, light sensor, microphone light), when it is deployed.
+enable blackbird-emulator-hw.service

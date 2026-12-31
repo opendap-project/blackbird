@@ -1,0 +1,2 @@
+# The status LED shows the device's state from the first moments of boot.
+enable blackbird-statusled.service

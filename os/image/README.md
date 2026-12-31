@@ -16,12 +16,14 @@ What every output shares: the distribution (Debian trixie, from the one mirror t
 | `30-base` | all | The base system: systemd, udev, D-Bus, OpenSSH, `systemd-repart`; host name, locale, time zone |
 | `40-slim` | all | Documentation, manual pages and translations of system tools left out (OS-021): dpkg's path filters (`mkosi.sandbox/etc/dpkg/dpkg.cfg.d/01-blackbird-slim`, build time only; copyright files stay), applied again by `slim.postinst.chroot` to the essential packages that mkosi unpacks before dpkg |
 | `50-storage` | bootable | The partitions `systemd-repart` completes at boot: the ESP, and the root grown to fill its storage |
-| `55-boot` | bootable | The quiet product boot: no text on the screen, messages on the serial console only, the boot menu hidden; the "debug" UKI profile is the only boot with consoles and full messages (OS-035) |
-| `60-session` | bootable | The composer's session: `blackbird-composer.service`, run as the `blackbird` user through PAM and logind, the display stack, `systemd-sysext` for development extensions, the power-key policy, and the boot UI and status LED units |
+| `55-boot` | bootable | The quiet product boot: no text on the screen, messages on the serial console only, the boot menu hidden; the "debug" UKI profile is the only boot with consoles and full messages (OS-035); `systemd-boot-update.service` masked (the boot loader is updated with the system) |
+| `60-session` | bootable | The composer's session: the display stack, the `blackbird` user, `systemd-sysext` for development extensions, the power-key policy, `graphical.target` as the default; and the packaging trees of the composer, the boot UI and the status LED (`composer/packaging`, `apps/boot/packaging`, `apps/statusled/packaging`: their units, presets, PAM service and udev rule) until Blackbird OS packages install them |
 | `65-power` | bootable | `/usr/lib/blackbird/power` and its socket (below) |
 | `70-network` | bootable | DHCP and mDNS on any wired link that no board support package configures more precisely; `systemd-resolved` |
 
 Bootable concerns match the `disk` profile by name (`[Match] Profiles=disk`), because mkosi reads `mkosi.conf.d/` before the profile.
+
+Units are enabled by systemd presets (`usr/lib/systemd/system-preset/`), which mkosi applies when it builds the image: each package or concern ships the preset for its own units (`60-blackbird-composer`, `60-blackbird-statusled`, `60-blackbird-session` for `systemd-sysext` and the board's device description, `65-blackbird-power`, `70-blackbird-network`), and a board support package ships its own. No build script enables a unit.
 
 ## `mkosi.profiles/`: output formats
 

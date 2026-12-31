@@ -46,7 +46,7 @@ Output, distribution and identity settings, and every other build setting, belon
 ## 4. Units
 
 - **`blackbird-device-description.service`** (required): puts the board's device description (`opendap.device-description/v1`) at `/run/blackbird/device/description.toml` before `sysinit.target` and the composer, from wherever the board keeps it (the virtual board: QEMU's fw_cfg; a real board: its identification). The image orders against this name and enables it; nothing in the image names any other unit of a BSP.
-- A BSP's own units (a board's hardware daemons) carry the board's name and are enabled by the BSP, never by the image definition.
+- A BSP's own units (a board's hardware daemons) carry the board's name and are enabled by the BSP's own preset (`tree/usr/lib/systemd/system-preset/`, which mkosi applies when it builds the image), never by the image definition. The image's preset enables `blackbird-device-description.service`.
 
 ## 5. Boot modes
 

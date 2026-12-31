@@ -26,6 +26,7 @@ What a Blackbird OS image adds and trims to run on the virtual board (system har
 | `usr/lib/blackbird/emulator-usb-device` | The USB-C port in device mode, on `dummy_hcd` (plug / unplug the cable) |
 | `usr/lib/blackbird/emulator-settings` | The simulator's settings kept across reboots (debug UI mode, battery, charger, light): `set`, `get`, `restore`, in `/var/lib/blackbird/emulator/settings` |
 | `usr/lib/systemd/system/blackbird-emulator-settings.service` | Puts those settings back at boot, before the composer; `blackbird-emulator-bsp-hw` reads the light itself |
+| `usr/lib/systemd/system/blackbird-emulator-hw.service`, `usr/lib/systemd/system-preset/80-blackbird-emulator.preset` | Runs the board's own program when it is deployed (below); the preset enables it |
 
 The image carries no model: the running model's description comes from the virtual board, so one image runs every virtual model.
 

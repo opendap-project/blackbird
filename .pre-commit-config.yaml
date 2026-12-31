@@ -68,6 +68,13 @@ repos:
         language: system
         pass_filenames: false
         files: ^(os/(image/mkosi\.conf\.d/[^/]+/[^/]+\.chroot$|image/mkosi\.conf\.d/65-power/|image/mkosi\.profiles/[^/]+/scripts/|tests/)|emulator/export/bsp/scripts/)
+      # Units are enabled by presets only: every installable unit has its preset, no build script enables one.
+      - id: image-presets
+        name: os image units enabled by presets only (tests/test_presets.py)
+        entry: sh -c 'python3 os/tests/test_presets.py -q'
+        language: system
+        pass_filenames: false
+        files: ^(os/image/|os/tests/test_presets\.py$|emulator/export/bsp/|composer/packaging/|apps/[^/]+/packaging/)
       # The Debian mirror has one source, mkosi.conf: every apt source the image installs names it.
       - id: image-mirror
         name: os image mirror single source (tests/test_sources.py)

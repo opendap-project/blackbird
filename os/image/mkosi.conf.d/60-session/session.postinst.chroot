@@ -1,19 +1,13 @@
 #!/bin/sh
-# The composer's session starts at boot; development system extensions merge before it.
+# The session is the default target. Units are enabled by presets (usr/lib/systemd/system-preset/, applied by
+# mkosi), each from the package or concern that ships it, never here.
 set -eu
 # On failure, one line on stderr: the step that failed and what to run (command standard §5, hooks).
 step=start
 on_exit() {
   rc=$?
-  [ "$rc" = 0 ] || echo "session.postinst.chroot: $step failed (exit $rc); check that the image installs every unit named here, then rebuild: odw image build disk" >&2
+  [ "$rc" = 0 ] || echo "session.postinst.chroot: $step failed (exit $rc); check that the image installs graphical.target, then rebuild: odw image build disk" >&2
 }
 trap on_exit EXIT
-step="enabling the session's units"
-systemctl enable blackbird-composer.service blackbird-power.socket systemd-sysext.service blackbird-device-description.service blackbird-statusled.service
 step="setting graphical.target"
 systemctl set-default graphical.target
-# The boot loader is updated with the system (OS-030), not on every boot: this unit delayed
-# sysinit by about 1 s each time.
-step="masking systemd-boot-update"
-systemctl mask systemd-boot-update.service
-mkdir -p /var/lib/extensions
