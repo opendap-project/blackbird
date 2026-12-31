@@ -19,9 +19,8 @@ from .board import EMULATOR_RUN, TEST_POWER
 from . import qemu as qemu_
 from .qmp import Qmp
 
-# The device's power service (RFC 0017 §3). An image from before the rename has odap-reboot on the
-# PATH instead: tried second, for one minor release (HL-89 follow-up removes it).
-POWER = 'p=/usr/lib/blackbird/power; [ -x "$p" ] || p=odap-reboot; "$p"'
+# The device's power service (RFC 0017 §3).
+POWER = "/usr/lib/blackbird/power"
 
 SSH_OPTS = ["-o", "ConnectTimeout=5", "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o", "LogLevel=ERROR"]
 
@@ -240,7 +239,7 @@ class Instance:
         r = self.ssh(POWER, mode, check=False)
         if r.returncode == 2:
             err = (r.stderr or "").strip()
-            raise ValueError(err.removeprefix("power: ").removeprefix("odap-reboot: ") or f"no mode {mode}")
+            raise ValueError(err.removeprefix("power: ") or f"no mode {mode}")
         if r.returncode not in (0, 255):  # 255: the connection closed as the device went down
             raise InstanceError((r.stderr or "").strip() or "the reboot failed")
 
@@ -286,22 +285,16 @@ class Instance:
         return macos.app_bundle(self.state, self.name, self.model_name, program)
 
 # Where a user's images are, without a toolkit or a blackbird checkout.
-# The disk profile's output (os ADR 0014). An image built before the profile was renamed from qemu has the old
-# name: tried second, for one minor release.
-IMAGE_NAMES = ("blackbird-os-disk.raw", "blackbird-os-qemu.raw")
+# The disk profile's output (os ADR 0014).
+IMAGE_NAME = "blackbird-os-disk.raw"
 
 
 def find_image(built, user):
     """The image to boot: the checkout's build output (`built`, or None) first, even while it builds, then the
-    user's images; each under its current name, then its name from before the rename. Neither: the user's
-    disk image, so the error names where to put one."""
-    for name in IMAGE_NAMES:
-        if built and ((built / name).is_file() or (built / f"{name}.building").exists()):
-            return built / name
-    for name in IMAGE_NAMES:
-        if (user / name).is_file():
-            return user / name
-    return user / IMAGE_NAMES[0]
+    user's image. Neither: the user's image, so the error names where to put one."""
+    if built and ((built / IMAGE_NAME).is_file() or (built / f"{IMAGE_NAME}.building").exists()):
+        return built / IMAGE_NAME
+    return user / IMAGE_NAME
 
 
 USER_IMAGES = pathlib.Path(os.environ.get("XDG_DATA_HOME", pathlib.Path.home() / ".local/share")) / "opendap/images"

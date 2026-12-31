@@ -28,15 +28,10 @@ class FindImage(unittest.TestCase):
         (self.built / "blackbird-os-disk.raw.building").write_text("")
         self.assertEqual(self.find(), self.built / "blackbird-os-disk.raw")
 
-    def test_an_image_from_before_the_rename_is_still_found(self):
+    def test_an_image_under_the_name_from_before_the_rename_is_not_booted(self):
         (self.built / "blackbird-os-qemu.raw").write_text("")
-        self.assertEqual(self.find(), self.built / "blackbird-os-qemu.raw")
-        (self.built / "blackbird-os-disk.raw").write_text("")
-        self.assertEqual(self.find(), self.built / "blackbird-os-disk.raw")
-
-    def test_a_user_image_from_before_the_rename_is_still_found(self):
         (self.user / "blackbird-os-qemu.raw").write_text("")
-        self.assertEqual(self.find(), self.user / "blackbird-os-qemu.raw")
+        self.assertEqual(self.find(), self.user / "blackbird-os-disk.raw")
 
     def test_no_checkout_looks_only_at_the_user_images(self):
         (self.user / "blackbird-os-disk.raw").write_text("")
