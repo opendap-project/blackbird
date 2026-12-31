@@ -34,7 +34,7 @@ def app_bundle(state, name, model_name, program):
     (app / "Contents/Info.plist").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleIdentifier</key><string>org.opendap.{model_name}</string>
+  <key>CFBundleIdentifier</key><string>cc.opendap.emulator.{model_name}</string>
   <key>CFBundleName</key><string>{name}</string>
   <key>CFBundleExecutable</key><string>{exe}</string>
   <key>CFBundlePackageType</key><string>APPL</string>

@@ -22,6 +22,8 @@ class AppBundle(unittest.TestCase):
             info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
             self.assertEqual((info["CFBundleName"], info["CFBundleExecutable"]), ("Virtual T1", "true"))
             self.assertTrue(info["LSAppNapIsDisabled"])
+            # Reverse DNS from the project's domain, opendap.cc (RFC 0017 §3).
+            self.assertEqual(info["CFBundleIdentifier"], "cc.opendap.emulator.virtual-t1")
             # Again with another program: the old link goes.
             macos.app_bundle(state, "Virtual T1", "virtual-t1", "/bin/sh")
             self.assertEqual([p.name for p in (app / "Contents/MacOS").iterdir()], ["sh"])
