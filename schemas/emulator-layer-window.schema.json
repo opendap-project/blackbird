@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/opendap-project/blackbird/blob/main/schemas/emulator-layer-window.schema.json",
+  "title": "Emulator hardware layer: what the simulator window draws (emulator/layers/<kind>/<id>.window.toml)",
+  "description": "The case's body and keys, and the faceplate's front, as the simulator window draws them (odap-vdev frame). Millimetres from the device centre, y up (T1-021). Specification: emulator/docs/specs/virtual-devices.md \u00a72 and \u00a74.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema"
+  ],
+  "properties": {
+    "schema": {
+      "const": "blackbird.emulator-layer-window/v1"
+    },
+    "case": {
+      "type": "object",
+      "required": [
+        "width_mm",
+        "height_mm",
+        "thickness_mm"
+      ],
+      "properties": {
+        "width_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "thickness_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "role",
+              "side",
+              "y_mm",
+              "length_mm",
+              "width_mm"
+            ],
+            "properties": {
+              "role": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "side": {
+                "enum": [
+                  "left",
+                  "right",
+                  "top",
+                  "bottom"
+                ]
+              },
+              "y_mm": {
+                "type": "number"
+              },
+              "length_mm": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "width_mm": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "bevel_mm": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "front": {
+      "type": "object",
+      "properties": {
+        "surface": {
+          "type": "string",
+          "minLength": 1
+        },
+        "color": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "x_mm",
+              "y_mm"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "display",
+                  "sensor",
+                  "led",
+                  "mic",
+                  "button",
+                  "dial"
+                ]
+              },
+              "x_mm": {
+                "type": "number"
+              },
+              "y_mm": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

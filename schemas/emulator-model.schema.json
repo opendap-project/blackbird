@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/opendap-project/blackbird/blob/main/schemas/emulator-model.schema.json",
+  "title": "Emulator device model (emulator/models/<id>.toml)",
+  "description": "A virtual device as a combination of hardware layers, one per kind; a model names layers by id, never QEMU devices. Specification: emulator/docs/specs/virtual-devices.md \u00a72.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "model",
+    "layers"
+  ],
+  "properties": {
+    "schema": {
+      "const": "blackbird.emulator-model/v1"
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^cc\\.opendap\\.[a-z0-9.-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "layers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "soc",
+        "board",
+        "faceplate"
+      ],
+      "properties": {
+        "soc": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "board": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "case": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "faceplate": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "hats": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          }
+        }
+      }
+    }
+  }
+}

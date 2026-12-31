@@ -17,9 +17,10 @@
 
 | Path | Contents |
 |---|---|
-| `layers/soc/` | H0: `qemu-virt-aarch64`, with cores and memory |
-| `layers/boards/` | H1: `virtual-t1-board`, with storage, management link, USB-C host, microSD, audio output and named connectors |
-| `layers/faceplates/` | H3: `virtual-touch`, with the panel, touch, the controls with roles and places, and the host's keys and pointer |
+| `layers/soc/` | H0: `qemu-virt-aarch64`, with cores and memory (runner) |
+| `layers/boards/` | H1: `virtual-t1-board`: named connectors, the presses and the status LED (description); storage, management link, USB-C host, microSD, PMIC, audio output and probes (runner) |
+| `layers/cases/` | The case: `t1-concept-case`, its body and side keys (window) |
+| `layers/faceplates/` | H3: `virtual-touch`: the panel, touch, the controls with their roles, the status LED and the light sensor (description); each control's QEMU key, the host's keys and pointer, probes (runner); its front (window) |
 | `layers/hats/` | H4: none yet |
 | `models/` | `virtual-t1`: its identity, and one layer per kind |
 | `bin/odap-vdev` | The tool, one domain per subcommand: `models`, `describe`, `start [--window] [--no-frame] [--no-on-top] [--wait]`, `window`, `frame`, `stop`, `reboot [--mode MODE] [--list]`, `status [--json]`, `ssh`, `console`, `screen capture`, `input press ROLE [ROLE…] / key ROLE down / key ROLE up / tap / swipe`, `usb list / plug / unplug`, `sd insert / eject`, `power battery / charger`, `hw [--json]` (the hardware's state: card, USB, charger, battery, `blackbird.emulator-hardware/v1`) |
@@ -29,10 +30,12 @@
 
 **Rules:**
 
+- A layer is up to three files in its kind's folder, each with its schema in blackbird's `schemas/`: `<id>.toml`, what the layer is and what it gives the device description (`blackbird.emulator-layer/v1`); `<id>.runner.toml`, what only the runner uses (`blackbird.emulator-layer-runner/v1`): QEMU arguments and the values their templates read, probes, the window's keyboard, and each control's QEMU key, joined to the description's control of the same role; `<id>.window.toml`, what the simulator window draws (`blackbird.emulator-layer-window/v1`): the case, the faceplate's front. A model is `blackbird.emulator-model/v1`. A table in the wrong file, or in two files, is an error.
+- A control's place (`offset_mm` from the top of the display's visible area, `length_mm` as it shows) is derived from the case's key of the same role: the display's top (its front position plus half its height) minus the key's `y_mm`, and the key's length plus its bevel on each side. A layer states a place only where no case gives one.
 - A layer never names a model.
 - A model names layers by id, never QEMU devices.
 - Run-time values come from the tool: `run.disk`, `run.ssh_port`, `host.audio`, `run.sound` (the sound card's backend: QEMU's D-Bus audio with the simulator window, ADR 0003; the host's audio otherwise). With the QEMU that `odw qemu install` builds ( OpenDAP's audio patches; its version line names the patch set) both directions skip QEMU's mixing engine; the state's `sound-input` file records which, and the window is told with `--input-direct`.
-- Controls are pressed by role; a control's QEMU key (`qcode`) is a runner-only field the description leaves out.
+- Controls are pressed by role; a control's QEMU key (`qcode`) is in the runner file and the description leaves it out.
 - A board layer may carry the device's `presses` and `status_led` (hardware support spec §3, RFC 0024); the description writes them after every layer's other sections. The virtual T1's board carries the T1's values, checked against the T1 controls and status LED record in t1's product export at the tag `component.toml` pins (`odap_vdev.t1_record`, through `odw component export t1 product`).
 - Run state lives in `~/.local/state/opendap/vdev/<model>/`, never in a repository. The image is `ODAP_IMAGE`, else the build output in blackbird's `os/image/mkosi.output/` (this checkout, else `ODAP_BLACKBIRD_DIR`), else the user's released images; the development key is the one `opendap dev-key` keeps (`~/.local/share/opendap/dev-ssh`).
 - A new model is a new file in `models/`, or new layers combined differently, such as the no-display and round-display fixtures of the hardware support spec §8.
@@ -60,11 +63,11 @@ The window is the simulator window ([ADR 0001](../adr/0001-simulator-window.md))
 
 The front is composed from two layers, as the device is.
 
-- **The case layer** (`layers/cases/`, a model's `case`) is the body with its side keys. For the T1 it is the concept's 3D model:
+- **The case layer** (`layers/cases/`, a model's `case`; its window file) is the body with its side keys. For the T1 it is the concept's 3D model:
   - a 59.5 × 94.3 mm squircle (exponent 3.6) with a 0.6 mm bevel and a 1 mm lip around the inset faceplate;
   - graphite polymer with a grip texture;
   - Action an anodised orange disc, the volume halves and Main's crested pill in satin silver, each drawn as its silhouette from the front.
-- **The faceplate layer's `[front]`** is its surface in the case's opening (glass on the touch faceplate) and its parts by kind: the display (its size and shape from the faceplate's `[display]`), sensors, the status LED, microphones, and on other faceplates their own buttons and dials, which the window presses by role.
+- **The faceplate layer's `[front]`** (its window file) is its surface in the case's opening (glass on the touch faceplate) and its parts by kind: the display (its size and shape from the faceplate's `[display]`), sensors, the status LED, microphones, and on other faceplates their own buttons and dials, which the window presses by role.
 
 The window draws the front once, at the display's density and twice that for a sharp picture, and lays the live display, the keys and the LED over it. Sizes beyond the requirements are the concept model's, set by eye (UNVERIFIED), until the case and the faceplate export their geometry.
 

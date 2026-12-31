@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/opendap-project/blackbird/blob/main/schemas/emulator-layer-runner.schema.json",
+  "title": "Emulator hardware layer: what the runner needs (emulator/layers/<kind>/<id>.runner.toml)",
+  "description": "What the runner uses to make a layer and never puts in the device description: QEMU arguments and the values their templates read, the probes the simulator observes (VD-010), the window's keyboard, and each control's QEMU key. Specification: emulator/docs/specs/virtual-devices.md \u00a72.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema"
+  ],
+  "properties": {
+    "schema": {
+      "const": "blackbird.emulator-layer-runner/v1"
+    },
+    "soc": {
+      "type": "object",
+      "required": [
+        "cores",
+        "memory_mb"
+      ],
+      "properties": {
+        "cores": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "memory_mb": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "board": {
+      "type": "object",
+      "properties": {
+        "storage_gb": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "microsd": {
+      "type": "object",
+      "properties": {
+        "card_size": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "pmic": {
+      "type": "object",
+      "properties": {
+        "forced_power_off_ms": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "qemu": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "args"
+      ],
+      "properties": {
+        "args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "probes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "kind",
+          "what",
+          "source"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "pcm",
+              "rgb",
+              "lux",
+              "power"
+            ]
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "enum": [
+              "audio:out",
+              "audio:in",
+              "board:led",
+              "board:als",
+              "power_supply:battery"
+            ]
+          }
+        }
+      }
+    },
+    "host_keys": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "role"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        }
+      }
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "qcode"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "qcode": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

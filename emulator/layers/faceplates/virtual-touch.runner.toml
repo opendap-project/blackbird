@@ -1,0 +1,61 @@
+# How the runner drives the virtual touch faceplate: the QEMU key (qcode) that produces each control's
+# code, the simulator window's keyboard, the signals the simulator observes and the QEMU devices.
+schema = "blackbird.emulator-layer-runner/v1"
+
+[[controls]]
+role = "action"
+qcode = "audioplay"
+[[controls]]
+role = "volume-up"
+qcode = "volumeup"
+[[controls]]
+role = "volume-down"
+qcode = "volumedown"
+[[controls]]
+role = "main"
+qcode = "power"
+
+# The simulator window's keyboard: each host key presses the control of its role. Never in the device
+# description (the device has four keys).
+[[host_keys]]
+key = "spc"
+role = "action"
+[[host_keys]]
+key = "up"
+role = "volume-up"
+[[host_keys]]
+key = "down"
+role = "volume-down"
+[[host_keys]]
+key = "p"
+role = "main"
+
+# The signals the faceplate carries that the simulator observes (VD-010; the board layer says how).
+[[probes]]
+name = "mic-adc"
+kind = "pcm"
+what = "Microphone to ADC: what the device records"
+source = "audio:in"
+
+[[probes]]
+name = "status-led"
+kind = "rgb"
+what = "Status LED: its colour"
+source = "board:led"
+
+[[probes]]
+name = "ambient-light"
+kind = "lux"
+what = "Ambient light sensor: the light on it"
+source = "board:als"
+
+[qemu]
+args = [
+  # The panel: the GPU starts at, and prefers, the panel's size, so the window never changes size and
+  # blackbird-composer finds the panel's mode without a kernel option; the firmware
+  # does not drive this MMIO GPU (it needs at least 80 x 25 text cells), so boot shows no text.
+  "-device", "virtio-gpu-device,xres={display.width_px},yres={display.height_px}",
+  "-device", "virtio-multitouch-pci", "-device", "virtio-keyboard-pci",
+  # The simulator window's pointer, which blackbird-composer treats as one finger.
+  "-device", "virtio-tablet-pci",
+]

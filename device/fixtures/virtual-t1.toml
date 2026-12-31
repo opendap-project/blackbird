@@ -35,16 +35,16 @@ role = "volume-up"
 kind = "rocker-half"
 code = "KEY_VOLUMEUP"
 edge = "left"
-offset_mm = 26.972
-length_mm = 12.28
+offset_mm = 26.9715
+length_mm = 12.275
 
 [[controls]]
 role = "volume-down"
 kind = "rocker-half"
 code = "KEY_VOLUMEDOWN"
 edge = "left"
-offset_mm = 39.597
-length_mm = 12.28
+offset_mm = 39.5965
+length_mm = 12.275
 
 [[controls]]
 role = "main"

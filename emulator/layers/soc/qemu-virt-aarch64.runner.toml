@@ -1,0 +1,13 @@
+# How the runner makes the SoC: its cores and memory, and the QEMU machine.
+schema = "blackbird.emulator-layer-runner/v1"
+
+[soc]
+cores = 4
+memory_mb = 4096
+
+[qemu]
+args = ["-machine", "virt", "-cpu", "host", "-smp", "{soc.cores}", "-m", "{soc.memory_mb}",
+        # No firmware boot menu wait; the system disk boots first whatever else is attached.
+        "-boot", "menu=on,splash-time=0",
+        # virtio over MMIO is modern only (the GPU driver needs virtio 1.0).
+        "-global", "virtio-mmio.force-legacy=false"]

@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/opendap-project/blackbird/blob/main/schemas/emulator-layer.schema.json",
+  "title": "Emulator hardware layer: what it is and what it gives the device description (emulator/layers/<kind>/<id>.toml)",
+  "description": "A hardware layer's own file: its identity, its connectors and the sections it contributes to the device description (hardware support spec \u00a73). What the runner needs is in <id>.runner.toml, what the window draws in <id>.window.toml. Specification: emulator/docs/specs/virtual-devices.md \u00a72.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "layer"
+  ],
+  "properties": {
+    "schema": {
+      "const": "blackbird.emulator-layer/v1"
+    },
+    "layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "name"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "soc",
+            "board",
+            "case",
+            "faceplate",
+            "hats"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "connector": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "display": {
+      "type": "object",
+      "required": [
+        "width_px",
+        "height_px",
+        "width_mm",
+        "height_mm"
+      ],
+      "properties": {
+        "width_px": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height_px": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "width_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "shape": {
+          "type": "string",
+          "minLength": 1
+        },
+        "technology": {
+          "type": "string",
+          "minLength": 1
+        },
+        "distance": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "touch": {
+      "type": "object",
+      "required": [
+        "resolution_x",
+        "resolution_y",
+        "contacts"
+      ],
+      "properties": {
+        "resolution_x": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "resolution_y": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "contacts": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/control"
+      }
+    },
+    "indicators": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "role",
+          "colors",
+          "linux"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "colors": {
+            "enum": [
+              "rgb",
+              "mono"
+            ]
+          },
+          "linux": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "sensors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "connectors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "presses": {
+      "type": "object"
+    },
+    "status_led": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "kind",
+        "code",
+        "edge"
+      ],
+      "description": "A physical control. offset_mm and length_mm are stated only when no case key of the same role gives them: the runner derives them.",
+      "properties": {
+        "role": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "kind": {
+          "enum": [
+            "button",
+            "rocker-half",
+            "dial"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^(KEY|BTN)_[A-Z0-9_]+$"
+        },
+        "edge": {
+          "enum": [
+            "left",
+            "right",
+            "top",
+            "bottom"
+          ]
+        },
+        "offset_mm": {
+          "type": "number"
+        },
+        "length_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    }
+  }
+}

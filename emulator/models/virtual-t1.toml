@@ -1,4 +1,6 @@
 # The virtual T1: the T1 reference's combination of layers, as a device model.
+schema = "blackbird.emulator-model/v1"
+
 [model]
 id = "cc.opendap.virtual-t1"
 name = "Virtual T1"

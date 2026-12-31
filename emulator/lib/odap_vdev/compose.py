@@ -1,8 +1,13 @@
 """Compose a virtual device from its model: the QEMU arguments of its hardware layers and its device
 description (opendap.device-description/v1), which the virtual board hands to the guest.
 
-A model names one layer per kind (soc, board, faceplate, hats); each layer contributes its [qemu]
-args and its part of the description. Run-time values fill {run.*} and {host.*} templates.
+A model names one layer per kind (soc, board, case, faceplate, hats). A layer is up to three files
+in its kind's folder: `<id>.toml`, what it is and what it gives the device description
+(blackbird.emulator-layer/v1); `<id>.runner.toml`, what the runner needs to make it (QEMU arguments
+and their values, probes, the window's keyboard, each control's QEMU key;
+blackbird.emulator-layer-runner/v1); `<id>.window.toml`, what the simulator window draws (the case,
+the faceplate's front; blackbird.emulator-layer-window/v1). The runner places each control from the
+case's key of the same role. Run-time values fill {run.*} and {host.*} templates.
 """
 import pathlib
 import re
@@ -10,6 +15,16 @@ import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 SCHEMA = "opendap.device-description/v1"
+# The schemas of a model and of a layer's files, and the tables each file may hold (the schemas in
+# blackbird's schemas/ state the same; tests/test_compose.py keeps them in step).
+MODEL_SCHEMA = "blackbird.emulator-model/v1"
+PARTS = {
+    "": ("blackbird.emulator-layer/v1",
+         {"layer", "display", "touch", "controls", "indicators", "sensors", "connectors", "presses", "status_led"}),
+    "runner": ("blackbird.emulator-layer-runner/v1",
+               {"soc", "board", "microsd", "pmic", "qemu", "probes", "host_keys", "controls"}),
+    "window": ("blackbird.emulator-layer-window/v1", {"case", "front"}),
+}
 # Control fields the runner uses and the description leaves out.
 RUNNER_ONLY = {"qcode"}
 KINDS = {"soc": "soc", "board": "boards", "case": "cases", "faceplate": "faceplates", "hats": "hats"}
@@ -32,6 +47,61 @@ def load(path):
         fail(f"{path}: {e}")
 
 
+def _part(path, part):
+    """One file of a layer, checked against its part's schema id and tables; {} when it is absent."""
+    if part and not path.exists():
+        return {}
+    data = load(path)
+    schema, tables = PARTS[part]
+    if data.get("schema") != schema:
+        fail(f"{path}: schema {data.get('schema')!r}, expected {schema!r}")
+    extra = set(data) - tables - {"schema"}
+    if extra:
+        fail(f"{path}: {', '.join(sorted(extra))} belong in another file of the layer")
+    return {k: v for k, v in data.items() if k != "schema"}
+
+
+def load_layer(folder, lid):
+    """A layer: its description file, with its runner and window files merged in. A runner control
+    adds its fields to the description's control of the same role."""
+    base = ROOT / "layers" / folder
+    layer = _part(base / f"{lid}.toml", "")
+    for part in ("runner", "window"):
+        for key, value in _part(base / f"{lid}.{part}.toml", part).items():
+            if key == "controls":
+                by_role = {c["role"]: c for c in layer.get("controls", [])}
+                for c in value:
+                    if c["role"] not in by_role:
+                        fail(f"layer {lid}: {part} control {c['role']!r} is not one of its controls")
+                    by_role[c["role"]].update({k: v for k, v in c.items() if k != "role"})
+            elif key in layer:
+                fail(f"layer {lid}: {key} is in more than one of its files")
+            else:
+                layer[key] = value
+    return layer
+
+
+def place_controls(out):
+    """Each control without a place takes it from the case's key of the same role: its centre from
+    the top of the display's visible area (the display centred where the front puts it), and the key's
+    length as it shows, bevels included. Millimetres, to 0.1 µm."""
+    case = next((layer["case"] for layer in out if "case" in layer), {})
+    keys = {k["role"]: k for k in case.get("keys", [])}
+    d = next((layer["display"] for layer in out if "display" in layer), None)
+    front = next((layer["front"] for layer in out if "front" in layer), {})
+    at = next((p for p in front.get("parts", []) if p.get("kind") == "display"), {"y_mm": 0.0})
+    for layer in out:
+        for c in layer.get("controls", []):
+            if "offset_mm" in c:
+                continue
+            key = keys.get(c["role"])
+            if key is None or d is None:
+                fail(f"control {c['role']!r}: no place, and no case key of that role to take it from")
+            top = at["y_mm"] + d["height_mm"] / 2
+            c["offset_mm"] = round(top - key["y_mm"], 4)
+            c["length_mm"] = round(key["length_mm"] + 2 * key.get("bevel_mm", 0.0), 4)
+
+
 def model_path(name):
     p = pathlib.Path(name)
     if p.suffix == ".toml" and p.exists():
@@ -44,16 +114,19 @@ def model_path(name):
 
 def layers(model):
     """The model's layers, in order: soc, board, case, faceplate, then each HAT."""
+    if model.get("schema") != MODEL_SCHEMA:
+        fail(f"model {model['model']['id']}: schema {model.get('schema')!r}, expected {MODEL_SCHEMA!r}")
     out = []
     for kind, folder in KINDS.items():
         ids = model["layers"].get(kind, [] if kind in OPTIONAL else None)
         if ids is None:
             fail(f"model {model['model']['id']}: no {kind} layer")
         for lid in ids if isinstance(ids, list) else [ids]:
-            layer = load(ROOT / "layers" / folder / f"{lid}.toml")
+            layer = load_layer(folder, lid)
             if layer["layer"]["kind"] != kind:
                 fail(f"layer {lid}: kind {layer['layer']['kind']!r}, expected {kind!r}")
             out.append(layer)
+    place_controls(out)
     return out
 
 
