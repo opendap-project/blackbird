@@ -67,18 +67,20 @@ A signed, versioned document, `opendap.device-description/v1` (TOML), with one p
 
 - **One component service per class**, a `driver` service (system architecture spec §4.2), implementing a versioned interface:
 
-  | Class | Interface | Reference implementation on the T1 |
-  |---|---|---|
-  | DAC and output stage | `cc.opendap.Blackbird.Hw.Audio.Dac`, `.Output` | CS43198 and the board's output stage |
-  | Display | `cc.opendap.Blackbird.Hw.Display` | The faceplate's panel through DRM |
-  | Controls | `cc.opendap.Blackbird.Hw.Controls` | `gpio-keys` and the faceplate's HID |
-  | Battery and charging | `cc.opendap.Blackbird.Hw.Battery` | Fuel gauge and charger |
-  | Status LED | `cc.opendap.Blackbird.Hw.Led` | The faceplate's RGB LED driver; `blackbird-apps-statusled` shows the controls spec's states on it (§2.2), from the battery's uevents and the requests other services leave in `/run/blackbird/statusled/requests/` until the bus carries this interface; its model (`model`, `table`) is apart from its adapters (`leds` for the LED class, `inputs` for `power_supply` and the requests), which are tested on sysfs fixture trees |
-  | Haptics | `cc.opendap.Blackbird.Hw.Haptics` | DRV2605L |
-  | Key holder | `cc.opendap.Blackbird.Hw.KeyHolder` (behind `/usr/lib/blackbird/keystore`) | TPM 2.0 |
-  | NFC | `cc.opendap.Blackbird.Hw.Nfc` | The NFC tag, and the reader where fitted |
-  | Radios | Standard services (iwd, BlueZ) | The Wi-Fi and Bluetooth module |
+  | Class | Interface |
+  |---|---|
+  | DAC and output stage | `cc.opendap.Blackbird.Hw.Audio.Dac`, `.Output` |
+  | Display | `cc.opendap.Blackbird.Hw.Display` |
+  | Controls | `cc.opendap.Blackbird.Hw.Controls` |
+  | Battery and charging | `cc.opendap.Blackbird.Hw.Battery` |
+  | Status LED | `cc.opendap.Blackbird.Hw.Led` |
+  | Haptics | `cc.opendap.Blackbird.Hw.Haptics` |
+  | Key holder | `cc.opendap.Blackbird.Hw.KeyHolder` (behind `/usr/lib/blackbird/keystore`) |
+  | NFC | `cc.opendap.Blackbird.Hw.Nfc` |
+  | Radios | Standard services (iwd, BlueZ) |
 
+- **Parts are the device's data, never this spec's.** Which part serves a class on a device comes from that device's description and its own documents; the T1 reference board's parts are listed in the t1 [OS support spec](https://github.com/opendap-project/t1/blob/main/product/docs/specs/os-support.md#component-services).
+- **Status LED.** `blackbird-apps-statusled` shows the controls spec's states (§2.2) on the device's RGB LED, from the battery's uevents and the requests other services leave in `/run/blackbird/statusled/requests/` until the bus carries this interface. Its model (`model`, `table`) is apart from its adapters (`leds` for the LED class, `inputs` for `power_supply` and the requests), which are tested on sysfs fixture trees.
 - **Declarative matching.** Each service declares the devicetree compatibles, USB identities or HAT and faceplate identities it serves, and the orchestrator binds it, in the manner of Fuchsia's bind rules. No service probes to guess a model.
 - **Semantic input.** `odap-input` maps Linux codes to the roles of the description's `controls`, through data only (the runtime form of Rockbox's action tables). The UI and capabilities see roles, never keys.
 - **Generic fallbacks.** A component without its own adapter still works through the generic one for its class: ALSA with UCM2 for audio, DRM for display, evdev for controls. Its features are then limited to what the generic path can see, and say so (SYS-040).
