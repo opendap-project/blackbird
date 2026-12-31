@@ -24,6 +24,7 @@
 | `models/` | `virtual-t1`: its identity, and one layer per kind |
 | `bin/odap-vdev` | The tool, one domain per subcommand: `models`, `describe`, `start [--window] [--no-frame] [--no-on-top] [--wait]`, `window`, `frame`, `stop`, `reboot [--mode MODE] [--list]`, `status [--json]`, `ssh`, `console`, `screen capture`, `input press ROLE [ROLE…] / key ROLE down / key ROLE up / tap / swipe`, `usb list / plug / unplug`, `sd insert / eject`, `power battery / charger`, `hw [--json]` (the hardware's state: card, USB, charger, battery, `blackbird.emulator-hardware/v1`) |
 | `lib/odap_vdev/` | Its modules: `compose` (model and layers to description and QEMU arguments), `instance` (one running device), `qmp`, `workspace` (blackbird's own folders: this checkout, else `ODAP_BLACKBIRD_DIR`; the state and key folders), `cli` |
+| `bsp/hw/` | `blackbird-emulator-bsp-hw`, the board's own program in the guest (`/usr/lib/blackbird/emulator-hw`): the status LED and the ambient light sensor as uhid devices, and the microphone's privacy light. Its modules: `uhid` (the kernel's events as bytes), `led` and `als` (each device's answers, no I/O), `ipc` (the state files and FIFOs under `/run/blackbird/emulator`), `board` (the loop) |
 | `export/bsp/` | The virtual board's support package for Blackbird OS images (a mkosi config directory): the description from fw_cfg, the network links, the USB device port, the initrd's drivers |
 
 **Rules:**

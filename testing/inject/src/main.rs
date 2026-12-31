@@ -203,35 +203,16 @@ fn main() {
     }
 }
 
-/// The display's size from the device description (system hardware support spec §3), read with a
-/// plain scan of its [display] table so the tool needs no TOML parser.
+/// The display's size from the device description (hardware support spec §3), read through the
+/// device crate's loader from the first of `paths` that has one.
+fn description_size_from<P: AsRef<std::path::Path>>(paths: &[P]) -> Option<(i32, i32)> {
+    let (_, d) = blackbird_device::locate::load_from(paths).ok()?;
+    d.display.map(|d| (d.width_px as i32, d.height_px as i32))
+}
+
+/// The display's size from the device's description.
 fn description_size() -> Option<(i32, i32)> {
-    let text = [
-        "/run/blackbird/device/description.toml",
-        "/usr/share/blackbird/device/description.toml",
-    ]
-    .iter()
-    .find_map(|p| std::fs::read_to_string(p).ok())?;
-    let mut in_display = false;
-    let (mut w, mut h) = (None, None);
-    for line in text.lines().map(str::trim) {
-        if line.starts_with('[') {
-            in_display = line == "[display]";
-            continue;
-        }
-        if !in_display {
-            continue;
-        }
-        if let Some((k, v)) = line.split_once('=') {
-            let v = v.trim().parse::<i32>().ok();
-            match k.trim() {
-                "width_px" => w = v,
-                "height_px" => h = v,
-                _ => {}
-            }
-        }
-    }
-    Some((w?, h?))
+    description_size_from(blackbird_device::locate::SEARCH_PATHS)
 }
 
 #[cfg(target_os = "linux")]
@@ -307,6 +288,26 @@ mod tests {
             let e = parse(&args(bad)).unwrap_err();
             assert_eq!((e.code, e.status), ("input.invalid", 2), "{bad}");
         }
+    }
+
+    #[test]
+    fn the_size_comes_from_the_description_through_the_loader() {
+        let dir = std::env::temp_dir().join(format!("inject-desc-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let fixture = dir.join("description.toml");
+        std::fs::write(
+            &fixture,
+            include_str!("../../../device/fixtures/virtual-t1.toml"),
+        )
+        .unwrap();
+        let missing = dir.join("missing.toml");
+        assert_eq!(
+            description_size_from(&[&missing, &fixture]),
+            Some((320, 480))
+        );
+        assert_eq!(description_size_from(&[&missing]), None);
+        std::fs::write(&fixture, "not toml [").unwrap();
+        assert_eq!(description_size_from(&[&fixture]), None);
     }
 
     #[test]

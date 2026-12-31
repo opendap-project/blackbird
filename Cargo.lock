@@ -731,6 +731,7 @@ dependencies = [
 name = "blackbird-testing-inject"
 version = "0.0.1"
 dependencies = [
+ "blackbird-device",
  "libc",
 ]
 
