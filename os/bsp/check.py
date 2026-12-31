@@ -13,7 +13,6 @@ exits 1 when there is one.
 """
 
 import argparse
-import configparser
 import re
 import sys
 import tomllib
@@ -65,21 +64,42 @@ def manifest(data):
     return out
 
 
+def settings(text):
+    """Every (section, key, value, line) of a mkosi.conf, each occurrence apart, as mkosi reads them: a section
+    may appear more than once and a key may repeat (list settings add up); indented lines continue a value."""
+    out, section = [], None
+    for n, raw in enumerate(text.splitlines(), 1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if raw[:1].isspace() and out and out[-1][0] == section:
+            s, k, v, at = out[-1]
+            out[-1] = (s, k, f"{v} {line}".strip(), at)
+        elif line.startswith("[") and line.endswith("]"):
+            section = line[1:-1].strip()
+        elif "=" in line:
+            key, _, value = line.partition("=")
+            out.append((section, key.strip(), value.strip(), n))
+        else:
+            out.append((section, line, None, n))
+    return out
+
+
 def mkosi(text, bsp_dir):
-    """Problems of the BSP's mkosi.conf: only allowed settings; ExtraTrees inside the BSP."""
-    cp = configparser.ConfigParser(strict=False, interpolation=None, comment_prefixes=("#",))
-    cp.optionxform = str
-    cp.read_string(text)
+    """Problems of the BSP's mkosi.conf: every occurrence of every setting allowed; ExtraTrees inside the BSP."""
     out = []
-    for section in cp.sections():
-        for key in cp[section]:
-            if key not in ALLOWED.get(section, set()):
-                out.append(f"mkosi.conf: [{section}] {key}= is not a setting a BSP may make")
-    for tree in cp.get("Content", "ExtraTrees", fallback="").split():
-        src = tree.split(":")[0]
-        path = (bsp_dir / src).resolve()
-        if not path.is_dir() or bsp_dir.resolve() not in (path, *path.parents):
-            out.append(f"mkosi.conf: ExtraTrees={tree} is not a folder of this BSP")
+    for section, key, value, n in settings(text):
+        if value is None:
+            out.append(f"mkosi.conf:{n}: {key!r} is not a setting")
+            continue
+        if section is None or key not in ALLOWED.get(section, set()):
+            out.append(f"mkosi.conf:{n}: [{section}] {key}= is not a setting a BSP may make")
+            continue
+        if key == "ExtraTrees":
+            for tree in value.split():
+                path = (bsp_dir / tree.split(":")[0]).resolve()
+                if not path.is_dir() or bsp_dir.resolve() not in (path, *path.parents):
+                    out.append(f"mkosi.conf:{n}: ExtraTrees={tree} is not a folder of this BSP")
     return out
 
 

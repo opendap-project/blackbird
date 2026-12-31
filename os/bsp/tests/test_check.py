@@ -38,6 +38,11 @@ def make(root, modes="[]", conf="[Content]\nExtraTrees=tree\n", files=()):
     return root
 
 
+def make_again(root, conf):
+    (root / "mkosi.conf").write_text(conf)
+    return root
+
+
 class Contract(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -59,6 +64,17 @@ class Contract(unittest.TestCase):
     def test_extra_trees_stay_inside_the_bsp(self):
         found = self.problems(conf="[Content]\nExtraTrees=../elsewhere\n")
         self.assertTrue(any("ExtraTrees=../elsewhere" in p for p in found), found)
+
+    def test_every_occurrence_of_a_repeated_setting_is_checked(self):
+        conf = "[Content]\nExtraTrees=/etc\n[Content]\nExtraTrees=tree\nKernelModulesInclude=a\n  b\n"
+        found = self.problems(conf=conf)
+        self.assertEqual(found, [f"{self.dir}: mkosi.conf:2: ExtraTrees=/etc is not a folder of this BSP"])
+        found = check.check(make_again(self.dir, "[Content]\nExtraTrees=tree\n[Output]\nImageId=x\n[Content]\n"))
+        self.assertTrue(any("mkosi.conf:4: [Output] ImageId=" in p for p in found), found)
+
+    def test_continuation_lines_join_their_value(self):
+        self.assertEqual(check.settings("[Content]\nPackages=a\n  b\n# c\nRemoveFiles=/x\n"),
+                         [("Content", "Packages", "a b", 2), ("Content", "RemoveFiles", "/x", 5)])
 
     def test_the_required_unit_must_be_provided_and_present(self):
         make(self.dir)
