@@ -15,6 +15,7 @@ exits 1 when there is one.
 import argparse
 import re
 import sys
+import textwrap
 import tomllib
 from pathlib import Path
 
@@ -66,23 +67,36 @@ def manifest(data):
 
 def settings(text):
     """Every (section, key, value, line) of a mkosi.conf, each occurrence apart, as mkosi reads them: a section
-    may appear more than once and a key may repeat (list settings add up); indented lines continue a value."""
-    out, section = [], None
-    for n, raw in enumerate(text.splitlines(), 1):
+    may appear more than once and a key may repeat (list settings add up). The file is dedented first; an indented
+    line continues only the setting opened since the last section header, joined with a newline; any other
+    indented line is reported as not a setting (value None)."""
+    out, section, open_setting = [], None, False
+    for n, raw in enumerate(textwrap.dedent(text).splitlines(), 1):
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
-        if raw[:1].isspace() and out and out[-1][0] == section:
-            s, k, v, at = out[-1]
-            out[-1] = (s, k, f"{v} {line}".strip(), at)
-        elif line.startswith("[") and line.endswith("]"):
-            section = line[1:-1].strip()
+        if raw[:1].isspace():
+            if open_setting:
+                s, k, v, at = out[-1]
+                out[-1] = (s, k, f"{v}\n{line}".strip(), at)
+            else:
+                out.append((section, line, None, n))
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            section, open_setting = line[1:-1].strip(), False
         elif "=" in line:
             key, _, value = line.partition("=")
             out.append((section, key.strip(), value.strip(), n))
+            open_setting = True
         else:
             out.append((section, line, None, n))
+            open_setting = False
     return out
+
+
+def entries(value):
+    """The entries of a mkosi list setting: separated by commas or whitespace."""
+    return [e for e in re.split(r"[,\s]+", value) if e]
 
 
 def mkosi(text, bsp_dir):
@@ -96,7 +110,7 @@ def mkosi(text, bsp_dir):
             out.append(f"mkosi.conf:{n}: [{section}] {key}= is not a setting a BSP may make")
             continue
         if key == "ExtraTrees":
-            for tree in value.split():
+            for tree in entries(value):
                 path = (bsp_dir / tree.split(":")[0]).resolve()
                 if not path.is_dir() or bsp_dir.resolve() not in (path, *path.parents):
                     out.append(f"mkosi.conf:{n}: ExtraTrees={tree} is not a folder of this BSP")

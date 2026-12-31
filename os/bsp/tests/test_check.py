@@ -74,7 +74,19 @@ class Contract(unittest.TestCase):
 
     def test_continuation_lines_join_their_value(self):
         self.assertEqual(check.settings("[Content]\nPackages=a\n  b\n# c\nRemoveFiles=/x\n"),
-                         [("Content", "Packages", "a b", 2), ("Content", "RemoveFiles", "/x", 5)])
+                         [("Content", "Packages", "a\nb", 2), ("Content", "RemoveFiles", "/x", 5)])
+
+    def test_an_indented_line_after_a_header_is_not_a_continuation(self):
+        found = self.problems(conf="[Content]\nExtraTrees=tree\n[Output]\n  ImageId=x\n")
+        self.assertTrue(any("mkosi.conf:4:" in p and "is not a setting" in p for p in found), found)
+
+    def test_a_fully_indented_file_is_read_as_mkosi_reads_it(self):
+        found = self.problems(conf="  [Content]\n  ExtraTrees=tree\n  [Output]\n  ImageId=x\n")
+        self.assertTrue(any("[Output] ImageId=" in p for p in found), found)
+
+    def test_list_entries_split_on_commas_too(self):
+        found = self.problems(conf="[Content]\nExtraTrees=tree:/,/etc:/x\n")
+        self.assertTrue(any("ExtraTrees=/etc:/x is not a folder" in p for p in found), found)
 
     def test_the_required_unit_must_be_provided_and_present(self):
         make(self.dir)
