@@ -66,7 +66,8 @@ args = [
 ]
 
 # The T1's press durations and status LED, carried into the device description (RFC 0024): the values of the
-# T1 controls and status LED record (t1 product/records/controls-and-status-led.toml, opendap.controls-and-status-led/v1),
+# T1 controls and status LED record (records/controls-and-status-led.toml of t1's product export, at the tag
+# emulator/component.toml pins; opendap.controls-and-status-led/v1; checked by odap_vdev.t1_record),
 # in the device description's form (hardware support spec §3). Draft values, as the record states them.
 [presses]
 long_ms = 500
