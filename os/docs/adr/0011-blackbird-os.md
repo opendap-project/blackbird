@@ -2,7 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-23
-- **RFC:** [0003](https://github.com/opendap-project/rfcs/blob/main/text/0003-blackbird-os.md)
+- **Amended by:** [ADR 0015](0015-blackbird-os-in-the-blackbird-repository.md) (2026-12-31), the repository: Blackbird OS is the `os/` module of the blackbird repository
+- **Basis:** RFC [0003](https://github.com/opendap-project/rfcs/blob/main/text/0003-blackbird-os.md)
 
 ## Context
 

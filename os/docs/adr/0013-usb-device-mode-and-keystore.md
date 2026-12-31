@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-23
-- **Requirements:** OS-032 (keystore); T1-065 and [RFC 0004](https://github.com/opendap-project/rfcs/blob/main/text/0004-opendap-protocol.md) §3 (USB device mode).
+- **Basis:** OS-032 (keystore); T1-065 and [RFC 0004](https://github.com/opendap-project/rfcs/blob/main/text/0004-opendap-protocol.md) §3 (USB device mode).
 
 ## Context
 

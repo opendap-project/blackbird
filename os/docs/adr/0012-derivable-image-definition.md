@@ -2,7 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-23
-- **Requirement:** OS-028
+- **Amended by:** [ADR 0016](0016-derivative-template-in-the-devkit.md) (2026-12-31), the reference derivative: a template of the OpenDAP Developer Kit
+- **Basis:** OS-028
 
 ## Context
 

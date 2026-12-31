@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-10-23
 - **Basis:** the maintainers' request for a framed mode "like the Android emulator, with a collapsible sidebar of options such as sending physical key events, through UI"
+- **Amended by:** [ADR 0002](0002-display-over-dbus.md) (2026-10-25), the display over D-Bus; [ADR 0004](0004-amendments-are-new-records.md) (2026-12-31), the record frozen with its 2026-10-23 amendments
 
 ## Context
 

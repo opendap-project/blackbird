@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-21
+- **Amended by:** [ADR 0014](0014-devices-from-board-support-packages.md) (2026-12-31), the outputs: profiles are output formats and a device is a board support package
 
 ## Context
 

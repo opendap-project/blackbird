@@ -1,7 +1,8 @@
 # ADR 0003: The virtual device's sound over QEMU's D-Bus audio
 
 - **Status:** Accepted
-- **Date:** 2026-10-26 (amended 2026-10-27: the QEMU OpenDAP builds, decision 8)
+- **Date:** 2026-10-26
+- **Notes:** (2026-10-27) decision 8, the QEMU OpenDAP builds, was added to the decision text on this date
 - **Basis:** VD-008 to VD-011 (debugging sound in the simulator, above all auditing the output's audiophile qualities)
 - **Amends:** [ADR 0002](0002-display-over-dbus.md), "the window attaches to QEMU's D-Bus display"
 

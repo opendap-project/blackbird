@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-10-25
 - **Basis:** the maintainers' report that transitions in the simulator window looked like jumps
+- **Amended by:** [ADR 0003](0003-sound-over-dbus.md) (2026-10-26), the sound over the same D-Bus display
 - **Amends:** [ADR 0001](0001-simulator-window.md), "The display over VNC"
 
 ## Context

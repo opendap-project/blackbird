@@ -26,6 +26,9 @@ repos:
         exclude: (^|/)(tests?/fixtures|vendor)/
       - id: requirement-ids
       - id: crate-folders
+      # The ADR folders whose front matter follows opendap.adr-front-matter/v1 (the root's and ui's do not yet).
+      - id: adr-front-matter
+        files: ^(os|emulator)/docs/adr/[0-9]{4}-[^/]*\.md$
   # Shell scripts (found by their shebang): shellcheck, pinned through shellcheck-py.
   - repo: https://github.com/shellcheck-py/shellcheck-py
     rev: v0.11.0.1
