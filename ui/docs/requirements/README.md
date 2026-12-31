@@ -29,7 +29,7 @@ Requirements for the official UI components and design system of Blackbird OS.
 
 ## Context
 
-- [RFC 0003](https://github.com/opendap-project/rfcs/blob/main/text/0003-blackbird-os.md): the UI names the system Blackbird OS; its product lockup is in `brand/products/blackbird-os/`, with no release codename.
+- [RFC 0003](https://github.com/opendap-project/rfcs/blob/main/text/0003-blackbird-os.md): the UI names the system Blackbird OS; its product lockup is in `design/brand/products/blackbird-os/`, with no release codename.
 - [RFC 0005](https://github.com/opendap-project/rfcs/blob/main/text/0005-blackbird-ui.md): Blackbird UI holds Engineered Matter with its tokens, icons and components, in the `ui/` folder of the `blackbird` root ([RFC 0017](https://github.com/opendap-project/rfcs/blob/main/text/0017-naming-and-topology.md)); its Slint library is imported as `@blackbird`.
 - [RFC 0006](https://github.com/opendap-project/rfcs/blob/main/text/0006-development-workflow.md): `tokens/generate.py` writes the Slint globals and CSS custom properties into `export/`, and IBM Plex is published in `export/fonts/`.
 - [RFC 0008](https://github.com/opendap-project/rfcs/blob/main/text/0008-repository-restructure.md): the published outputs are `export/` (tokens, fonts, Slint, icons) and `brand/svg/`, and the Blackbird OS mockups are in `renders/web/`.

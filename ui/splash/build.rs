@@ -3,7 +3,7 @@
 // sources.
 use std::path::PathBuf;
 
-const LOCKUP: &str = "brand/svg/opendap-vertical-light.svg";
+const LOCKUP: &str = "design/brand/svg/opendap-vertical-light.svg";
 const TOKENS: &str = "export/css/tokens.css";
 
 /// The tokens src/lib.rs takes from export/css/tokens.css: colours as 8-bit sRGB, durations in ms.

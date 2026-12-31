@@ -17,7 +17,7 @@ This folder follows the [REUSE](https://reuse.software) layout: license texts li
 - Default: **Mozilla Public License 2.0** (`MPL-2.0`)
 - Markdown files: **Creative Commons Attribution-ShareAlike 4.0** (`CC-BY-SA-4.0`)
 - `docs/`: **Creative Commons Attribution-ShareAlike 4.0** (`CC-BY-SA-4.0`)
-- `brand/` and `export/brand/` (the OpenDAP mark, wordmark, avatar, app icon and the Blackbird OS lockups): **Creative Commons Attribution-ShareAlike 4.0** (`CC-BY-SA-4.0`); their generators `brand/*.py`: **GNU General Public License v3.0 or later** (`GPL-3.0-or-later`)
+- `design/brand/` and `export/brand/` (the Blackbird OS lockups, the splash's OpenDAP vertical lockup and the app icon, which Blackbird renders itself): **Creative Commons Attribution-ShareAlike 4.0** (`CC-BY-SA-4.0`); the brand engine and its generators, `design/brand/*.py` and their published copy `export/brand/engine/*.py`: **GNU General Public License v3.0 or later** (`GPL-3.0-or-later`). The OpenDAP project's own marks, wordmark and avatar are in the [workspace repository](https://github.com/opendap-project/workspace/tree/main/assets/brand).
 - `export/fonts/`: IBM Plex under the **SIL Open Font License 1.1** (`OFL-1.1`), © IBM Corp.
 
 Copyright © 2026 The OpenDAP Project.

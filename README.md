@@ -58,7 +58,7 @@ Checks: pre-commit runs rustfmt on the Rust files a commit changes; `pre-commit 
 
 Tests never inherit a hook's `GIT_*` variables: under pre-commit, git exports `GIT_DIR`, `GIT_INDEX_FILE` and others, and a test whose git inherits them acts on the repository being committed. The Rust tests remove them from every child process (`env_remove`), and `testing/e2e/run.py` after its imports. Each language's protection is in the Developer Toolkit's [rule](https://github.com/opendap-project/tools#tests-never-inherit-a-hooks-git-variables); `odw audit` flags a test file that runs git without it.
 
-`blackbird-apps-player`, `blackbird-composer` and `blackbird-ui-splash` read Blackbird UI's published outputs (`export/`, `brand/svg/`), found in this checkout's `ui/` through `blackbird-ui-build`; the colours and durations they draw with themselves come from `export/css/tokens.css`, never typed by hand. Each program declares what `opendap deploy` installs in its own `Cargo.toml` (`[package.metadata.opendap.deploy]`: the development extension and the units to restart).
+`blackbird-apps-player`, `blackbird-composer` and `blackbird-ui-splash` read Blackbird UI's published outputs (`export/`, `design/brand/svg/`), found in this checkout's `ui/` through `blackbird-ui-build`; the colours and durations they draw with themselves come from `export/css/tokens.css`, never typed by hand. Each program declares what `opendap deploy` installs in its own `Cargo.toml` (`[package.metadata.opendap.deploy]`: the development extension and the units to restart).
 
 ## License
 

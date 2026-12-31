@@ -1,5 +1,5 @@
 //! Build support for the crates that draw with Blackbird UI's published outputs (`ui/export`,
-//! `ui/brand`): the folder that holds them, found from this crate's own place in the checkout
+//! `ui/design/brand`): the folder that holds them, found from this crate's own place in the checkout
 //! (`ui/build` sits in `ui/`, RFC 0022), and its CSS tokens as Rust constants (`tokens`).
 //! The crates that use it are in the same repository, so no other checkout is looked up.
 

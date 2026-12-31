@@ -9,7 +9,9 @@ import pathlib
 import tomllib
 
 HERE = pathlib.Path(__file__).resolve().parent
-TOKENS = HERE.parent / "tokens" / "opendap.tokens.json"
+# Blackbird UI's tokens: ui/tokens/ beside this folder's ui/design/, or export/tokens/ beside the
+# published copy of this engine (export/brand/engine/): the same two levels up either way.
+TOKENS = HERE.parent.parent / "tokens" / "opendap.tokens.json"
 
 
 def _tokens():

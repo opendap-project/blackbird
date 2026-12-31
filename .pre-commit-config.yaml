@@ -174,7 +174,7 @@ repos:
         entry: sh -c 'cd ui && python3 tokens/generate.py --check'
         language: system
         pass_filenames: false
-        files: ^ui/(tokens/|export/(slint|css)/|docs/reference/tokens\.md$)
+        files: ^ui/(tokens/|export/(slint|css|tokens)/|docs/reference/tokens\.md$)
       - id: tokens-tests
         name: ui token reference (tokens/test_generate.py)
         entry: sh -c 'cd ui && python3 -m unittest tokens/test_generate.py'
@@ -182,11 +182,17 @@ repos:
         pass_filenames: false
         files: ^ui/tokens/
       - id: brand-goldens
-        name: ui brand generators byte-identical to the committed files (brand/test_goldens.py)
-        entry: sh -c 'cd ui && python3 -m unittest brand/test_goldens.py'
+        name: ui brand engine and shipped lockups byte-identical to the committed files (design/brand/test_goldens.py)
+        entry: sh -c 'cd ui && python3 design/brand/generate.py --check && python3 -m unittest design/brand/test_goldens.py'
         language: system
         pass_filenames: false
-        files: ^ui/(brand/|export/brand/|tokens/opendap\.tokens\.json$)
+        files: ^ui/(design/brand/|export/brand/|tokens/opendap\.tokens\.json$)
+      - id: ui-export-described
+        name: ui export/component.yaml lists every exported file (component.py --check, odw component validate)
+        entry: sh -c 'python3 ui/component.py --check && odw component validate ui/export'
+        language: system
+        pass_filenames: false
+        files: ^ui/(export/|component\.py$)
       - id: fonts-current
         name: ui fonts listed once (fonts/fonts.py --check, tests)
         entry: sh -c 'cd ui && python3 fonts/fonts.py --check && python3 -m unittest fonts/test_fonts.py'

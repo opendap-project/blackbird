@@ -60,7 +60,7 @@ The mark is two identical triangular pieces: the **O** pointing left (◁) and t
 - **Minimum size (screen, 1×):** mark 16 px (24 px recommended), wordmark 16 px, vertical lockup 48 px.
 - **Never** stretch, rotate, mirror, recolour or rebuild it, or move its pieces.
 
-The construction, the files (flat SVGs: one path, no transforms, strokes, arcs or text), the full usage rules and the generators are in [`brand/`](../../../brand/README.md). Status: approved by the maintainers on 2026-10-22.
+The construction, the files (flat SVGs: one path, no transforms, strokes, arcs or text), the full usage rules and the project's marks are in the [OpenDAP brand](https://github.com/opendap-project/workspace/blob/main/assets/brand/README.md); the construction engine and the lockups Blackbird ships are in [`design/brand/`](../../../design/brand/README.md). Status: approved by the maintainers on 2026-10-22.
 
 ## 16. Product renders
 

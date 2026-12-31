@@ -122,13 +122,13 @@ SPDX-FileCopyrightText = "2026 The OpenDAP Project"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 [[annotations]]
-path = ["ui/brand/**", "ui/export/brand/**"]
+path = ["ui/design/brand/**", "ui/export/brand/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 The OpenDAP Project"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 [[annotations]]
-path = "ui/brand/*.py"
+path = ["ui/design/brand/*.py", "ui/export/brand/engine/*.py"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 The OpenDAP Project"
 SPDX-License-Identifier = "GPL-3.0-or-later"

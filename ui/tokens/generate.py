@@ -7,6 +7,8 @@ opendap.tokens.json is the single source. This script writes, and nobody edits b
   ../export/slint/tokens.slint    `export global Tokens` for Blackbird OS (Slint)
   ../export/css/tokens.css        `:root` custom properties for web, documentation and OpenDAP Desktop
   ../docs/reference/tokens.md     the token reference: every token, its value, names and description
+  ../export/tokens/opendap.tokens.json   the source itself, published for consumers outside Blackbird
+                                         (the OpenDAP project brand generators read its colours)
 
 Names are the token path joined with "-": color.graphite.950 -> color-graphite-950,
 semantic.text.primary -> text-primary (the "semantic" prefix is dropped, as in the spec's CSS).
@@ -216,6 +218,7 @@ def generate():
         OUT / "slint" / "tokens.slint": slint_text,
         OUT / "css" / "tokens.css": css_text,
         REFERENCE: reference(source, version),
+        OUT / "tokens" / "opendap.tokens.json": SOURCE.read_text(),
     }
 
 
