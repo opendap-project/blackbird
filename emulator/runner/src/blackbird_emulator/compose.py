@@ -15,7 +15,7 @@ import tomllib
 
 from . import tomlw
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+ROOT = pathlib.Path(__file__).resolve().parents[3]
 SCHEMA = "opendap.device-description/v1"
 # The schemas of a model and of a layer's files, and the tables each file may hold (the schemas in
 # blackbird's schemas/ state the same; tests/test_compose.py keeps them in step).
@@ -110,7 +110,7 @@ def model_path(name):
         return p
     p = ROOT / "models" / f"{name}.toml"
     if not p.exists():
-        fail(f"no model {name!r} (see: odap-vdev models)")
+        fail(f"no model {name!r} (see: opendap emulator models)")
     return p
 
 

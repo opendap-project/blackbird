@@ -1,5 +1,5 @@
 // Keeps the virtual device's window above other windows, for QEMU's cocoa display, which has no
-// option for it (QEMU 11.1). odap-vdev builds this library with the system's clang and loads it
+// option for it (QEMU 11.1). opendap emulator builds this library with the system's clang and loads it
 // into QEMU only (DYLD_INSERT_LIBRARIES) when the window is asked to stay on top (the default).
 // It only sets the level of QEMU's own windows; it changes nothing else in QEMU.
 #import <AppKit/AppKit.h>

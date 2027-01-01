@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import reference  # noqa: E402
 
-TOP = """usage: odap-vdev [-h] COMMAND ...
+TOP = """usage: opendap emulator [-h] COMMAND ...
 
 positional arguments:
   COMMAND
@@ -47,8 +47,8 @@ class Reference(unittest.TestCase):
         self.assertIn("| [`x.schema.json`](../../schemas/x.schema.json) | X | `https://e/x` |", text)
 
     def test_commands_keep_the_help_verbatim(self):
-        text = reference.commands([("odap-vdev", TOP)])
-        self.assertIn("## `odap-vdev`\n\n```text\nusage: odap-vdev", text)
+        text = reference.commands([("opendap emulator", TOP)])
+        self.assertIn("## `opendap emulator`\n\n```text\nusage: opendap emulator", text)
 
 
 if __name__ == "__main__":

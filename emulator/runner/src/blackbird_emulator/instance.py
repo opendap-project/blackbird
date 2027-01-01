@@ -1,6 +1,6 @@
 """One running virtual device: its state folder, QEMU process, endpoints and management link.
 
-State lives in $XDG_STATE_HOME/opendap/vdev/<model>/ (not in a repository): the disk on top of
+State lives in $XDG_STATE_HOME/opendap/emulator/<model>/ (not in a repository): the disk on top of
 the image, firmware variables, the composed description, QMP socket, console and QEMU logs.
 """
 import json
@@ -14,7 +14,7 @@ import subprocess
 import sys
 import time
 
-from . import compose, macos, workspace
+from . import compose, macos, paths
 from .board import EMULATOR_RUN, TEST_POWER
 from . import qemu as qemu_
 from .qmp import Qmp
@@ -41,9 +41,9 @@ class Instance:
         self.model_name = model_name
         self.model = compose.load(compose.model_path(model_name))
         self.name = self.model["model"]["name"]
-        self.state = workspace.state_dir(model_name)
-        self.ssh_port = env_int("ODAP_SSH_PORT", 2222)
-        self.vnc_display = env_int("ODAP_VNC_DISPLAY", 0)
+        self.state = paths.state_dir(model_name)
+        self.ssh_port = env_int("OPENDAP_EMULATOR_SSH_PORT", 2222)
+        self.vnc_display = env_int("OPENDAP_EMULATOR_VNC_DISPLAY", 0)
 
     # Paths
     @property
@@ -61,14 +61,14 @@ class Instance:
     def disk(self): return self.state / "disk.qcow2"
 
     def image(self):
-        """The Blackbird OS disk image (rfcs 0009, os ADR 0014): ODAP_IMAGE; else the build output of a blackbird
-        checkout's os/ (workspace.blackbird_dir), when there is one (a maintainer's latest build); else the user's
+        """The Blackbird OS disk image (rfcs 0009, os ADR 0014): OPENDAP_IMAGE; else the build output of a blackbird
+        checkout's os/ (paths.blackbird_dir), when there is one (a maintainer's latest build); else the user's
         images, where released images go. Users need no toolkit and no checkout."""
-        if os.environ.get("ODAP_IMAGE"):
-            return pathlib.Path(os.environ["ODAP_IMAGE"]).expanduser()
+        if os.environ.get("OPENDAP_IMAGE"):
+            return pathlib.Path(os.environ["OPENDAP_IMAGE"]).expanduser()
         try:
-            built = workspace.blackbird_dir("os") / "image/mkosi.output"
-        except workspace.NotFound:
+            built = paths.blackbird_dir("os") / "image/mkosi.output"
+        except paths.NotFound:
             built = None
         return find_image(built, USER_IMAGES)
 
@@ -85,7 +85,7 @@ class Instance:
         try:
             image = str(self.image())
             image_present = pathlib.Path(image).is_file()
-        except workspace.NotFound as e:
+        except paths.NotFound as e:
             image, image_present = str(e), False
         return {
             "schema": "blackbird.emulator-status/v1",
@@ -101,7 +101,7 @@ class Instance:
             # building: a toolkit is rebuilding it (its <image>.building marker, rfcs 0009).
             "image": {"path": image, "present": image_present,
                       "building": pathlib.Path(image + ".building").exists()},
-            "dev_key": str(workspace.dev_key()),
+            "dev_key": str(paths.dev_key()),
             "console_log": str(self.console_log),
             "qemu_log": str(self.qemu_log),
             "state_dir": str(self.state),
@@ -118,7 +118,7 @@ class Instance:
         sockets = pathlib.Path.home() / ".ssh"
         sockets.mkdir(mode=0o700, exist_ok=True)
         mux = ["-o", "ControlMaster=auto", "-o", f"ControlPath={sockets}/odap-%C", "-o", "ControlPersist=60"]
-        return ["ssh", "-i", str(workspace.dev_key()), "-p", str(self.ssh_port), *SSH_OPTS, *mux, "root@127.0.0.1", "--", *command]
+        return ["ssh", "-i", str(paths.dev_key()), "-p", str(self.ssh_port), *SSH_OPTS, *mux, "root@127.0.0.1", "--", *command]
 
     def ssh(self, *command, check=True, capture=True):
         """Run on the device. ssh joins its arguments into one line for the remote shell, so pass
@@ -164,10 +164,10 @@ class Instance:
         display = ["-display", "dbus,p2p=yes,audiodev=snd0"]
         launcher = []
         # The window is the simulator window (viewer/, ADR 0001); QEMU's own window
-        # (ODAP_WINDOW=qemu) is the fallback, without the frame and the sidebar.
-        viewer = window and os.environ.get("ODAP_WINDOW") != "qemu" and build_viewer()
+        # (OPENDAP_EMULATOR_WINDOW=qemu) is the fallback, without the frame and the sidebar.
+        viewer = window and os.environ.get("OPENDAP_EMULATOR_WINDOW") != "qemu" and build_viewer()
         if window and not viewer:
-            zoom = "on" if os.environ.get("ODAP_WINDOW_ZOOM") == "fit" else "off"
+            zoom = "on" if os.environ.get("OPENDAP_EMULATOR_WINDOW_ZOOM") == "fit" else "off"
             if darwin:
                 display = ["-display", f"cocoa,zoom-to-fit={zoom}"]
                 qemu = self._app_bundle(qemu)
@@ -248,7 +248,7 @@ class Instance:
         device's system makes of it: the card in the socket and the USB devices on the port
         (QEMU), the charger and the battery (the board's battery model, test_power)."""
         if not self.pid():
-            raise InstanceError(f"{self.name} is not running (odap-vdev start)")
+            raise InstanceError(f"{self.name} is not running (opendap emulator start)")
         q = Qmp(self.qmp_socket)
         sd = any(b.get("qdev") == "sd0" and "inserted" in b for b in q.cmd("query-block"))
         usb = re.findall(r"ID: (\S+)", q.cmd("human-monitor-command", **{"command-line": "info usb"}) or "")
@@ -300,8 +300,8 @@ def find_image(built, user):
 USER_IMAGES = pathlib.Path(os.environ.get("XDG_DATA_HOME", pathlib.Path.home() / ".local/share")) / "opendap/images"
 
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-TOOL = ROOT / "bin/odap-vdev"
+ROOT = pathlib.Path(__file__).resolve().parents[3]
+TOOL = ROOT / "runner/bin/opendap-emulator"
 
 
 def build_viewer():
@@ -309,12 +309,12 @@ def build_viewer():
     None, with a note, if it cannot be built."""
     manifest = ROOT.parent / "Cargo.toml"
     if not shutil.which("cargo"):
-        print("odap-vdev: no cargo: using QEMU's own window (install Rust for the simulator window)", file=sys.stderr)
+        print("opendap emulator: no cargo: using QEMU's own window (install Rust for the simulator window)", file=sys.stderr)
         return None
     r = subprocess.run(["cargo", "build", "--release", "-q", "-p", "blackbird-emulator-viewer", "--manifest-path", str(manifest)],
                        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
     if r.returncode != 0:
-        print(f"odap-vdev: the simulator window did not build; using QEMU's own window:\n{r.stderr.strip()[-800:]}", file=sys.stderr)
+        print(f"opendap emulator: the simulator window did not build; using QEMU's own window:\n{r.stderr.strip()[-800:]}", file=sys.stderr)
         return None
     return str(ROOT.parent / "target/release/blackbird-emulator-viewer")
 

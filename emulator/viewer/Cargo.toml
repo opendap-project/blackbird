@@ -18,7 +18,7 @@ opendap-host-transports-ssh.workspace = true
 opendap-host-transports-emulator.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-# ODAP_VIEW_SNAPSHOT: the window saved as PNG.
+# OPENDAP_EMULATOR_SNAPSHOT: the window saved as PNG.
 png = "0.18"
 # The window: winit for the window level (kept on top), FemtoVG to draw.
 slint = { workspace = true, features = ["std", "compat-1-2", "backend-winit", "renderer-femtovg", "accessibility", "unstable-winit-030"] }

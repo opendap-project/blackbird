@@ -4,8 +4,8 @@ import sys
 import tempfile
 import unittest
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "lib"))
-from odap_vdev import instance  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "runner/src"))
+from blackbird_emulator import instance  # noqa: E402
 
 
 class FindImage(unittest.TestCase):

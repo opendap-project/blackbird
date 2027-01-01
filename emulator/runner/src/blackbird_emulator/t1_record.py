@@ -5,7 +5,7 @@ description's form (device/docs/specs/hardware-support.md §3). Their source is 
 `records/controls-and-status-led.toml` (opendap.controls-and-status-led/v1), read from t1's product export at the
 tag emulator/component.toml pins, found with `odw component export t1 product`:
 
-    PYTHONPATH=emulator/lib python3 -m odap_vdev.t1_record --check [--export DIR]
+    PYTHONPATH=emulator/runner/src python3 -m blackbird_emulator.t1_record --check [--export DIR]
 
 Exit status: 0 the layer states the record, 1 it differs, 2 the export cannot be read.
 """
@@ -15,7 +15,7 @@ import subprocess
 import sys
 import tomllib
 
-EMULATOR = pathlib.Path(__file__).resolve().parents[2]
+EMULATOR = pathlib.Path(__file__).resolve().parents[3]
 LAYER = EMULATOR / "layers" / "boards" / "virtual-t1-board.toml"
 RECORD = "records/controls-and-status-led.toml"
 SCHEMA = "opendap.controls-and-status-led/v1"

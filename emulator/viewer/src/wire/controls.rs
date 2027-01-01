@@ -29,8 +29,8 @@ pub(crate) fn sender(
                 .collect(),
         );
         std::thread::spawn(move || {
-            // ODAP_VIEW_TRACE=1: every control event, as sent, on stderr (window.log).
-            let trace = std::env::var_os("ODAP_VIEW_TRACE").is_some();
+            // OPENDAP_EMULATOR_TRACE=1: every control event, as sent, on stderr (window.log).
+            let trace = std::env::var_os("OPENDAP_EMULATOR_TRACE").is_some();
             for event in key_rx {
                 if trace {
                     eprintln!("blackbird-emulator-viewer: {event:?}");
@@ -91,7 +91,7 @@ pub(crate) fn press(
 pub(crate) fn mouse(ui: &View, press: &Press) {
     {
         let press = press.clone();
-        let trace = std::env::var_os("ODAP_VIEW_TRACE").is_some();
+        let trace = std::env::var_os("OPENDAP_EMULATOR_TRACE").is_some();
         ui.on_key(move |role, down| {
             if trace {
                 eprintln!("blackbird-emulator-viewer: key {role} {down}");
@@ -101,7 +101,7 @@ pub(crate) fn mouse(ui: &View, press: &Press) {
     }
     {
         let press = press.clone();
-        let trace = std::env::var_os("ODAP_VIEW_TRACE").is_some();
+        let trace = std::env::var_os("OPENDAP_EMULATOR_TRACE").is_some();
         ui.on_combo(move |down| {
             if trace {
                 eprintln!("blackbird-emulator-viewer: combo {down}");
@@ -125,7 +125,7 @@ pub(crate) fn host_keys(
         .map(|h| (h.key.clone(), h.role.clone()))
         .collect();
     let press = press.clone();
-    let trace = std::env::var_os("ODAP_VIEW_TRACE").is_some();
+    let trace = std::env::var_os("OPENDAP_EMULATOR_TRACE").is_some();
     ui.on_host_key(move |text, down| {
         if trace {
             eprintln!(

@@ -6,14 +6,14 @@ import tempfile
 import unittest
 from unittest import mock
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "lib"))
-from odap_vdev import macos, workspace  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "runner/src"))
+from blackbird_emulator import macos, paths  # noqa: E402
 
 
 class AppBundle(unittest.TestCase):
     def test_the_bundle_links_the_program_and_names_the_model(self):
         with tempfile.TemporaryDirectory() as d, \
-                mock.patch.object(macos.workspace, "blackbird_dir", side_effect=workspace.NotFound("none")):
+                mock.patch.object(macos.paths, "blackbird_dir", side_effect=paths.NotFound("none")):
             state = pathlib.Path(d)
             link = macos.app_bundle(state, "Virtual T1", "virtual-t1", "/usr/bin/true")
             app = state / "Virtual T1.app"

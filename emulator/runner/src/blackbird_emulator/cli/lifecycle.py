@@ -11,8 +11,8 @@ def start(args, inst):
     lan = inst.start(window=args.window, on_top=args.on_top, framed=args.frame)
     if lan:
         net = lan
-    elif os.environ.get("ODAP_NET") == "user":
-        net = "off (ODAP_NET=user; management link only)"
+    elif os.environ.get("OPENDAP_EMULATOR_NET") == "user":
+        net = "off (OPENDAP_EMULATOR_NET=user; management link only)"
     else:
         net = "none (management link only; odw vmnet install)"
     text = f"{inst.name} started; LAN: {net}"

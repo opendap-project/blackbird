@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/opendap-project/blackbird/blob/main/schemas/emulator-hardware.schema.json",
-  "title": "Emulator hardware state (odap-vdev hw --json)",
-  "description": "The virtual hardware's physical state, not what the device's system makes of it: the card in the socket and the USB devices on the port (QEMU), the charger and the battery (the board's battery model, test_power), and the faceplate (the board's adapter, blackbird-emulator-bsp-hw). The ranges here are the ones every setter accepts: odap-vdev, the board's emulator-settings and the adapter. Specification: emulator/docs/specs/virtual-devices.md \u00a74.",
+  "title": "Emulator hardware state (opendap emulator hw --json)",
+  "description": "The virtual hardware's physical state, not what the device's system makes of it: the card in the socket and the USB devices on the port (QEMU), the charger and the battery (the board's battery model, test_power), and the faceplate (the board's adapter, blackbird-emulator-bsp-hw). The ranges here are the ones every setter accepts: opendap emulator, the board's emulator-settings and the adapter. Specification: emulator/docs/specs/virtual-devices.md \u00a74.",
   "type": "object",
   "additionalProperties": false,
   "required": [

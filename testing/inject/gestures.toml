@@ -1,5 +1,5 @@
 # The gestures' defaults: how long a tap holds, how long a swipe lasts and in how many steps it
-# moves. inject (on the device) and odap-vdev input (from the host) read them from here.
+# moves. inject (on the device) and opendap emulator input (from the host) read them from here.
 tap_hold_ms = 80
 swipe_ms = 250
 swipe_steps = 20

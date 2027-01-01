@@ -3,8 +3,9 @@
 //! boot UI (`blackbird-apps-boot`) and the composer draw it from here, so the screen shows one image
 //! from the first frame to the interface.
 
-/// The official light vertical lockup (Blackbird UI design/brand/svg), never redrawn.
-const LOCKUP_SVG: &[u8] = include_bytes!(env!("OPENDAP_LOCKUP_SVG"));
+/// The official light vertical lockup (Blackbird UI design/brand/svg), never redrawn; build.rs checks
+/// it is there.
+const LOCKUP_SVG: &[u8] = include_bytes!("../../design/brand/svg/opendap-vertical-light.svg");
 /// The lockup's width as a share of the display's short side.
 pub const LOCKUP_SHARE: f32 = 0.40;
 /// The tokens the splash screen draws with, from Blackbird UI's published tokens

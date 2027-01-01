@@ -197,7 +197,7 @@ fn from_source(inp: &mut In, f: &Format, frames: usize) -> (usize, Vec<f32>) {
     }
 }
 
-/// The reads' tally, traced once a second (ODAP_VIEW_TRACE).
+/// The reads' tally, traced once a second (OPENDAP_EMULATOR_TRACE).
 fn count(inp: &mut In, asked: usize, given: usize) {
     let t = &mut inp.tally;
     t.calls += 1;

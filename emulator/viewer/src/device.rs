@@ -94,7 +94,7 @@ const ATTACH_WAIT: Duration = Duration::from_secs(20);
 const REBOOT_WAIT: Duration = Duration::from_secs(240);
 const STOP_WAIT: Duration = Duration::from_secs(60);
 /// How often the device is looked at: often while something is in flight, rarely otherwise
-/// (each look runs `odap-vdev`).
+/// (each look runs `opendap emulator`).
 const POLL_BUSY: Duration = Duration::from_millis(700);
 const POLL_IDLE: Duration = Duration::from_secs(4);
 /// While the board's events channel is up, the device is known to answer and the LED and the
@@ -124,9 +124,9 @@ fn latest_only(queue: &mut Vec<Job>, of: impl Fn(&Job) -> bool) {
 /// of the board's events (blackbird-emulator-bsp-hw), so nothing polls; reopened when the device restarts.
 fn watch_board(vd_dir: PathBuf, jobs: Sender<Job>, linked: Arc<AtomicBool>) {
     use std::io::{BufRead, BufReader};
-    let odap_vdev = vd_dir.join("bin/odap-vdev");
+    let blackbird_emulator = vd_dir.join("runner/bin/opendap-emulator");
     loop {
-        let child = std::process::Command::new(&odap_vdev)
+        let child = std::process::Command::new(&blackbird_emulator)
             // Opened for reading and writing, the FIFO never reports its end between two changes,
             // so none is lost while the reader would reopen it.
             .args([
@@ -215,7 +215,7 @@ impl Run {
         self.state.note_since = Some(Instant::now());
     }
 
-    /// `odap-vdev ui debug [on|off]`: the mode after the change, if any.
+    /// `opendap emulator ui debug [on|off]`: the mode after the change, if any.
     fn debug_ui(&self, set: Option<bool>) -> Option<bool> {
         let mut cmd = std::process::Command::new(self.vm.tool());
         cmd.args(["ui", "debug"]);

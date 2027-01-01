@@ -7,8 +7,8 @@ import tomllib
 import unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "lib"))
-from odap_vdev import t1_record  # noqa: E402
+sys.path.insert(0, str(HERE.parent / "runner/src"))
+from blackbird_emulator import t1_record  # noqa: E402
 
 LAYER = HERE.parent / "layers" / "boards" / "virtual-t1-board.toml"
 

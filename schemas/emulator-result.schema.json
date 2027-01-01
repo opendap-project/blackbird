@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/opendap-project/blackbird/blob/main/schemas/emulator-result.schema.json",
-  "title": "Emulator command result (odap-vdev COMMAND --json)",
-  "description": "What an odap-vdev command prints under --json when it has no schema of its own: the command, as its words, and the values it reports, each named by the command. Errors are opendap.error/v1. Specification: emulator/docs/specs/virtual-devices.md \u00a72 and \u00a78.",
+  "title": "Emulator command result (opendap emulator COMMAND --json)",
+  "description": "What an opendap emulator command prints under --json when it has no schema of its own: the command, as its words, and the values it reports, each named by the command. Errors are opendap.error/v1. Specification: emulator/docs/specs/virtual-devices.md \u00a72 and \u00a78.",
   "type": "object",
   "required": [
     "schema",

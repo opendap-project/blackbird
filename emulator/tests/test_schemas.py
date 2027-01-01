@@ -17,8 +17,8 @@ except ImportError:
     jsonschema = None
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "lib"))
-from odap_vdev import compose, instance  # noqa: E402
+sys.path.insert(0, str(HERE.parent / "runner/src"))
+from blackbird_emulator import compose, instance  # noqa: E402
 
 SCHEMAS = HERE.parents[1] / "schemas"
 FIXTURES = HERE / "fixtures/schemas"

@@ -8,7 +8,7 @@ from ..qmp import QmpError
 from .common import Out, in_display, qmp, result
 
 # Touch timing: a tap's hold, a swipe's duration and its steps, the same as inject's on the device.
-GESTURES = tomllib.loads((pathlib.Path(__file__).resolve().parents[4] / "testing/inject/gestures.toml").read_text())
+GESTURES = tomllib.loads((pathlib.Path(__file__).resolve().parents[5] / "testing/inject/gestures.toml").read_text())
 TAP_HOLD_MS = GESTURES["tap_hold_ms"]
 SWIPE_MS = GESTURES["swipe_ms"]
 SWIPE_STEPS = GESTURES["swipe_steps"]

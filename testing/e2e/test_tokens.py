@@ -25,7 +25,7 @@ class Tokens(unittest.TestCase):
                 tokens.colour("nope", pathlib.Path(f.name))
 
     def test_finds_its_folders_in_this_checkout(self):
-        self.assertTrue((tokens.folder("emulator") / "lib").is_dir())
+        self.assertTrue((tokens.folder("emulator") / "runner/src").is_dir())
 
     def test_a_folder_in_the_same_checkout(self):
         with tempfile.TemporaryDirectory() as d:

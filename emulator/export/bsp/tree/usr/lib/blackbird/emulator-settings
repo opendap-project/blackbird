@@ -1,5 +1,5 @@
 #!/bin/sh
-# The simulator's settings, kept across reboots: what the simulator window and odap-vdev set on the
+# The simulator's settings, kept across reboots: what the simulator window and opendap emulator set on the
 # virtual board (the debug UI mode, the battery, the charger, the light on the sensor) is a property
 # of this virtual device, as a real one keeps its battery charge and its light across a restart.
 # Each lands where it acts, which is tmpfs or a module's parameters and lasts one boot; this script

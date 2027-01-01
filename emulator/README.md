@@ -5,14 +5,16 @@ Virtual OpenDAP devices that run on a developer host with QEMU, as close to the 
 A virtual device is a **model** over **hardware layers**: a SoC, a board, a faceplate and HATs. Each layer brings the QEMU devices that stand in for its hardware and its part of the device description. The board hands that description to the guest, so one Blackbird OS image runs every model. [Specification](docs/specs/virtual-devices.md).
 
 ```sh
-bin/odap-vdev models                   # the models
-bin/odap-vdev start --window --wait    # run the virtual T1 in a window, kept on top (--no-on-top; --model picks another)
-bin/odap-vdev input tap 160 428        # touch; also input press ROLE [ROLE…] (combinations), screen capture, usb, sd
-bin/odap-vdev power battery 30         # the simulated battery and charger
-bin/odap-vdev reboot --mode debug      # a boot mode, once (reboot --list: the device's modes)
-bin/odap-vdev status --json            # state and endpoints, for other tools
-bin/odap-vdev stop
+opendap emulator models                  # the models
+opendap emulator start --window --wait   # run the virtual T1 in a window, kept on top (--no-on-top; --model picks another)
+opendap emulator input tap 160 428       # touch; also input press ROLE [ROLE…] (combinations), screen capture, usb, sd
+opendap emulator power battery 30        # the simulated battery and charger
+opendap emulator reboot --mode debug     # a boot mode, once (reboot --list: the device's modes)
+opendap emulator status --json           # state and endpoints, for other tools
+opendap emulator stop
 ```
+
+`opendap emulator` is the `opendap` CLI's developer plugin this root declares in its `tools.toml`; in a checkout without the CLI, run `runner/bin/opendap-emulator` the same way. Its variables are `OPENDAP_IMAGE`, `OPENDAP_DEV_KEY` and `OPENDAP_EMULATOR_*` ([specification](docs/specs/virtual-devices.md)).
 
 It needs a Blackbird OS `disk` image built with the virtual board's support package (`odw image build disk`) and the maintainer host tools (`public/tools/env/setup.sh`). For a LAN address, install socket_vmnet once with `odw vmnet install`.
 
@@ -20,7 +22,7 @@ It needs a Blackbird OS `disk` image built with the virtual board's support pack
 
 - `layers/` — hardware layers by kind (`soc/`, `boards/`, `faceplates/`)
 - `models/` — device models
-- `bin/odap-vdev`, `lib/odap_vdev/` — the tool and its modules
+- `runner/bin/opendap-emulator`, `runner/src/blackbird_emulator/` — the tool and its modules
 - `export/bsp/` — the virtual board's support package, included in Blackbird OS `disk` images by `odw image build disk`
 - `viewer/`, `audio/`, `qemu/display/` — the simulator window, its audio and QEMU's D-Bus display client (host crates); `bsp/hw/` — the board's own program in the guest. They build in the root's Cargo workspace (`blackbird-emulator-*`, RFC 0022)
 - `docs/` — requirements and specification

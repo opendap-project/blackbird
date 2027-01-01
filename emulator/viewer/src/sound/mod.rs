@@ -180,11 +180,12 @@ struct Shared {
     mono_doubled: bool,
 }
 
-/// ODAP_VIEW_TRACE: every stream event, and the input's reads once a second, on stderr
+/// OPENDAP_EMULATOR_TRACE: every stream event, and the input's reads once a second, on stderr
 /// (window.log), with the time since the window started: what QEMU did when sound stops.
 fn trace(what: std::fmt::Arguments) {
     static ON: std::sync::OnceLock<Option<Instant>> = std::sync::OnceLock::new();
-    if let Some(t0) = ON.get_or_init(|| std::env::var_os("ODAP_VIEW_TRACE").map(|_| Instant::now()))
+    if let Some(t0) =
+        ON.get_or_init(|| std::env::var_os("OPENDAP_EMULATOR_TRACE").map(|_| Instant::now()))
     {
         eprintln!(
             "blackbird-emulator-viewer: sound {:.3} {what}",

@@ -145,20 +145,20 @@ repos:
         entry: sh -c 'python3 device/fixtures/generate.py --check'
         language: system
         pass_filenames: false
-        files: ^(device/fixtures/|emulator/(layers|models)/|emulator/lib/odap_vdev/(compose|board|tomlw)\.py$)
+        files: ^(device/fixtures/|emulator/(layers|models)/|emulator/runner/src/blackbird_emulator/(compose|board|tomlw)\.py$)
       - id: t1-record
         name: the virtual T1's presses and status LED state the T1 record (t1 product export at the pinned tag)
-        entry: sh -c 'PYTHONPATH=emulator/lib python3 -m odap_vdev.t1_record --check'
+        entry: sh -c 'PYTHONPATH=emulator/runner/src python3 -m blackbird_emulator.t1_record --check'
         language: system
         pass_filenames: false
-        files: ^emulator/(component\.toml|layers/boards/virtual-t1-board\.toml|lib/odap_vdev/t1_record\.py)$
-      # The root's generated reference (crates, schemas, odap-vdev commands) and each component's CHANGELOG.
+        files: ^emulator/(component\.toml|layers/boards/virtual-t1-board\.toml|runner/src/blackbird_emulator/t1_record\.py)$
+      # The root's generated reference (crates, schemas, opendap emulator commands) and each component's CHANGELOG.
       - id: reference-current
         name: docs/reference and emulator commands reference generated (testing/reference.py --check)
         entry: sh -c 'python3 testing/test_reference.py -q && python3 testing/reference.py --check'
         language: system
         pass_filenames: false
-        files: ^(Cargo\.toml|.*/Cargo\.toml|schemas/|emulator/(bin/|lib/odap_vdev/cli/)|testing/(test_)?reference\.py|(emulator/)?docs/reference/)
+        files: ^(Cargo\.toml|.*/Cargo\.toml|schemas/|emulator/runner/(bin/|src/blackbird_emulator/cli/)|testing/(test_)?reference\.py|(emulator/)?docs/reference/)
       - id: changelog-current
         name: component CHANGELOGs current (odw docs changelog --check)
         entry: odw docs changelog . os ui emulator composer device shell services/audio --check

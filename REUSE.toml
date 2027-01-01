@@ -13,7 +13,7 @@ SPDX-License-Identifier = "MIT"
 # The root's Cargo workspace and the crates at the root (RFC 0022): programs under GPL-3.0-or-later,
 # the SDK crates others build on under MPL-2.0. ui/ and emulator/ license their crates in their own REUSE.toml.
 [[annotations]]
-path = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "check.toml", "apps/**", "composer/**", "testing/**"]
+path = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "check.toml", "tools.toml", "apps/**", "composer/**", "testing/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 The OpenDAP Project"
 SPDX-License-Identifier = "GPL-3.0-or-later"

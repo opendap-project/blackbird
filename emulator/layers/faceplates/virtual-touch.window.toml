@@ -1,6 +1,6 @@
 schema = "blackbird.emulator-layer-window/v1"
 
-# The front, as the simulator window draws it (odap-vdev frame; never in the device description):
+# The front, as the simulator window draws it (opendap emulator frame; never in the device description):
 # the cover glass fills the case's opening, the display's active area is centred under it, and the
 # front details sit where FPT-023 and FPT-024 put them, at the concept model's positions and sizes
 # (set by eye, UNVERIFIED). Millimetres from the device centre, y up (T1-021).

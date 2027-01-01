@@ -13,10 +13,10 @@ import png
 import tokens
 
 
-sys.path.insert(0, str(tokens.folder("emulator") / "lib"))
-from odap_vdev import compose  # noqa: E402
-from odap_vdev.instance import Instance  # noqa: E402
-from odap_vdev.qmp import Qmp  # noqa: E402
+sys.path.insert(0, str(tokens.folder("emulator") / "runner/src"))
+from blackbird_emulator import compose  # noqa: E402
+from blackbird_emulator.instance import Instance  # noqa: E402
+from blackbird_emulator.qmp import Qmp  # noqa: E402
 
 # The focus ring's colour (design system: the focus token), as the display shows it.
 RING = tokens.colour("focus")
@@ -33,7 +33,7 @@ class Device:
     def __init__(self, model="virtual-t1", out=Path("e2e-out")):
         self.inst = Instance(model)
         if not self.inst.pid():
-            sys.exit(f"e2e: {model} is not running (odap-vdev start)")
+            sys.exit(f"e2e: {model} is not running (opendap emulator start)")
         self.q = Qmp(self.inst.qmp_socket)
         self.controls = {k["role"]: k["qcode"] for k in compose.controls(self.inst.model) if k.get("qcode")}
         d = compose.display(self.inst.model) or {}

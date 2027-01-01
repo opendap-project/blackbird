@@ -1,0 +1,13 @@
+# The tools this root adds to the developers' umbrella command, opendap (command standard §3, §9).
+# The emulator graduated from the maintainers' tools (RFC 0017 §5): opendap emulator, from a checkout of this root.
+schema = "opendap.tools/v1"
+front = "opendap"
+
+[[tool]]
+name = "emulator"
+summary = "Run and drive virtual OpenDAP devices"
+entry = "emulator/runner/bin/opendap-emulator"
+audience = "developer"
+stability = "preview"
+replaces = "odap-vdev"
+probe = ["frame", "--json"]

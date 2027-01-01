@@ -207,7 +207,7 @@ pub struct Watch {
 impl Watch {
     /// `on_frame` gets each frame, on the watch's thread.
     pub fn start(vd_dir: PathBuf, on_frame: impl Fn(Frame) + Send + 'static) -> Watch {
-        let child = Command::new(vd_dir.join("bin/odap-vdev"))
+        let child = Command::new(vd_dir.join("runner/bin/opendap-emulator"))
             // Every process, so the Tasks tab can sort and act on any (about 10 kB a second, only
             // while a tab shows them); and, between frames, the simulated hardware's power once a
             // second (`@power` lines, the battery model's uevent and its chargers).
@@ -321,7 +321,7 @@ pub fn act(vd_dir: &std::path::Path, action: Action, p: &Process) -> Result<(), 
     if let Some(why) = action.refused(p) {
         return Err(why.into());
     }
-    let out = Command::new(vd_dir.join("bin/odap-vdev"))
+    let out = Command::new(vd_dir.join("runner/bin/opendap-emulator"))
         .args(["ssh", "--", &action.command(p)])
         .stdin(Stdio::null())
         .output()

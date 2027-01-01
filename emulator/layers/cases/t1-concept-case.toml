@@ -4,7 +4,7 @@
 # on the side walls. The body is the tentative 59.5 x 94.3 x 24 mm of t1 ADR 0003; radii, the bevel
 # and the keys' sizes come from the concept model and are set by eye (UNVERIFIED). Millimetres,
 # origin at the device centre, x across, y up, z towards the faceplate (T1-021). Only the
-# simulator window draws it (t1-concept-case.window.toml, odap-vdev frame); it never reaches the
+# simulator window draws it (t1-concept-case.window.toml, opendap emulator frame); it never reaches the
 # device description. The runner places the faceplate's controls from its keys.
 schema = "blackbird.emulator-layer/v1"
 

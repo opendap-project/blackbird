@@ -40,7 +40,7 @@ def remember(key, value):
 
 def running(inst):
     if not inst.pid():
-        raise InstanceError(f"{inst.name} is not running (odap-vdev start)")
+        raise InstanceError(f"{inst.name} is not running (opendap emulator start)")
 
 
 def qmp(inst):

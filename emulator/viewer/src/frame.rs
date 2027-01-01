@@ -1,6 +1,6 @@
 //! The front of the device, drawn once into a picture: the case (body, bevel, grip texture, keys
 //! on the side walls) and the faceplate (cover glass in the case's opening, display, front
-//! details), from `odap-vdev frame` (the case and faceplate layers). The geometry follows the
+//! details), from `opendap emulator frame` (the case and faceplate layers). The geometry follows the
 //! concept's 3D model: a squircle footprint (a superellipse of exponent `n` over 1.45 × the
 //! corner radius), the keys' silhouettes as its lathe and extrusions give them seen from the
 //! front. Millimetres in, pixels out; device coordinates have y up from the centre (T1-021).

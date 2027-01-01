@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/opendap-project/blackbird/blob/main/schemas/emulator-status.schema.json",
-  "title": "Emulator device status (odap-vdev status --json)",
+  "title": "Emulator device status (opendap emulator status --json)",
   "description": "One virtual device's state and where to reach it: its endpoints on the host, the disk image it boots, the development key and its logs. Written by the emulator's runner (instance.status); read by the opendap CLI's emulator transport. Specification: emulator/docs/specs/virtual-devices.md.",
   "type": "object",
   "additionalProperties": false,

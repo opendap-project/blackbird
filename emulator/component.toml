@@ -1,7 +1,7 @@
 # The virtual devices as a component: the releases they consume, each pinned to a tag (component export contract:
 # https://github.com/opendap-project/tools/blob/main/core/docs/specs/component-export.md, rule 2).
 # t1: the T1 product's export, whose controls and status LED record the virtual T1's board layer states
-# (presses, status_led; RFC 0024). Checked by odap_vdev.t1_record through `odw component export t1 product`.
+# (presses, status_led; RFC 0024). Checked by blackbird_emulator.t1_record through `odw component export t1 product`.
 
 [consumes]
 t1 = "v0.2.0"

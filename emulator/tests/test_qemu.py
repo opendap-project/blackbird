@@ -7,10 +7,10 @@ import sys
 import tempfile
 import unittest
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "lib"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "runner/src"))
 from unittest import mock  # noqa: E402
 
-from odap_vdev import qemu  # noqa: E402
+from blackbird_emulator import qemu  # noqa: E402
 
 
 def fake_qemu(folder, first_line):
@@ -46,11 +46,11 @@ class Arguments(unittest.TestCase):
                          "dbus,out.mixing-engine=off,in.fixed-settings=off,timer-period=5000")
 
     def test_no_lan_without_socket_vmnet_or_under_odap_net_user(self):
-        with mock.patch.dict(os.environ, {"ODAP_NET": "user"}):
+        with mock.patch.dict(os.environ, {"OPENDAP_EMULATOR_NET": "user"}):
             self.assertEqual(qemu.lan_prefix(["q"], "m"), (["q"], None))
-        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"ODAP_LAN_SOCKET": f"{d}/none"}), \
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"OPENDAP_EMULATOR_LAN_SOCKET": f"{d}/none"}), \
                 mock.patch.object(qemu.os, "access", return_value=False):
-            os.environ.pop("ODAP_NET", None)
+            os.environ.pop("OPENDAP_EMULATOR_NET", None)
             self.assertEqual(qemu.lan_prefix(["env", "q"], "m"), (["env", "q"], None))
 
     def test_the_lan_goes_through_socket_vmnet_with_the_board_s_mac(self):
@@ -60,8 +60,8 @@ class Arguments(unittest.TestCase):
             sock = socket.socket(socket.AF_UNIX)
             sock.bind(path)
             self.addCleanup(sock.close)
-            with mock.patch.dict(os.environ, {"ODAP_LAN_SOCKET": path}), mock.patch.object(qemu.os, "access", return_value=True):
-                os.environ.pop("ODAP_NET", None)
+            with mock.patch.dict(os.environ, {"OPENDAP_EMULATOR_LAN_SOCKET": path}), mock.patch.object(qemu.os, "access", return_value=True):
+                os.environ.pop("OPENDAP_EMULATOR_NET", None)
                 argv, lan = qemu.lan_prefix(["q"], "52:54:00:0d:a1:01")
                 self.assertEqual(qemu.lan_prefix(["q"], None), (["q"], None), "no LAN address, no LAN NIC")
         self.assertEqual(lan, path)

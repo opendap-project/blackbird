@@ -6,7 +6,7 @@
   docs/reference/crates.md              every crate of the Cargo workspace: name, folder, description
                                         (from `cargo metadata --no-deps`)
   docs/reference/schemas.md             every JSON Schema in schemas/: file, title, id
-  emulator/docs/reference/commands.md   odap-vdev and each of its commands, from their --help
+  emulator/docs/reference/commands.md   opendap emulator and each of its commands, from their --help
 
   testing/reference.py [--check]
 
@@ -67,7 +67,7 @@ def schemas(files):
 
 def commands(helps):
     """commands.md from [(command, help text)], the program's own first."""
-    out = [header("odap-vdev --help"), "# odap-vdev commands\n\n",
+    out = [header("opendap emulator --help"), "# opendap emulator commands\n\n",
            "The emulator's command line, as its `--help` gives it.\n"]
     for name, text in helps:
         out += [f"\n## `{name}`\n\n```text\n", text.rstrip() + "\n", "```\n"]
@@ -82,7 +82,7 @@ def cargo_packages():
 
 def vdev_helps():
     env = {**os.environ, "COLUMNS": HELP_COLUMNS, "LC_ALL": "C"}
-    program = [sys.executable, str(ROOT / "emulator/bin/odap-vdev")]
+    program = [sys.executable, str(ROOT / "emulator/runner/bin/opendap-emulator")]
 
     def run(*args):
         r = subprocess.run([*program, *args, "--help"], capture_output=True, text=True, env=env, check=True)
@@ -90,7 +90,7 @@ def vdev_helps():
 
     top = run()
     names = subcommands(top)
-    return [("odap-vdev", top)] + [(f"odap-vdev {n}", run(n)) for n in names]
+    return [("opendap emulator", top)] + [(f"opendap emulator {n}", run(n)) for n in names]
 
 
 def subcommands(top_help):

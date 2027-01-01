@@ -14,11 +14,11 @@ try:
 except ImportError:
     jsonschema = None
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "lib"))
-from odap_vdev import cli  # noqa: E402
-from odap_vdev import compose  # noqa: E402
-from odap_vdev.cli import reference  # noqa: E402
-from odap_vdev.instance import InstanceError  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "runner/src"))
+from blackbird_emulator import cli  # noqa: E402
+from blackbird_emulator import compose  # noqa: E402
+from blackbird_emulator.cli import reference  # noqa: E402
+from blackbird_emulator.instance import InstanceError  # noqa: E402
 
 RESULT = json.loads((pathlib.Path(__file__).resolve().parents[2] / "schemas/emulator-result.schema.json").read_text())
 
@@ -56,9 +56,9 @@ class Errors(unittest.TestCase):
         with mock.patch.object(cli, "run", side_effect=InstanceError("virtual-t1 is not running")):
             status, out, err = call(["status"])
         self.assertEqual(status, 1)
-        self.assertIn("odap-vdev: error device.unavailable: virtual-t1 is not running", err)
+        self.assertIn("opendap emulator: error device.unavailable: virtual-t1 is not running", err)
         self.assertIn("  hint: ", err)
-        self.assertIn("  fix: odap-vdev ", err)
+        self.assertIn("  fix: opendap emulator ", err)
         self.assertEqual(out, "")
 
     def test_under_json_the_error_is_a_document_on_stdout(self):
@@ -134,7 +134,7 @@ class FakeDevice:
 class Documents(unittest.TestCase):
     def run_json(self, argv, device, qmp=None):
         with mock.patch.object(cli, "Instance", return_value=device), \
-                mock.patch("odap_vdev.cli.common.Qmp", return_value=qmp or mock.Mock()), \
+                mock.patch("blackbird_emulator.cli.common.Qmp", return_value=qmp or mock.Mock()), \
                 mock.patch("time.sleep"):
             status, out, err = call([*argv, "--json"])
         self.assertEqual(status, 0, err)

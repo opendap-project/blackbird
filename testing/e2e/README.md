@@ -7,8 +7,8 @@ The composer's primitives driven on the virtual T1 as a person drives them, and 
 The virtual T1 running, with the UI primitives activity on screen:
 
 ```sh
-odap-vdev start
-odap-vdev ui activity ui-primitives
+opendap emulator start
+opendap emulator ui activity ui-primitives
 testing/e2e/run.py                       # every scenario
 testing/e2e/run.py --only keyboard       # one or a few
 ```

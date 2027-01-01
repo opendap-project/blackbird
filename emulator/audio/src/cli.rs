@@ -16,7 +16,7 @@ pub(crate) const USAGE: &str = "usage:
             (default 30) of nothing. With the simulator window open it asks the window (its
             view.sock, beside the QMP socket): QEMU's D-Bus display serves one client, and a
             second would displace the window. Without it, it attaches to QEMU itself (output
-            only). QMP serves one client per socket: use odap-vdev's (status: qmp).
+            only). QMP serves one client per socket: use opendap emulator's (status: qmp).
   analyze   format; per channel the sample peak, RMS, DC and samples at full scale; the loudest
             frequency; a sine's frequency, level, THD, THD+N (20 Hz-20 kHz) and SNR when the file
             carries one (on --from..--to, default its middle); --bands N log bands from 20 Hz to

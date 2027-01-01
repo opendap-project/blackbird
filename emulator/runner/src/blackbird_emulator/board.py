@@ -13,7 +13,7 @@ EMULATOR_RUN = "/run/blackbird/emulator"
 # The board's settings, kept across reboots (emulator-settings).
 SETTINGS_TOOL = "/usr/lib/blackbird/emulator-settings"
 
-HARDWARE_SCHEMA = pathlib.Path(__file__).resolve().parents[3] / "schemas/emulator-hardware.schema.json"
+HARDWARE_SCHEMA = pathlib.Path(__file__).resolve().parents[4] / "schemas/emulator-hardware.schema.json"
 
 
 def _ranges():

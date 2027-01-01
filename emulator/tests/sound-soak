@@ -38,9 +38,9 @@ import wave
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VDEV = ROOT / "bin/odap-vdev"
+VDEV = ROOT / "runner/bin/opendap-emulator"
 AUDIO = ROOT.parent / "target/release/blackbird-emulator-audio"
-STATE = Path.home() / ".local/state/opendap/vdev/virtual-t1"
+STATE = Path.home() / ".local/state/opendap/emulator/virtual-t1"
 
 
 def vdev(*args, **kw):

@@ -10,10 +10,10 @@ pub(crate) fn display(
     qmp: &std::path::Path,
 ) -> Arc<blackbird_emulator_qemu_display::Display> {
     let weak = ui.as_weak();
-    // ODAP_VIEW_FRAMES_LOG=FILE: one line per change the window receives (seconds since it opened,
+    // OPENDAP_EMULATOR_FRAMES_LOG=FILE: one line per change the window receives (seconds since it opened,
     // and the rectangle), to measure the window's own frame rate (odw motion measures the
     // device's). Off unless asked for.
-    let frames_log = std::env::var_os("ODAP_VIEW_FRAMES_LOG")
+    let frames_log = std::env::var_os("OPENDAP_EMULATOR_FRAMES_LOG")
         .and_then(|p| std::fs::File::create(p).ok())
         .map(|f| std::sync::Mutex::new(std::io::LineWriter::new(f)));
     let opened = std::time::Instant::now();
@@ -74,10 +74,10 @@ pub(crate) fn close_with(display: &Arc<blackbird_emulator_qemu_display::Display>
     });
 }
 
-/// ODAP_VIEW_SNAPSHOT=FILE.png: the window as drawn, saved once the device has drawn, for checks
+/// OPENDAP_EMULATOR_SNAPSHOT=FILE.png: the window as drawn, saved once the device has drawn, for checks
 /// without a person (an agent, a test) and with the host's screen locked.
 pub(crate) fn snapshot(ui: &View) {
-    if let Some(path) = std::env::var_os("ODAP_VIEW_SNAPSHOT") {
+    if let Some(path) = std::env::var_os("OPENDAP_EMULATOR_SNAPSHOT") {
         let weak = ui.as_weak();
         slint::Timer::single_shot(std::time::Duration::from_secs(3), move || {
             let Some(ui) = weak.upgrade() else { return };

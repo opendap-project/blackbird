@@ -1,6 +1,6 @@
 // The splash screen's lockup and the tokens it draws with are Blackbird UI's published outputs (its
 // brand file and export/css/tokens.css), found in this checkout's ui/ (blackbird-ui-build), never its
-// sources.
+// sources. src/lib.rs includes the lockup by its path in the root; this checks that it is there.
 use std::path::PathBuf;
 
 const LOCKUP: &str = "design/brand/svg/opendap-vertical-light.svg";
@@ -16,10 +16,6 @@ fn main() {
         "run the generators in ui/ (tokens/generate.py)",
     )
     .unwrap_or_else(|e| panic!("{e}"));
-    println!(
-        "cargo:rustc-env=OPENDAP_LOCKUP_SVG={}",
-        ui.join(LOCKUP).canonicalize().unwrap().display()
-    );
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap());
     blackbird_ui_build::tokens::write_rust_constants(
         &ui.join(TOKENS),

@@ -257,7 +257,7 @@ fn run(_: (i32, i32), _: &[(i32, i32)], _: i32) -> Result<(), Error> {
         code: "platform.unsupported",
         message: "inject runs on a Blackbird OS instance (Linux uinput)".into(),
         hint: "run it on the device or the virtual T1",
-        fix: "odap-vdev ssh -- inject --help",
+        fix: "opendap emulator ssh -- inject --help",
         status: 2,
     })
 }

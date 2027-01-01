@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import sys
 
-from . import workspace
+from . import paths
 
 
 def app_bundle(state, name, model_name, program):
@@ -20,10 +20,10 @@ def app_bundle(state, name, model_name, program):
     link = app / "Contents/MacOS" / exe
     link.symlink_to(program)
     # The OpenDAP app icon from Blackbird UI's brand export, not QEMU's generic one; without the
-    # export (no checkout, no ODAP_BLACKBIRD_DIR) the window keeps QEMU's.
+    # export (no checkout) the window keeps QEMU's.
     try:
-        icon = workspace.blackbird_dir("ui") / "export/brand/opendap-app.icns"
-    except workspace.NotFound:
+        icon = paths.blackbird_dir("ui") / "export/brand/opendap-app.icns"
+    except paths.NotFound:
         icon = None
     if icon and icon.is_file():
         (app / "Contents/Resources").mkdir(parents=True, exist_ok=True)
@@ -53,14 +53,14 @@ def window_on_top_library():
     system's clang once per source and kept in the cache; None, with a note, if it cannot be."""
     src = pathlib.Path(__file__).resolve().parents[2] / "host/macos/window-on-top.m"
     digest = hashlib.sha256(src.read_bytes()).hexdigest()[:16]
-    out = pathlib.Path(os.environ.get("XDG_CACHE_HOME", pathlib.Path.home() / ".cache")) / f"opendap/vdev/window-on-top-{digest}.dylib"
+    out = pathlib.Path(os.environ.get("XDG_CACHE_HOME", pathlib.Path.home() / ".cache")) / f"opendap/emulator/window-on-top-{digest}.dylib"
     if out.is_file():
         return str(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     r = subprocess.run(["clang", "-dynamiclib", "-fobjc-arc", "-framework", "AppKit", "-O2", "-o", str(out), str(src)],
                        capture_output=True, text=True)
     if r.returncode != 0:
-        print(f"odap-vdev: the window cannot stay on top (clang: {r.stderr.strip() or r.returncode}); "
+        print(f"opendap emulator: the window cannot stay on top (clang: {r.stderr.strip() or r.returncode}); "
               "install the Xcode command-line tools", file=sys.stderr)
         return None
     return str(out)

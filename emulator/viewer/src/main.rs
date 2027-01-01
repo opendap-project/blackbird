@@ -1,13 +1,13 @@
 //! `blackbird-emulator-viewer`: the simulator window of a virtual device (emulator ADR 0001).
 //!
 //! It shows the guest's display over QEMU's D-Bus display (blackbird-emulator-qemu-display, ADR 0002), framed
-//! by the device as `odap-vdev frame` describes it, and sends the device's controls with real
+//! by the device as `opendap emulator frame` describes it, and sends the device's controls with real
 //! presses and releases, so long presses and combinations work as on the hardware. Everything it
 //! does to the device goes through the OpenDAP CLI's crates, the use cases `opendap` and OpenDAP
 //! Desktop share: the controls over a held QMP session (opendap-host-transports-emulator `LiveKeys`), the rest
 //! on a worker thread (src/device.rs).
 //!
-//! Started by `odap-vdev start --window`; it ends when the device stops.
+//! Started by `opendap emulator start --window`; it ends when the device stops.
 
 use blackbird_platform::cli::{Error, Spec};
 use std::{
@@ -203,7 +203,7 @@ fn source_key(s: &sound::InSource) -> String {
 const CLI: Spec = Spec {
     name: "blackbird-emulator-viewer",
     summary: "the virtual device's window: its display, faceplate and controls, from QEMU",
-    usage: "usage: blackbird-emulator-viewer --frame FRAME.json --qmp SOCKET --checkout VIRTUAL_DEVICES_DIR [--name NAME] [--no-frame] [--no-on-top] [--input-direct]\n\nodap-vdev start opens it; run it by hand only to debug the window.",
+    usage: "usage: blackbird-emulator-viewer --frame FRAME.json --qmp SOCKET --checkout EMULATOR_DIR [--name NAME] [--no-frame] [--no-on-top] [--input-direct]\n\nopendap emulator start opens it; run it by hand only to debug the window.",
     dry_run: true,
     json: false,
     flags: &[

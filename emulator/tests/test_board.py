@@ -14,8 +14,8 @@ except ImportError:
     jsonschema = None
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "lib"))
-from odap_vdev import board, compose, instance  # noqa: E402
+sys.path.insert(0, str(HERE.parent / "runner/src"))
+from blackbird_emulator import board, compose, instance  # noqa: E402
 
 BSP = HERE.parent / "export/bsp/tree"
 SETTINGS = (BSP / "usr/lib/blackbird/emulator-settings").read_text()
@@ -47,7 +47,7 @@ class Network(unittest.TestCase):
     def test_the_network_files_match_the_board_s_addresses(self):
         net = compose.network(compose.load(compose.model_path("virtual-t1")))
         folder = BSP / "usr/lib/systemd/network"
-        for name, key in (("10-virtual-management.network", "management_mac"), ("10-virtual-lan.network", "lan_mac")):
+        for name, key in (("10-emulator-management.network", "management_mac"), ("10-emulator-lan.network", "lan_mac")):
             with self.subTest(name=name):
                 self.assertIn(f"MACAddress={net[key]}\n", (folder / name).read_text())
 

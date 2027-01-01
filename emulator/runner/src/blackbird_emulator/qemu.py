@@ -54,11 +54,11 @@ def lan_prefix(qemu, mac):
     started by socket_vmnet_client, which passes the connection as fd 3. `qemu` is the command
     that runs QEMU (its launcher words, then the program); `mac` is the board's LAN address (its
 [network] lan_mac), and without one there is no LAN NIC."""
-    if os.environ.get("ODAP_NET") == "user" or not mac:
+    if os.environ.get("OPENDAP_EMULATOR_NET") == "user" or not mac:
         return list(qemu), None
     client = "/opt/socket_vmnet/bin/socket_vmnet_client"
     client = client if os.access(client, os.X_OK) else None
-    socks = ([os.environ["ODAP_LAN_SOCKET"]] if os.environ.get("ODAP_LAN_SOCKET") else []) + \
+    socks = ([os.environ["OPENDAP_EMULATOR_LAN_SOCKET"]] if os.environ.get("OPENDAP_EMULATOR_LAN_SOCKET") else []) + \
         sorted(str(p) for p in pathlib.Path("/var/run").glob("socket_vmnet.bridged.*")) + ["/var/run/socket_vmnet"]
     sock = next((s for s in socks if pathlib.Path(s).is_socket()), None)
     if client and sock:

@@ -13,8 +13,8 @@ try:
 except ImportError:  # the runner needs no third-party module; only this check does
     jsonschema = None
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "lib"))
-from odap_vdev import compose  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "runner/src"))
+from blackbird_emulator import compose  # noqa: E402
 
 EMULATOR = pathlib.Path(__file__).resolve().parent.parent
 SCHEMAS = EMULATOR.parent / "schemas"

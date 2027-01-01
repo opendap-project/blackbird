@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/opendap-project/blackbird/blob/main/schemas/emulator-layer-window.schema.json",
   "title": "Emulator hardware layer: what the simulator window draws (emulator/layers/<kind>/<id>.window.toml)",
-  "description": "The case's body and keys, and the faceplate's front, as the simulator window draws them (odap-vdev frame). Millimetres from the device centre, y up (T1-021). Specification: emulator/docs/specs/virtual-devices.md \u00a72 and \u00a74.",
+  "description": "The case's body and keys, and the faceplate's front, as the simulator window draws them (opendap emulator frame). Millimetres from the device centre, y up (T1-021). Specification: emulator/docs/specs/virtual-devices.md \u00a72 and \u00a74.",
   "type": "object",
   "additionalProperties": false,
   "required": [

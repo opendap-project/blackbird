@@ -1,4 +1,4 @@
-# The case as the simulator window draws it (odap-vdev frame).
+# The case as the simulator window draws it (opendap emulator frame).
 schema = "blackbird.emulator-layer-window/v1"
 
 [case]
