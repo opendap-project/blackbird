@@ -5,7 +5,8 @@
 primitives activity on screen (emulator/runner/bin/opendap-emulator ui activity ui-primitives). Prints each scenario's result
 and the matrix cases it covers, saves the captures, report.json and check-result.json (an
 opendap.check-result/v1 document, one result per scenario, id e2e/<scenario>, level V3, for the
-verification matrix to collect) in --out, and exits 1 when one failed.
+verification matrix to collect) in --out, and exits 1 when one failed. The scenarios run with the
+debug UI mode off, its switch put back afterwards: they check what the product draws.
 
 --boot is the release stage's VM boot assertion (boot.py): it starts the device when it is not running,
 checks that the image boots, deploys the system extension from this checkout (opendap deploy
@@ -102,8 +103,29 @@ def boot_step(model, log):
     return entry, inst, started
 
 
+# The debug UI mode's switch (composer spec, debug UI mode, SYS-070). The mode is off by default on a
+# product, and the scenarios check what the product draws (a frosted scrim, a tinted icon, a hidden
+# ring); the virtual board turns it on by default (its composer drop-in), so the run turns it off and
+# puts the switch back as it found it. The blueprint scenario turns it on and off itself.
+DEBUG_UI = "/run/blackbird/debug/ui"
+
+
 def scenarios_report(chosen, d, log):
-    """Runs each chosen scenario on the device `d`: one report entry each, printed as it ends."""
+    """Runs each chosen scenario on the device `d`, with the debug UI mode off: one report entry each,
+    printed as it ends. The mode's switch is put back afterwards (removed when there was none, so the
+    board's default holds again)."""
+    if d is None:
+        return []
+    was = d.ssh(f"cat {DEBUG_UI} 2>/dev/null").strip()
+    d.ssh(f"mkdir -p {DEBUG_UI.rsplit('/', 1)[0]} && echo 0 > {DEBUG_UI}")
+    time.sleep(0.5)
+    try:
+        return run_scenarios(chosen, d, log)
+    finally:
+        d.ssh(f"echo {was} > {DEBUG_UI}" if was in ("0", "1") else f"rm -f {DEBUG_UI}")
+
+
+def run_scenarios(chosen, d, log):
     report = []
     for name, run, cases in chosen:
         t = time.monotonic()

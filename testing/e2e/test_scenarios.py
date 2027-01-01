@@ -5,8 +5,10 @@
 matrix cases it covers, and the check-result run.py writes follows opendap.check-result/v1's shape."""
 
 import inspect
+import os
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -42,6 +44,35 @@ class Scenarios(unittest.TestCase):
                                           "variant": "virtual-t1"})
         self.assertEqual([r["verdict"] for r in doc["results"]], ["pass", "fail"])
         self.assertEqual(doc["results"][1]["message"], "x")
+
+    def test_scenarios_run_with_the_debug_ui_mode_off_and_the_switch_back(self):
+        class Fake:
+            def __init__(self, switch):
+                self.switch, self.seen, self.commands = switch, None, []
+
+            def ssh(self, command):
+                self.commands.append(command)
+                if command.startswith("cat "):
+                    return self.switch or ""
+                if "echo 0 >" in command:
+                    self.switch = "0"
+                elif command.startswith("echo "):
+                    self.switch = command.split()[1]
+                elif command.startswith("rm -f "):
+                    self.switch = None
+                return ""
+
+        def scenario(d):
+            d.seen = d.switch
+            return []
+
+        for before in (None, "0", "1"):
+            d = Fake(before)
+            with mock.patch.object(run.time, "sleep"), open(os.devnull, "w") as log:
+                report = run.scenarios_report([("s", scenario, ["c"])], d, log)
+            self.assertEqual(d.seen, "0", "the scenarios see the debug UI mode off")
+            self.assertEqual(d.switch, before, "the switch is put back as it was")
+            self.assertEqual(report[0]["failed"], [])
 
 
 if __name__ == "__main__":
