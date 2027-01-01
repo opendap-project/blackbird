@@ -15,7 +15,7 @@ testing/e2e/run.py --only keyboard       # one or a few
 
 Each run prints one line per scenario (`ok` or `FAIL`, the matrix cases, the time) and what failed, saves every capture in `--out` (default `target/e2e/`) with `report.json` and `check-result.json` (`opendap.check-result/v1`: one result per scenario, id `e2e/<scenario>`, level V3, which `odw verify collect` joins into the primitives matrix), and exits 1 when a scenario failed.
 
-Before a release, `odw check --stage release` runs them with `--boot --json`: the run starts the virtual T1 when it is not running and checks that the image boots (result `e2e/boot`: the management link answers, the system reaches `running` with no failed unit, `blackbird-composer` is active), puts the activity on screen, runs every scenario, then puts the product back and stops the device it started; the check-result goes to stdout.
+Before a release, `odw check --stage release` runs them with `--boot --json`: the run starts the virtual T1 when it is not running and checks that the image boots (result `e2e/boot`: the management link answers, the system reaches `running` with no failed unit, the system's development extension deploys from this checkout with the host CLI's `opendap deploy --extension system`, since the image carries no composer, and `blackbird-composer` is then active), puts the activity on screen, runs every scenario, then puts the product back and stops the device it started; the check-result goes to stdout.
 
 ## How it works
 

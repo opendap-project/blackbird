@@ -8,7 +8,8 @@ opendap.check-result/v1 document, one result per scenario, id e2e/<scenario>, le
 verification matrix to collect) in --out, and exits 1 when one failed.
 
 --boot is the release stage's VM boot assertion (boot.py): it starts the device when it is not running,
-checks that the image boots (result e2e/boot), puts the activity on screen, runs the scenarios, then
+checks that the image boots, deploys the system extension from this checkout (opendap deploy
+--extension system) and checks the composer (result e2e/boot), puts the activity on screen, runs the scenarios, then
 puts the product back and stops the device it started. --json prints the check-result on stdout (the
 check.toml step emits it) and the progress on stderr.
 
