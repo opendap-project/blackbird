@@ -82,6 +82,13 @@ repos:
         language: system
         pass_filenames: false
         files: ^(os/image/|os/tests/test_modules\.py$|emulator/export/bsp/)
+      # The slim step finds its one rule set, built directly or included by a derivative.
+      - id: image-slim
+        name: os image slim step finds the dpkg filters in either layout (tests/test_slim.py)
+        entry: sh -c 'python3 os/tests/test_slim.py -q'
+        language: system
+        pass_filenames: false
+        files: ^(os/image/mkosi\.conf\.d/40-slim/|os/tests/test_slim\.py$)
       # The Debian mirror has one source, mkosi.conf: every apt source the image installs names it.
       - id: image-mirror
         name: os image mirror single source (tests/test_sources.py)

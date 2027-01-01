@@ -1,0 +1,39 @@
+#!/bin/sh
+# Apply the image's dpkg path filters to files that dpkg did not filter: mkosi unpacks the essential packages
+# with dpkg-deb before dpkg and its configuration take part, as mmdebstrap does, so this cleans up after them
+# the same way. One rule set, the file dpkg uses: mkosi.sandbox/etc/dpkg/dpkg.cfg.d/01-blackbird-slim beside
+# this script, which mkosi copies into its sandbox at /etc/dpkg/dpkg.cfg.d/. The script runs in that sandbox
+# (no .chroot suffix), with the image at $BUILDROOT, so it finds the rules whether os/image is built directly
+# or included by a derivative, whose folder is $SRCDIR. The last matching rule wins, as in dpkg.
+# BLACKBIRD_SLIM_RULES names another rules file, for the tests only.
+set -eu
+# On failure, one line on stderr: the step that failed and what to run (command standard §5, hooks).
+step=start
+on_exit() {
+  rc=$?
+  [ "$rc" = 0 ] || echo "slim.postinst: $step failed (exit $rc); check the rules file named above, then rebuild: odw image build disk" >&2
+}
+trap on_exit EXIT
+step="reading the dpkg path filters"
+rules="${BLACKBIRD_SLIM_RULES:-/etc/dpkg/dpkg.cfg.d/01-blackbird-slim}"
+[ -r "$rules" ] || { echo "slim: $rules not found" >&2; exit 1; }
+root="${BUILDROOT:?mkosi sets BUILDROOT to the image being built}"
+
+filtered() {
+  verdict=keep
+  while IFS='=' read -r rule glob; do
+    case "$rule" in path-exclude|path-include) ;; *) continue ;; esac
+    # shellcheck disable=SC2254 # the glob is the rule's own pattern
+    case "$1" in $glob) [ "$rule" = path-exclude ] && verdict=drop || verdict=keep ;; esac
+  done < "$rules"
+  [ "$verdict" = drop ]
+}
+
+step="removing the filtered files"
+roots="$(sed -n 's#^path-exclude=\(/usr/share/[^/*]*\)/.*#\1#p' "$rules" | sort -u | sed "s#^#$root#")"
+# shellcheck disable=SC2086 # one root per word
+find $roots \( -type f -o -type l \) 2>/dev/null | while read -r f; do
+  if filtered "${f#"$root"}"; then rm -f "$f"; fi
+done
+# shellcheck disable=SC2086
+find $roots -depth -type d -empty -delete 2>/dev/null || true
