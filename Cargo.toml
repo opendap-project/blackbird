@@ -58,10 +58,10 @@ blackbird-ui-splash = { path = "ui/splash" }
 blackbird-emulator-qemu-display = { path = "emulator/qemu/display" }
 # The host root's crates (RFC 0017 §3, opendap-host-*): the use cases and adapters `opendap` and OpenDAP Desktop
 # run, consumed as published, never from a checkout's sources.
-opendap-host-model = { git = "https://github.com/opendap-project/host", rev = "9d9d519" }
-opendap-host-core = { git = "https://github.com/opendap-project/host", rev = "9d9d519" }
-opendap-host-transports-ssh = { git = "https://github.com/opendap-project/host", rev = "9d9d519" }
-opendap-host-transports-emulator = { git = "https://github.com/opendap-project/host", rev = "9d9d519" }
+opendap-host-model = { git = "https://github.com/opendap-project/host", tag = "v0.2.0" }
+opendap-host-core = { git = "https://github.com/opendap-project/host", tag = "v0.2.0" }
+opendap-host-transports-ssh = { git = "https://github.com/opendap-project/host", tag = "v0.2.0" }
+opendap-host-transports-emulator = { git = "https://github.com/opendap-project/host", tag = "v0.2.0" }
 # The host's audio, to play the device's output and record its input (CoreAudio, ALSA, PulseAudio).
 cpal = "0.18.2"
 # QEMU's D-Bus display, peer to peer (no bus daemon).
