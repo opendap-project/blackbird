@@ -15,6 +15,8 @@ testing/e2e/run.py --only keyboard       # one or a few
 
 Each run prints one line per scenario (`ok` or `FAIL`, the matrix cases, the time) and what failed, saves every capture in `--out` (default `target/e2e/`) with `report.json` and `check-result.json` (`opendap.check-result/v1`: one result per scenario, id `e2e/<scenario>`, level V3, which `odw verify collect` joins into the primitives matrix), and exits 1 when a scenario failed.
 
+Before a release, `odw check --stage release` runs them with `--boot --json`: the run starts the virtual T1 when it is not running and checks that the image boots (result `e2e/boot`: the management link answers, the system reaches `running` with no failed unit, `blackbird-composer` is active), puts the activity on screen, runs every scenario, then puts the product back and stops the device it started; the check-result goes to stdout.
+
 ## How it works
 
 | File | Purpose |
@@ -23,6 +25,7 @@ Each run prints one line per scenario (`ok` or `FAIL`, the matrix cases, the tim
 | `tokens.py` | Other repositories' checkouts (`ODAP_<NAME>_DIR` or the workspace's `repos.tsv`), and the design tokens the scenarios look for on the display (the focus ring's colour), read from Blackbird UI's published `export/css/tokens.css`; `test_tokens.py` checks them |
 | `png.py` | The display's captures read with the standard library only, and where a colour sits in them (the focus ring is the focus token's colour) |
 | `scenarios/` | The scenarios, each a function that returns what failed, one module per family (`navigation`, `display`, `controls`, `system`, and the helpers in `common`), and `ALL` in `__init__.py`: their order and the matrix cases each covers; `test_scenarios.py` checks, without a device, that `ALL` lists each once |
+| `boot.py` | The release stage's boot assertion and what it puts back; `test_boot.py` checks it against a fake device |
 | `run.py` | Runs them and reports |
 
 What a scenario checks is what the display shows (the ring's place, the share of the display lit or drawn as a blueprint), never the code's state: the same evidence a person verifying by hand would take.

@@ -130,10 +130,16 @@ repos:
         files: ^testing/e2e/(tokens|test_tokens|device)\.py$
       - id: e2e-scenarios
         name: the e2e scenarios listed once with their cases; run.py's check-result (test_scenarios.py)
-        entry: sh -c 'python3 testing/e2e/test_scenarios.py -q'
+        entry: sh -c 'python3 testing/e2e/test_scenarios.py -q && python3 testing/e2e/test_boot.py -q'
         language: system
         pass_filenames: false
-        files: ^testing/e2e/(scenarios/|run\.py$|test_scenarios\.py$)
+        files: ^testing/e2e/(scenarios/|run\.py$|boot\.py$|test_(scenarios|boot)\.py$)
+      - id: derivative-check
+        name: the release stage's derivative build check, without the build VM (testing/derivative/test_check.py)
+        entry: sh -c 'python3 testing/derivative/test_check.py -q'
+        language: system
+        pass_filenames: false
+        files: ^testing/derivative/
       - id: bench-budgets
         name: every UI benchmark's budget valid (testing/benches/budgets.py --check, tests)
         entry: sh -c 'python3 testing/benches/test_budgets.py -q && python3 testing/benches/budgets.py --check'

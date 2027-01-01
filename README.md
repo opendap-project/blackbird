@@ -7,7 +7,7 @@
 | [`docs/`](docs/README.md) | Blackbird OS system software: requirements (SYS), ADRs and the specifications that span its parts; a part's own specification sits in its folder (`composer/docs/`, `device/docs/`, `ui/docs/`, `services/audio/docs/`, `shell/docs/`) |
 | `apps/` | The programs: `boot`, `player`, `statusled`, `testbed` |
 | `composer/`, `platform/`, `device/`, `bus/model`, `services/audio/analysis` | The composer, the platform contract, the device model, the bus model and the audio measurements |
-| `testing/` | `inject`, the test instrumentation deployed in the development extension only; `e2e/`, the end-to-end scenarios on a running device; the primitives matrix's checks |
+| `testing/` | `inject`, the test instrumentation deployed in the development extension only; `e2e/`, the end-to-end scenarios on a running device; `derivative/`, the release stage's build of the devkit's derivative template; the primitives matrix's checks |
 | `schemas/` | The schemas Blackbird publishes |
 | `shell/` | The OS Shell's specification drafts (not designed yet) |
 | [`ui/`](ui/README.md) | Blackbird UI, the user interface of Blackbird OS: **Engineered Matter**, the OpenDAP design system, with its tokens, OpenDAP Icons, guidelines and components ([spec](ui/docs/specs/design-system.md)), the templates the host renders, and the dynamic components contributed through the registry (including those from HATs) |

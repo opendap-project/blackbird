@@ -28,3 +28,23 @@ paths = ["**/*.rs", "**/Cargo.toml", "Cargo.lock", "rust-toolchain.toml"]
 name = "noindex"
 run = ["odw", "noindex", "--apply"]
 paths = ["**/*.rs", "**/Cargo.toml", "Cargo.lock", "rust-toolchain.toml"]
+
+# Before a release (odw check --stage release: the full steps, then these), on the maintainer's host: the image,
+# a boot of it on the virtual T1 with every end-to-end scenario, and a derivative built from the devkit's template.
+# The two checks print opendap.check-result/v1 for the verification matrices (composer/verification/matrix.md
+# takes the e2e/<scenario> results; the evidence stays in target/).
+[[stage.release]]
+name = "image-disk"
+run = ["odw", "image", "build", "disk"]
+
+[[stage.release]]
+name = "vm-boot-e2e"
+run = ["python3", "testing/e2e/run.py", "--boot", "--json", "--out", "target/e2e"]
+emits = "check-result"
+verifies = ["OS-016"]
+
+[[stage.release]]
+name = "derivative"
+run = ["python3", "testing/derivative/check.py", "--json"]
+emits = "check-result"
+verifies = ["OS-028"]
