@@ -14,6 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run  # noqa: E402
 import scenarios  # noqa: E402
+import test_boot  # noqa: E402
 from scenarios import common, controls, display, navigation, system  # noqa: E402
 
 
@@ -61,6 +62,9 @@ class Scenarios(unittest.TestCase):
                 elif command.startswith("rm -f "):
                     self.switch = None
                 return ""
+
+            def capture(self, name, settle):
+                return test_boot.screen("activity")  # the activity already on screen
 
         def scenario(d):
             d.seen = d.switch

@@ -46,6 +46,47 @@ def deployed(calls, failure=None):
     return deploy
 
 
+BG = (0x11, 0x13, 0x15)
+
+
+def screen(kind, w=40, h=200):
+    """A display of `kind`: black (a hand-over), splash (plain background under the status bar, the lockup
+    below the band), fading (the splash half gone), or a screen of the activity (a header in its band); the
+    status bar's clock differs by `kind` too, so only the band can tell them apart."""
+    rows = []
+    for y in range(h):
+        if kind == "black":
+            px = (0, 0, 0)
+        elif y < boot.SPLASH_BAND[0]:
+            px = (200, 200, 200) if y % 5 == 0 else BG  # the status bar's text
+        elif kind == "splash":
+            px = (240, 240, 240) if y > 170 and y % 3 == 0 else BG
+        elif kind == "fading":
+            px = (60, 60, 60) if 40 <= y < 60 else BG
+        else:
+            px = (230, 230, 230) if 40 <= y < 60 else BG  # the header's title
+        rows.append(bytes(px) * w)
+    return boot.png.Image(w, h, 3, rows)
+
+
+class Clock:
+    """A clock that moves one second per capture."""
+    def __init__(self):
+        self.t = 0.0
+
+    def __call__(self):
+        return self.t
+
+
+def captures(kinds, clock):
+    seq = iter(kinds)
+
+    def capture():
+        clock.t += 1
+        return screen(next(seq, kinds[-1]))
+    return capture
+
+
 class Boot(unittest.TestCase):
     def test_a_stopped_device_is_started_deployed_and_a_clean_boot_passes(self):
         inst = FakeInstance()
@@ -101,6 +142,22 @@ class Boot(unittest.TestCase):
             boot.teardown(inst, "virtual-t1", started=True, activity_set=False)
             act.assert_called_once()
             self.assertEqual(inst.calls, ["stop"])
+
+    def test_the_splash_screen_is_told_by_its_plain_band(self):
+        self.assertTrue(boot.splash(screen("splash"), BG))
+        self.assertFalse(boot.splash(screen("activity"), BG))
+
+    def test_the_wait_ends_once_the_activity_replaced_the_splash_and_holds_still(self):
+        clock = Clock()
+        kinds = ["black", "splash", "splash", "splash", "fading", "activity", "activity", "splash"]
+        self.assertIsNone(boot.wait_on_screen(captures(kinds, clock), BG, timeout=30, clock=clock))
+        self.assertEqual(clock.t, 7, "two activity captures in a row, after the fade")
+
+    def test_a_splash_that_stays_or_a_black_display_times_out(self):
+        for kind in ("splash", "black"):
+            clock = Clock()
+            late = boot.wait_on_screen(captures([kind], clock), BG, timeout=10, clock=clock)
+            self.assertEqual(late, "the activity was not on screen 10 s after the composer's restart")
 
     def test_the_tool_is_the_emulators_in_this_checkout(self):
         self.assertTrue(boot.TOOL.is_file())

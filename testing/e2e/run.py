@@ -28,6 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import boot  # noqa: E402
+import tokens  # noqa: E402
 from device import Device  # noqa: E402
 from scenarios import ALL  # noqa: E402
 
@@ -111,15 +112,21 @@ DEBUG_UI = "/run/blackbird/debug/ui"
 
 
 def scenarios_report(chosen, d, log):
-    """Runs each chosen scenario on the device `d`, with the debug UI mode off: one report entry each,
-    printed as it ends. The mode's switch is put back afterwards (removed when there was none, so the
-    board's default holds again)."""
+    """Runs each chosen scenario on the device `d`, with the debug UI mode off and once the activity is on
+    screen (boot.wait_on_screen; each fails unrun when it is not): one report entry each, printed as it
+    ends. The mode's switch is put back afterwards (removed when there was none, so the board's default
+    holds again)."""
     if d is None:
         return []
     was = d.ssh(f"cat {DEBUG_UI} 2>/dev/null").strip()
     d.ssh(f"mkdir -p {DEBUG_UI.rsplit('/', 1)[0]} && echo 0 > {DEBUG_UI}")
-    time.sleep(0.5)
     try:
+        # The activity on screen first (after --boot, the composer has just restarted with it).
+        late = boot.wait_on_screen(lambda: d.capture("on-screen", settle=0.4), tokens.colour("bg"))
+        if late:
+            print(f"FAIL {late}: no scenario ran", file=log)
+            return [{"scenario": name, "cases": cases, "failed": [f"not run: {late}"], "seconds": 0.0}
+                    for name, _, cases in chosen]
         return run_scenarios(chosen, d, log)
     finally:
         d.ssh(f"echo {was} > {DEBUG_UI}" if was in ("0", "1") else f"rm -f {DEBUG_UI}")
