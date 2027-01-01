@@ -19,6 +19,6 @@ __pycache__/
 *.collected.json
 
 # Image builds and local development runs
-os/image/mkosi.output/
-os/image/mkosi.cache/
+os/image/mkosi.output
+os/image/mkosi.cache
 os/image/mkosi.builddir/
