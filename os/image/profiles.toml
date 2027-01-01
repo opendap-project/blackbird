@@ -1,0 +1,25 @@
+# What an image build passes to each profile of this image definition (mkosi.profiles/<profile>) from the rest
+# of the blackbird root: `opendap image build` (developers, host CLI) and `odw image build` (maintainers) both
+# read it, and neither has a case per profile. Paths are folders of the blackbird root; they are passed to mkosi
+# as inputs and never written into the definition. A derivative that includes this definition gets the same
+# inputs from the blackbird checkout it includes.
+#   bsp      the board support package, a mkosi config directory included with --include (--bsp PATH replaces
+#            it): its file tree, drivers and trimming
+#   dev_key  the development key tree (the layout opendap dev-key keeps, ~/.local/share/opendap/dev-ssh/tree):
+#            root SSH access, only with the profile's own board support package
+#   fonts    Blackbird UI's fonts, an extra tree at /usr/share/fonts/blackbird (Git LFS objects: a checkout
+#            without them is refused)
+# Every profile has a row (os/tests/test_profiles.py); an empty table takes no inputs. Profiles are output
+# formats only (ADR 0014): disk is the bootable image for any device; its board support package here is the
+# virtual board's.
+schema = "opendap.image-profiles/v1"
+
+[profile.disk]
+bsp = "emulator/export/bsp"
+dev_key = true
+fonts = "ui/export/fonts"
+
+[profile.oci]
+fonts = "ui/export/fonts"
+
+[profile.sysroot]

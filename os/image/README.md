@@ -1,6 +1,6 @@
 # Image
 
-The Blackbird OS image definition, built with [mkosi](https://github.com/systemd/mkosi) inside the Debian build VM by `odw image build <profile>`.
+The Blackbird OS image definition, built with [mkosi](https://github.com/systemd/mkosi) inside a Debian build VM: by developers with `opendap image build <profile>` (the host CLI), by maintainers with `odw image build <profile>`.
 
 One definition serves every device ([ADR 0014](../docs/adr/0014-devices-from-board-support-packages.md)): profiles are output formats only, and a device is a board support package that the build includes ([contract](../bsp/contract.md)). mkosi reads `mkosi.conf`, then `mkosi.conf.d/` in order, then the profile.
 
@@ -29,9 +29,11 @@ Units are enabled by systemd presets (`usr/lib/systemd/system-preset/`), which m
 
 | Profile | Output | Use |
 |---|---|---|
-| `disk` | `blackbird-os-disk.raw`, a bootable UEFI disk image (kernel in a unified kernel image, systemd-boot) | Every device, with its board support package. `odw image build disk` includes the virtual board's ([emulator](../../emulator) `export/bsp`) and the development key (root over SSH, never in a device image); `--bsp PATH` includes another board's instead, without the key |
+| `disk` | `blackbird-os-disk.raw`, a bootable UEFI disk image (kernel in a unified kernel image, systemd-boot) | Every device, with its board support package. The build includes the virtual board's ([emulator](../../emulator) `export/bsp`) and the development key (root over SSH, never in a device image); `--bsp PATH` includes another board's instead, without the key |
 | `oci` | `blackbird-os-oci`, a container image | Tools and tests on developer hosts that do not need the full system |
 | `sysroot` | `blackbird-os-sysroot.tar.zst` | Headers and libraries for cross-builds on the host (`opendap sysroot install`), never shipped |
+
+What a build passes to each profile from the rest of the root (the board support package, the development key, the fonts) is data in [`profiles.toml`](profiles.toml), read by both `opendap image build` and `odw image build`; every profile has a row (`os/tests/test_profiles.py`).
 
 The image carries no virtual model and no virtual-board item: those are in the virtual board's support package, which reads the running model's description from the board.
 
@@ -44,4 +46,4 @@ The image carries no virtual model and no virtual-board item: those are in the v
 - `mkosi.env` and `mkosi.postinst.chroot`: the system's identity in every output ([ADR 0011](../docs/adr/0011-blackbird-os.md)). `mkosi.env` holds the `OS_*` values (name, ID, version, URLs); the script writes `/usr/lib/os-release` from them (`ID=blackbird`, `ID_LIKE=debian`, no codename), with Debian's file diverted so package upgrades keep it, plus `/etc/issue` and the login message in `/etc/motd` (with Debian's licence and warranty notice). A derivative sets its own values without changing these files ([guide](https://github.com/opendap-project/devkit/blob/main/portal/guides/derivatives.md)).
 - `mkosi.conf.d/*/*.chroot`: build scripts; when a step fails, each says on stderr which step and what to run (`tests/cli.sh` checks it).
 
-Build with `odw image build disk`; run with the emulator's `opendap emulator start`.
+Build with `opendap image build disk` (or `odw image build disk`); run with the emulator's `opendap emulator start`.

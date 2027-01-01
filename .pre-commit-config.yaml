@@ -82,6 +82,13 @@ repos:
         language: system
         pass_filenames: false
         files: ^(os/image/|os/tests/test_modules\.py$|emulator/export/bsp/)
+      # Every image profile has its row of inputs, the table both image builds read.
+      - id: image-profiles
+        name: os image profiles each have their inputs (tests/test_profiles.py)
+        entry: sh -c 'python3 os/tests/test_profiles.py -q'
+        language: system
+        pass_filenames: false
+        files: ^(os/image/profiles\.toml$|os/image/mkosi\.profiles/|os/tests/test_profiles\.py$|emulator/export/bsp/mkosi\.conf$|ui/export/fonts/)
       # The slim step finds its one rule set, built directly or included by a derivative.
       - id: image-slim
         name: os image slim step finds the dpkg filters in either layout (tests/test_slim.py)
