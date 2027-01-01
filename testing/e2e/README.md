@@ -4,7 +4,7 @@ The composer's primitives driven on the virtual T1 as a person drives them, and 
 
 ## Running
 
-The virtual T1 running, with the UI primitives activity on screen:
+The virtual T1 running, with the UI primitives activity on screen (`opendap emulator` with `emulator/runner/bin` on `PATH`, see the [emulator](../../emulator/README.md); or that executable by path):
 
 ```sh
 opendap emulator start

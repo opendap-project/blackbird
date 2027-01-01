@@ -12,7 +12,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-# The emulator's own tool, in this checkout: the activity is its command (opendap emulator ui activity).
+# The emulator's own tool, in this checkout: the activity is its command (ui activity), run by path, not through
+# the CLI, which finds the plugin only on PATH.
 TOOL = ROOT / "emulator/runner/bin/opendap-emulator"
 # The host CLI's deploy (host cli/docs/specs/opendap-cli.md §5): cross-builds the Cargo workspace's crates of
 # the extension and installs them on the running virtual T1 as odap-dev-system, restarting their units.

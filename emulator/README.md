@@ -14,7 +14,7 @@ opendap emulator status --json           # state and endpoints, for other tools
 opendap emulator stop
 ```
 
-`opendap emulator` is the `opendap` CLI's developer plugin this root declares in its `tools.toml`; in a checkout without the CLI, run `runner/bin/opendap-emulator` the same way. Its variables are `OPENDAP_IMAGE`, `OPENDAP_DEV_KEY` and `OPENDAP_EMULATOR_*` ([specification](docs/specs/virtual-devices.md)).
+`opendap emulator` is the `opendap` CLI's developer plugin, `runner/bin/opendap-emulator`. The CLI finds a plugin beside itself or on `PATH`, so put `<blackbird>/emulator/runner/bin` on `PATH` (`export PATH="$PWD/emulator/runner/bin:$PATH"` from the root); until then `opendap emulator` answers `command.unknown`. Without the CLI, run `runner/bin/opendap-emulator` the same way. The root's `tools.toml` describes the plugin for discovery; it does not install it. Its variables are `OPENDAP_IMAGE`, `OPENDAP_DEV_KEY` and `OPENDAP_EMULATOR_*` ([specification](docs/specs/virtual-devices.md)).
 
 It needs a Blackbird OS `disk` image built with the virtual board's support package (`odw image build disk`) and the maintainer host tools (`public/tools/env/setup.sh`). For a LAN address, install socket_vmnet once with `odw vmnet install`.
 

@@ -33,7 +33,7 @@ class Device:
     def __init__(self, model="virtual-t1", out=Path("e2e-out")):
         self.inst = Instance(model)
         if not self.inst.pid():
-            sys.exit(f"e2e: {model} is not running (opendap emulator start)")
+            sys.exit(f"e2e: {model} is not running (emulator/runner/bin/opendap-emulator start)")
         self.q = Qmp(self.inst.qmp_socket)
         self.controls = {k["role"]: k["qcode"] for k in compose.controls(self.inst.model) if k.get("qcode")}
         d = compose.display(self.inst.model) or {}
