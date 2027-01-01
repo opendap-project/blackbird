@@ -134,7 +134,7 @@ class Instance:
             raise InstanceError(f"{self.name} is already running (pid {self.pid()})")
         image = self.image()
         if not image.is_file():
-            raise InstanceError(f"no image at {image}: build it with odw image build disk")
+            raise InstanceError(f"no image at {image}: build it with opendap image build disk, in blackbird's os/image")
         self.state.mkdir(parents=True, exist_ok=True)
         # The disk is an overlay of one image: recreated when the image is another one. Its identity
         # is the image's path, size and modification time when the overlay was made; the overlay's

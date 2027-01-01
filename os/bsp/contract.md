@@ -4,7 +4,7 @@
 - **Schema:** `blackbird.bsp/v1` ([`schemas/bsp.schema.json`](../../schemas/bsp.schema.json)).
 - **Builds on:** OS-004 (tuning lives in board support packages, not in the OS), [ADR 0014](../docs/adr/0014-devices-from-board-support-packages.md) (a device is a board support package; profiles are output formats), the [hardware support spec](../../device/docs/specs/hardware-support.md) §3 (the device description) and §5 (one board support package per board).
 
-What a board support package (BSP) gives a Blackbird OS image, and what the image may expect from it. The image definition names no board; a build includes one BSP (`odw image build --bsp PATH`, `mkosi --include=<bsp>`). `os/bsp/check.py` checks a BSP against this contract; pre-commit runs it on every BSP in this repository.
+What a board support package (BSP) gives a Blackbird OS image, and what the image may expect from it. The image definition names no board; a build includes one BSP (`opendap image build --bsp PATH` or `odw image build --bsp PATH`, `mkosi --include=<bsp>`). `os/bsp/check.py` checks a BSP against this contract; pre-commit runs it on every BSP in this repository.
 
 ## 1. Layout
 

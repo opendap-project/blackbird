@@ -6,7 +6,7 @@ To build your own custom ROM based on Blackbird OS, see the [guide](https://gith
 
 ## Layout
 
-- `image/` — the image definition (built with `odw image`; outputs in `image/mkosi.output/`)
+- `image/` — the image definition (built with `opendap image build`, or the maintainers' `odw image`; outputs in `image/mkosi.output/`)
 - `bsp/` — the [board support package contract](bsp/contract.md) (schema `blackbird.bsp/v1`) and `check.py`, its conformance check, run by pre-commit on every board support package in this repository
 - `docs/`
 - `tests/cli.sh` — the command-line contract of the image's own commands and build scripts, checked on the host without a device or the build VM; run by pre-commit

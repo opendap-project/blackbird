@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # the CLI, which finds the plugin only on PATH.
 TOOL = ROOT / "emulator/runner/bin/opendap-emulator"
 # The host CLI's deploy (host cli/docs/specs/opendap-cli.md §5): cross-builds the Cargo workspace's crates of
-# the extension and installs them on the running virtual T1 as odap-dev-system, restarting their units.
+# the extension and installs them on the running virtual T1 as opendap-dev-system, restarting their units.
 DEPLOY = ["opendap", "deploy", "--extension", "system"]
 # How long the composer may take to become active once its unit is restarted (seconds).
 COMPOSER_TIMEOUT = 30

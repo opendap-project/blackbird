@@ -82,5 +82,13 @@ class Check(unittest.TestCase):
         self.assertIn(f"OS_ID={check.IDENTITY['ID']}", identity)
 
 
+    def test_the_derivative_builds_with_the_developers_command_in_the_maintainers_vm(self):
+        # The release stage builds it as a developer does (opendap image build, HL-142), in the image build VM
+        # that already mounts the workspace, unless OPENDAP_BUILD_VM names another.
+        argv, env = check.build_command({})
+        self.assertEqual(argv, ["opendap", "image", "build", "oci", "--dir", str(check.WORK), "--json"])
+        self.assertEqual(env["OPENDAP_BUILD_VM"], "blackbird-os-build")
+        self.assertEqual(check.build_command({"OPENDAP_BUILD_VM": "mine"})[1]["OPENDAP_BUILD_VM"], "mine")
+
 if __name__ == "__main__":
     unittest.main()

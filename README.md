@@ -38,7 +38,7 @@ Every crate sits at this root, in one Cargo workspace; a crate's folder is its n
   - `apps/testbed` (`blackbird-apps-testbed`): the UI primitives activity (SYS-071)
 - Build support: `ui/build` (`blackbird-ui-build`), Blackbird UI's published outputs for build scripts, and its tokens (`export/css/tokens.css`) as Rust constants
 - The emulator's: `emulator/viewer`, `emulator/audio`, `emulator/qemu/display` (host) and `emulator/bsp/hw` (guest), described in [`emulator/`](emulator/README.md)
-- Test instrumentation: `testing/inject` (`blackbird-testing-inject`, binary `inject`): touch contacts through uinput, in the development extension `odap-dev-testing` only
+- Test instrumentation: `testing/inject` (`blackbird-testing-inject`, binary `inject`): touch contacts through uinput, in the development extension `opendap-dev-testing` only
 
 ## Building
 

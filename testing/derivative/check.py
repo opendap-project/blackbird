@@ -2,11 +2,13 @@
 # SPDX-FileCopyrightText: 2026 The OpenDAP Project
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The release stage's derivative build (OS-028): the devkit's derivative template, pointed at this checkout's
-Blackbird OS, built with mkosi in the image build VM (its oci profile, which needs no board support package
-and no key), then its identity read back from the image: a derivative keeps building on each release.
+Blackbird OS, built as a developer builds it, with `opendap image build oci` (HL-142: the oci profile needs no
+board support package and no key), then its identity read back from the image: a derivative keeps building on
+each release.
 
 The template comes from the devkit root: ODAP_DEVKIT_DIR, else the workspace manifest above this checkout.
-It is copied to target/derivative (inside the workspace, which the build VM mounts at the same path).
+It is copied to target/derivative, inside the workspace, which the maintainers' image build VM
+(blackbird-os-build) mounts at the same path: the build runs there unless OPENDAP_BUILD_VM names another VM.
 Prints an opendap.check-result/v1 document with --json (results derivative/build and derivative/identity,
 level V3) and the progress on stderr; exit 0 pass, 1 fail, 2 usage or no devkit.
 
@@ -105,6 +107,28 @@ def check_result(results, commit, generated):
             "generated": generated, "results": results}
 
 
+# The maintainers' image build VM (tools env/build-vm.yaml), which mounts the workspace.
+BUILD_VM = "blackbird-os-build"
+
+
+def build_command(env=os.environ):
+    """The developers' image build of the derivative, and the variables it runs with."""
+    argv = ["opendap", "image", "build", "oci", "--dir", str(WORK), "--json"]
+    return argv, {**env, "OPENDAP_BUILD_VM": env.get("OPENDAP_BUILD_VM") or BUILD_VM}
+
+
+def build(dry_run=False):
+    argv, env = build_command()
+    print(f"+ OPENDAP_BUILD_VM={env['OPENDAP_BUILD_VM']} " + " ".join(argv), file=sys.stderr)
+    if dry_run:
+        return 0
+    try:
+        return subprocess.run(argv, env=env, stdout=sys.stderr).returncode
+    except FileNotFoundError:
+        print("derivative: no opendap command on PATH (the host CLI)", file=sys.stderr)
+        return 127
+
+
 def vm(*command, dry_run=False):
     argv = ["odw", "image", "vm", "shell", "--", *command]
     print("+ " + " ".join(argv), file=sys.stderr)
@@ -124,11 +148,11 @@ def main():
     if WORK.exists():  # mkosi's outputs belong to root inside the VM
         vm("sudo", "rm", "-rf", str(WORK), dry_run=a.dry_run)
     if a.dry_run:
-        vm("sudo", "mkosi", "-C", str(WORK), "--profile=oci", "-f", "build", dry_run=True)
+        build(dry_run=True)
         return 0
     instantiate(template)
-    built = vm("sudo", "mkosi", "-C", str(WORK), "--profile=oci", "-f", "build") == 0
-    results = [result("derivative/build", [] if built else ["mkosi build failed"], WORK)]
+    built = build() == 0
+    results = [result("derivative/build", [] if built else ["opendap image build oci failed"], WORK)]
     if built:
         try:
             failures = identity_failures(os_release(WORK / "mkosi.output" / OUTPUT))

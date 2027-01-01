@@ -16,14 +16,14 @@ opendap emulator stop
 
 `opendap emulator` is the `opendap` CLI's developer plugin, `runner/bin/opendap-emulator`. The CLI finds a plugin beside itself or on `PATH`, so put `<blackbird>/emulator/runner/bin` on `PATH` (`export PATH="$PWD/emulator/runner/bin:$PATH"` from the root); until then `opendap emulator` answers `command.unknown`. Without the CLI, run `runner/bin/opendap-emulator` the same way. The root's `tools.toml` describes the plugin for discovery; it does not install it. Its variables are `OPENDAP_IMAGE`, `OPENDAP_DEV_KEY` and `OPENDAP_EMULATOR_*` ([specification](docs/specs/virtual-devices.md)).
 
-It needs a Blackbird OS `disk` image built with the virtual board's support package (`odw image build disk`) and the maintainer host tools (`public/tools/env/setup.sh`). For a LAN address, install socket_vmnet once with `odw vmnet install`.
+It needs QEMU and a Blackbird OS `disk` image built with the virtual board's support package: `opendap image build disk` in `os/image` (the host CLI; maintainers also have `odw image build disk`). For a LAN address, install socket_vmnet once with `odw vmnet install`.
 
 ## Layout
 
 - `layers/` — hardware layers by kind (`soc/`, `boards/`, `faceplates/`)
 - `models/` — device models
 - `runner/bin/opendap-emulator`, `runner/src/blackbird_emulator/` — the tool and its modules
-- `export/bsp/` — the virtual board's support package, included in Blackbird OS `disk` images by `odw image build disk`
+- `export/bsp/` — the virtual board's support package, included in Blackbird OS `disk` images by `opendap image build disk` (and `odw image build disk`), as `os/image/profiles.toml` lists
 - `viewer/`, `audio/`, `qemu/display/` — the simulator window, its audio and QEMU's D-Bus display client (host crates); `bsp/hw/` — the board's own program in the guest. They build in the root's Cargo workspace (`blackbird-emulator-*`, RFC 0022)
 - `docs/` — requirements and specification
 

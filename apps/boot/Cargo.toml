@@ -22,7 +22,7 @@ blackbird-ui-splash.workspace = true
 drm = "0.14.1"
 rustix = { version = "1.1.5", features = ["fs", "time", "event"] }
 
-# What opendap deploy puts on a device (development extension odap-dev-system) and the units it restarts.
+# What opendap deploy puts on a device (development extension opendap-dev-system) and the units it restarts.
 [package.metadata.opendap.deploy]
 extension = "system"
 restart = []
